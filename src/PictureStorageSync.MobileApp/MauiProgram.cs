@@ -2,6 +2,7 @@ namespace PictureStorageSync.MobileApp;
 
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using PictureStorageSync.MobileApp.Pages.Main;
 
 public static class MauiProgram
 {
@@ -16,6 +17,9 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
+
+        builder.Services
+            .AddTransient<MainPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
