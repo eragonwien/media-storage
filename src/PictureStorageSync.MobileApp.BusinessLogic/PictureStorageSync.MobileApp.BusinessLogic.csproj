@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PictureStorageSync.MobileApp.BusinessLogic\PictureStorageSync.MobileApp.BusinessLogic.csproj" />
+    <ProjectReference Include="..\PictureStorageSync.MobileApp.Data\PictureStorageSync.MobileApp.Data.csproj" />
   </ItemGroup>
 
 </Project>
