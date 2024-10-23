@@ -1,10 +1,6 @@
-﻿namespace PictureStorageSync.MobileApp
+namespace PictureStorageSync.MobileApp;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
-    {
-        public AppShell()
-        {
-            InitializeComponent();
-        }
-    }
+    public AppShell() => this.InitializeComponent();
 }
