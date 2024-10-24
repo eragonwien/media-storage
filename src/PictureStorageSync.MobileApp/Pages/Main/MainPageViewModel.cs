@@ -12,33 +12,26 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
     [RelayCommand]
     private async Task OnUploadButtonPressed()
     {
-        try
+        var results = await FilePicker.Default.PickMultipleAsync();
+
+        if (results == null)
         {
-            var results = await FilePicker.Default.PickMultipleAsync();
-
-            if (results == null)
-            {
-                return;
-            }
-
-            foreach (var result in results)
-            {
-                var upload = new Upload
-                {
-                    Path = result.FullPath,
-                    FileName = result.FileName,
-                    ContentType = result.ContentType,
-                    State = Data.Enums.UploadState.New,
-                };
-
-                uploadRepository.Add(upload);
-            }
-
-            await uploadRepository.UnitOfWork.SaveChangesAsync();
+            return;
         }
-        catch (Exception ex)
+
+        foreach (var result in results)
         {
-            // The user canceled or something went wrong
+            var upload = new Upload
+            {
+                Path = result.FullPath,
+                FileName = result.FileName,
+                ContentType = result.ContentType,
+                State = Data.Enums.UploadState.New,
+            };
+
+            uploadRepository.Add(upload);
         }
+
+        await uploadRepository.UnitOfWork.SaveChangesAsync();
     }
 }
