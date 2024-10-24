@@ -19,7 +19,7 @@ public static class MauiProgram
             })
             .AddPages();
 
-        builder.Services.AddBusinessLayer(builder.Configuration);
+        builder.Services.AddBusinessLayer(FileSystem.AppDataDirectory);
 
 #if DEBUG
         builder.Logging.AddDebug();

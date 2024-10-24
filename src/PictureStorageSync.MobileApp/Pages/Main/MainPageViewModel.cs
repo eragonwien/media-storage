@@ -2,12 +2,12 @@ namespace PictureStorageSync.MobileApp.Pages.Main;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PictureStorageSync.MobileApp.BusinessLogic.Interfaces.Repositories;
-using PictureStorageSync.MobileApp.Data;
+using PictureStorageSync.MobileApp.Data.Entities;
+using PictureStorageSync.MobileApp.Data.Interfaces;
 
 public sealed partial class MainPageViewModel(IUploadRepository uploadRepository) : ObservableObject
 {
-    internal void OnNavigatedTo() => uploadRepository.UnitOfWork.Migrate();
+    internal void OnNavigatedTo() => uploadRepository.UnitOfWork.MigrateDatabase();
 
     [RelayCommand]
     private async Task OnUploadButtonPressed()

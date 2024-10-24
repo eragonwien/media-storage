@@ -1,8 +1,9 @@
-namespace PictureStorageSync.MobileApp.Data;
+namespace PictureStorageSync.MobileApp.Data.Entities;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PictureStorageSync.MobileApp.Data.Enums;
+using PictureStorageSync.MobileApp.Data.Generators;
 
 public sealed class Upload
 {
@@ -24,7 +25,9 @@ public sealed class Upload
         {
             builder.ToTable("Uploads");
             builder.HasKey(x => x.Id);
-            builder.Property(x => x.Created).ValueGeneratedOnAdd();
+            builder.Property(x => x.Created)
+                .HasValueGenerator<DateTimeOffsetValueGenerator>()
+                .ValueGeneratedOnAdd();
         }
     }
 }
