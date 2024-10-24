@@ -1,6 +1,5 @@
 namespace PictureStorageSync.MobileApp.Pages.Main;
 
-using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +50,8 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
     {
         this.Uploads = await uploadRepository.QueryUploads()
             .Where(x => x.State == Data.Enums.UploadState.New || x.State == Data.Enums.UploadState.InProgress)
+            .OrderByDescending(x => x.State)
+            .ThenByDescending(x => x.Id)
             .Select(x => new MainPageViewModelUpload
             {
                 Id = x.Id,
