@@ -9,7 +9,7 @@ using PictureStorageSync.MobileApp.Data.Interfaces;
 public sealed partial class MainPageViewModel(IUploadRepository uploadRepository) : ObservableObject
 {
     [ObservableProperty]
-    private List<MainPageViewModelUpload> uploads = [];
+    private List<Upload> uploads = [];
 
     internal async Task OnNavigatedToAsync()
     {
@@ -52,24 +52,6 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
             .Where(x => x.State == Data.Enums.UploadState.New || x.State == Data.Enums.UploadState.InProgress)
             .OrderByDescending(x => x.State)
             .ThenByDescending(x => x.Id)
-            .Select(x => new MainPageViewModelUpload
-            {
-                Id = x.Id,
-                Path = x.Path,
-                ContentType = x.ContentType,
-                FileName = x.FileName,
-            })
             .ToListAsync();
     }
-}
-
-public sealed class MainPageViewModelUpload
-{
-    public required int Id { get; init; }
-
-    public required string Path { get; init; }
-
-    public required string FileName { get; init; }
-
-    public required string ContentType { get; init; }
 }

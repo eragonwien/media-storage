@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PictureStorageSync.MobileApp.Pages.Main.MainPage"
              xmlns:local="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
+             xmlns:entities="clr-namespace:PictureStorageSync.MobileApp.Data.Entities;assembly=PictureStorageSync.MobileApp.Data"
              Title="MainPage">
 
     <Grid x:Name="Container"
@@ -26,8 +27,33 @@
                     Command="{Binding UploadButtonPressedCommand}" />
         </Border>
 
-        <BoxView Grid.Row="1"
-                 Grid.Column="0"
-                 Color="LightSkyBlue" />
+        <CollectionView Grid.Row="1"
+                        Grid.Column="0"
+                        ItemsSource="{Binding Uploads}"
+                        x:DataType="local:MainPageViewModel">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="entities:Upload">
+                    <Border Background="LightSkyBlue"
+                            Stroke="AliceBlue"
+                            StrokeThickness="3"
+                            Padding="5">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="20" />
+                        </Border.StrokeShape>
+                        <Grid RowDefinitions="*, *"
+                              ColumnDefinitions="80*, 20*"
+                              Padding="10">
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="{Binding FileName}" />
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   Text="{Binding ContentType}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
     </Grid>
 </ContentPage>
