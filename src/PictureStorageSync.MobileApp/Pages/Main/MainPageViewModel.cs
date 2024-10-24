@@ -1,13 +1,23 @@
 namespace PictureStorageSync.MobileApp.Pages.Main;
 
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
 using PictureStorageSync.MobileApp.Data.Entities;
 using PictureStorageSync.MobileApp.Data.Interfaces;
 
 public sealed partial class MainPageViewModel(IUploadRepository uploadRepository) : ObservableObject
 {
-    internal void OnNavigatedTo() => uploadRepository.UnitOfWork.MigrateDatabase();
+    [ObservableProperty]
+    private List<MainPageViewModelUpload> uploads = [];
+
+    internal async Task OnNavigatedToAsync()
+    {
+        await uploadRepository.UnitOfWork.MigrateDatabaseAsync();
+
+        await this.ReloadDataAsync();
+    }
 
     [RelayCommand]
     private async Task OnUploadButtonPressed()
@@ -33,5 +43,32 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         }
 
         await uploadRepository.UnitOfWork.SaveChangesAsync();
+
+        await this.ReloadDataAsync();
     }
+
+    private async Task ReloadDataAsync()
+    {
+        this.Uploads = await uploadRepository.QueryUploads()
+            .Where(x => x.State == Data.Enums.UploadState.New || x.State == Data.Enums.UploadState.InProgress)
+            .Select(x => new MainPageViewModelUpload
+            {
+                Id = x.Id,
+                Path = x.Path,
+                ContentType = x.ContentType,
+                FileName = x.FileName,
+            })
+            .ToListAsync();
+    }
+}
+
+public sealed class MainPageViewModelUpload
+{
+    public required int Id { get; init; }
+
+    public required string Path { get; init; }
+
+    public required string FileName { get; init; }
+
+    public required string ContentType { get; init; }
 }

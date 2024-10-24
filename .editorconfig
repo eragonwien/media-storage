@@ -416,6 +416,7 @@ dotnet_naming_rule.parameters_rule.severity             = warning
 
 # Other rules
 dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.IDE0022.severity = none
 
 ##########################################
 # License

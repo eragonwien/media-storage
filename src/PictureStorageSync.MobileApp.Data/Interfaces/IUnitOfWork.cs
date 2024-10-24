@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 public interface IUnitOfWork
 {
-    void MigrateDatabase();
+    Task MigrateDatabaseAsync(CancellationToken cancellationToken = default);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -1,4 +1,7 @@
 namespace PictureStorageSync.MobileApp.Data;
+
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using PictureStorageSync.MobileApp.Data.Entities;
 using PictureStorageSync.MobileApp.Data.Interfaces;
@@ -9,7 +12,7 @@ public sealed class AppDbContext(DbContextOptions options) : DbContext(options),
 
     public DbSet<Upload> Uploads { get; set; }
 
-    public void MigrateDatabase() => this.Database.Migrate();
+    public Task MigrateDatabaseAsync(CancellationToken cancellationToken = default) => this.Database.MigrateAsync(cancellationToken);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -7,4 +7,6 @@ public interface IUploadRepository
     IUnitOfWork UnitOfWork { get; }
 
     void Add(Upload upload);
+
+    IQueryable<Upload> QueryUploads();
 }

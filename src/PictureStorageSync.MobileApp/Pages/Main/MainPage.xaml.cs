@@ -11,5 +11,5 @@ public partial class MainPage : ContentPage
         this.BindingContext = this.viewModel = viewModel;
     }
 
-    protected override void OnNavigatedTo(NavigatedToEventArgs args) => this.viewModel.OnNavigatedTo();
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args) => await this.viewModel.OnNavigatedToAsync();
 }
