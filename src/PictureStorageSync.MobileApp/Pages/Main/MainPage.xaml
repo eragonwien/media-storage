@@ -48,7 +48,7 @@
                                    Text="{Binding FileName}" />
                             <Label Grid.Row="1"
                                    Grid.Column="0"
-                                   Text="{Binding ContentType}" />
+                                   Text="{Binding Id}" />
                             <Label Grid.Row="0"
                                    Grid.Column="1"
                                    HorizontalOptions="End"

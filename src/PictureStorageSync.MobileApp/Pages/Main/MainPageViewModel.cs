@@ -1,7 +1,7 @@
 namespace PictureStorageSync.MobileApp.Pages.Main;
 
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -14,15 +14,11 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
     [ObservableProperty]
     private ObservableCollection<MainPageViewModelUpload> uploads = [];
 
-    public NotifyCollectionChangedEventHandler? UploadsCollectionChanged { get; set; }
-
     internal async Task OnNavigatedToAsync(CancellationToken cancellationToken = default)
     {
         await uploadRepository.UnitOfWork.MigrateDatabaseAsync(cancellationToken);
 
         await this.ReloadDataAsync();
-
-        this.Uploads.CollectionChanged += this.UploadsCollectionChanged;
     }
 
     internal async Task OnAppearingAsync(CancellationToken cancellationToken = default)
@@ -49,36 +45,27 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
             return;
         }
 
-        foreach (var result in results)
-        {
-            var upload = new Upload
+        var uploads = results
+            .Select(x => new Upload
             {
-                Path = result.FullPath,
-                FileName = result.FileName,
-                ContentType = result.ContentType,
+                Path = x.FullPath,
+                FileName = x.FileName,
+                ContentType = x.ContentType,
                 State = UploadState.New,
-            };
+            })
+            .ToImmutableList();
 
-            uploadRepository.Add(upload);
-            await uploadRepository.UnitOfWork.SaveChangesAsync();
+        uploadRepository.AddRange(uploads);
+        await uploadRepository.UnitOfWork.SaveChangesAsync();
 
-            this.Uploads.Insert(
-                0,
-                new MainPageViewModelUpload
-                {
-                    Id = upload.Id,
-                    FileName = upload.FileName,
-                    ContentType = upload.ContentType,
-                    State = upload.State,
-                });
-        }
-
+        await this.ReloadDataAsync();
     }
 
     private async Task ReloadDataAsync()
     {
         var uploads = await uploadRepository.QueryUploads()
-            .OrderByDescending(x => x.Id)
+            .OrderBy(x => x.State)
+            .ThenByDescending(x => x.Id)
             .Select(x => new MainPageViewModelUpload
             {
                 Id = x.Id,
@@ -96,53 +83,51 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         }
     }
 
-    private async Task<Upload?> ProcessUploadAsync(CancellationToken cancellationToken)
+    private async Task<Upload?> ProcessUploadAsync(CancellationToken cancellationToken = default)
     {
-        var upload = await uploadRepository.GetUploadByStateAsync(UploadState.New, cancellationToken);
+        var dto = this.Uploads.FirstOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
+
+        if (dto == null)
+        {
+            return null;
+        }
+
+        var upload = await uploadRepository.GetOneAsync(dto.Id, cancellationToken);
 
         if (upload == null)
         {
-            return upload;
+            return null;
         }
 
         upload.State = UploadState.InProgress;
         await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-        this.UpdateUploadInProgress(upload);
+        this.UpdateUploadInProgress(dto);
 
         // TODO: upload to server
-        await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
 
         upload.State = UploadState.Completed;
         await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-        this.UpdateUploadCompleted(upload);
+        this.UpdateUploadCompleted(dto);
 
         return upload;
     }
 
-    private void UpdateUploadInProgress(Upload upload)
+    private void UpdateUploadInProgress(MainPageViewModelUpload upload)
     {
-        var dto = this.Uploads.SingleOrDefault(x => x.Id == upload.Id);
-
-        if (dto == null)
-        {
-            return;
-        }
-
-        dto.State = UploadState.InProgress;
+        upload.State = UploadState.InProgress;
     }
 
-    private void UpdateUploadCompleted(Upload upload)
+    private void UpdateUploadCompleted(MainPageViewModelUpload upload)
     {
-        var dto = this.Uploads.SingleOrDefault(x => x.Id == upload.Id);
+        upload.State = UploadState.Completed;
 
-        if (dto == null)
-        {
-            return;
-        }
-
-        dto.State = UploadState.Completed;
+        // Move completed upload under the last pending entry.
+        this.Uploads.Remove(upload);
+        var lastPending = this.Uploads.LastOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
+        this.Uploads.Insert(lastPending != null ? this.Uploads.IndexOf(lastPending) + 1 : 0, upload);
     }
 }
 

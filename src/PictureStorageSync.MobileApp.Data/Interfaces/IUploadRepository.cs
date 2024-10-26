@@ -3,7 +3,6 @@ namespace PictureStorageSync.MobileApp.Data.Interfaces;
 using System.Threading;
 using System.Threading.Tasks;
 using PictureStorageSync.MobileApp.Data.Entities;
-using PictureStorageSync.MobileApp.Data.Enums;
 
 public interface IUploadRepository
 {
@@ -11,7 +10,9 @@ public interface IUploadRepository
 
     void Add(Upload upload);
 
-    Task<Upload?> GetUploadByStateAsync(UploadState state, CancellationToken cancellationToken = default);
+    void AddRange(IEnumerable<Upload> uploads);
+
+    Task<Upload?> GetOneAsync(int id, CancellationToken cancellationToken = default);
 
     IQueryable<Upload> QueryUploads();
 }
