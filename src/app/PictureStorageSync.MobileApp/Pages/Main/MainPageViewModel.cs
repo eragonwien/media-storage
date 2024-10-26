@@ -84,6 +84,7 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
                 FileName = x.FileName,
                 ContentType = x.ContentType,
                 State = x.State,
+                Path = x.Path,
             })
             .ToListAsync(cancellationToken);
 
@@ -139,19 +140,4 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         var lastPending = this.Uploads.LastOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
         this.Uploads.Insert(lastPending != null ? this.Uploads.IndexOf(lastPending) + 1 : 0, upload);
     }
-}
-
-public partial class MainPageViewModelUpload : ObservableObject
-{
-    [ObservableProperty]
-    private int id;
-
-    [ObservableProperty]
-    private string? fileName;
-
-    [ObservableProperty]
-    private string? contentType;
-
-    [ObservableProperty]
-    private UploadState state;
 }

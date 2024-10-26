@@ -38,7 +38,7 @@
                 <LinearItemsLayout Orientation="Vertical"
                                    ItemSpacing="20" />
             </CollectionView.ItemsLayout>
-            
+
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="local:MainPageViewModelUpload">
                     <Border StrokeThickness="0"
@@ -47,19 +47,53 @@
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="20" />
                         </Border.StrokeShape>
-                        <Grid RowDefinitions="*, *"
-                              ColumnDefinitions="*,*"
-                              Padding="10">
-                            <Label Grid.Row="0"
+                        <Grid RowDefinitions="*,*,*"
+                              ColumnDefinitions="50,*,50"
+                              Padding="10"
+                              RowSpacing="10"
+                              ColumnSpacing="20">
+                            <Frame Grid.Row="0"
+                                   Grid.RowSpan="2"
                                    Grid.Column="0"
-                                   Text="{Binding FileName}" />
-                            <Label Grid.Row="1"
-                                   Grid.Column="0"
-                                   Text="{Binding Id}" />
+                                   HeightRequest="50"
+                                   WidthRequest="50"
+                                   HorizontalOptions="Center"
+                                   Margin="0">
+                                <Image HeightRequest="50"
+                                       WidthRequest="50"
+                                       Source="{Binding Path}"
+                                       Aspect="AspectFill"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Frame>
+
                             <Label Grid.Row="0"
                                    Grid.Column="1"
+                                   Text="{Binding FileName}"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1"
+                                   HorizontalOptions="StartAndExpand" />
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="2"
                                    HorizontalOptions="End"
-                                   Text="{Binding State}" />
+                                   VerticalOptions="Center"
+                                   Text="x" />
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="1"
+                                   Text="16 MB"
+                                   HorizontalOptions="Start" />
+                            
+                            <ProgressBar Grid.Row="2"
+                                         Grid.Column="0"
+                                         Grid.ColumnSpan="2"
+                                         Progress="0.5" />
+                            
+                            <Label Grid.Row="2"
+                                   Grid.Column="2"
+                                   HorizontalOptions="End"
+                                   Text="74%" />
                         </Grid>
                     </Border>
                 </DataTemplate>
