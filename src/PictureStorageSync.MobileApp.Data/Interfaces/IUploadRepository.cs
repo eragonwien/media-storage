@@ -15,4 +15,6 @@ public interface IUploadRepository
     Task<Upload?> GetOneAsync(int id, CancellationToken cancellationToken = default);
 
     IQueryable<Upload> QueryUploads();
+
+    Task CleanupAsync(CancellationToken cancellationToken = default);
 }

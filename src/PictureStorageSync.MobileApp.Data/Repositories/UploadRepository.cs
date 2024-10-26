@@ -19,4 +19,12 @@ internal sealed class UploadRepository(AppDbContext db) : IUploadRepository
     public Task<Upload?> GetOneAsync(int id, CancellationToken cancellationToken = default) => db.Uploads.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
     public IQueryable<Upload> QueryUploads() => db.Uploads.AsQueryable();
+
+    public async Task CleanupAsync(CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+
+        await db.Uploads.Where(x => x.Expired < now).ExecuteDeleteAsync(cancellationToken);
+        await db.Uploads.Where(x => x.State == Enums.UploadState.Completed && x.Completed < now.AddDays(-3)).ExecuteDeleteAsync(cancellationToken);
+    }
 }

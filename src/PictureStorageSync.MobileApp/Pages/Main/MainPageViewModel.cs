@@ -18,7 +18,8 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
     {
         await uploadRepository.UnitOfWork.MigrateDatabaseAsync(cancellationToken);
 
-        await this.ReloadDataAsync();
+        await this.CleanupDataAsync(cancellationToken);
+        await this.ReloadDataAsync(cancellationToken);
     }
 
     internal async Task OnAppearingAsync(CancellationToken cancellationToken = default)
@@ -61,7 +62,7 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         await this.ReloadDataAsync();
     }
 
-    private async Task ReloadDataAsync()
+    private async Task ReloadDataAsync(CancellationToken cancellationToken = default)
     {
         var uploads = await uploadRepository.QueryUploads()
             .OrderBy(x => x.State)
@@ -73,7 +74,7 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
                 ContentType = x.ContentType,
                 State = x.State,
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         this.Uploads.Clear();
 
@@ -82,6 +83,8 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
             this.Uploads.Add(upload);
         }
     }
+
+    private Task CleanupDataAsync(CancellationToken cancellationToken = default) => uploadRepository.CleanupAsync(cancellationToken);
 
     private async Task<Upload?> ProcessUploadAsync(CancellationToken cancellationToken = default)
     {
@@ -107,7 +110,7 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         // TODO: upload to server
         await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
 
-        upload.State = UploadState.Completed;
+        upload.SetCompleted();
         await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
         this.UpdateUploadCompleted(dto);

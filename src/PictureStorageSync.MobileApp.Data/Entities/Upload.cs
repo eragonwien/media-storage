@@ -21,6 +21,14 @@ public sealed class Upload
 
     public DateTime Expired { get; private set; }
 
+    public DateTime? Completed { get; set; }
+
+    public void SetCompleted()
+    {
+        this.State = UploadState.Completed;
+        this.Completed = DateTime.UtcNow;
+    }
+
     internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Upload>
     {
         public void Configure(EntityTypeBuilder<Upload> builder)
