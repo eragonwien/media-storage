@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PictureStorageSync.MobileApp.Pages.Main.MainPage"
              xmlns:local="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
-             xmlns:entities="clr-namespace:PictureStorageSync.MobileApp.Data.Entities;assembly=PictureStorageSync.MobileApp.Data"
              Title="MainPage">
 
     <Grid x:Name="Container"
@@ -27,12 +26,13 @@
                     Command="{Binding UploadButtonPressedCommand}" />
         </Border>
 
-        <CollectionView Grid.Row="1"
+        <CollectionView x:Name="UploadsCollectionView"
+                        Grid.Row="1"
                         Grid.Column="0"
                         ItemsSource="{Binding Uploads}"
                         x:DataType="local:MainPageViewModel">
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="entities:Upload">
+                <DataTemplate x:DataType="local:MainPageViewModelUpload">
                     <Border Background="LightSkyBlue"
                             Stroke="AliceBlue"
                             StrokeThickness="3"
@@ -41,7 +41,7 @@
                             <RoundRectangle CornerRadius="20" />
                         </Border.StrokeShape>
                         <Grid RowDefinitions="*, *"
-                              ColumnDefinitions="80*, 20*"
+                              ColumnDefinitions="*,*"
                               Padding="10">
                             <Label Grid.Row="0"
                                    Grid.Column="0"
@@ -49,6 +49,10 @@
                             <Label Grid.Row="1"
                                    Grid.Column="0"
                                    Text="{Binding ContentType}" />
+                            <Label Grid.Row="0"
+                                   Grid.Column="1"
+                                   HorizontalOptions="End"
+                                   Text="{Binding State}" />
                         </Grid>
                     </Border>
                 </DataTemplate>
