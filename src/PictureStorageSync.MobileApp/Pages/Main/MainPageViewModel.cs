@@ -1,5 +1,6 @@
 namespace PictureStorageSync.MobileApp.Pages.Main;
 
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -30,7 +31,7 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
 
             if (upload == null)
             {
-                await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
                 continue;
             }
         }
@@ -46,6 +47,12 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
             return;
         }
 
+        await this.SaveFileResultsAsync(results);
+        await this.ReloadDataAsync();
+    }
+
+    private async Task SaveFileResultsAsync(IEnumerable<FileResult> results)
+    {
         var uploads = results
             .Select(x => new Upload
             {
@@ -58,8 +65,6 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
 
         uploadRepository.AddRange(uploads);
         await uploadRepository.UnitOfWork.SaveChangesAsync();
-
-        await this.ReloadDataAsync();
     }
 
     private async Task ReloadDataAsync(CancellationToken cancellationToken = default)
@@ -77,11 +82,7 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
             .ToListAsync(cancellationToken);
 
         this.Uploads.Clear();
-
-        foreach (var upload in uploads)
-        {
-            this.Uploads.Add(upload);
-        }
+        this.Uploads.AddRange(uploads);
     }
 
     private Task CleanupDataAsync(CancellationToken cancellationToken = default) => uploadRepository.CleanupAsync(cancellationToken);
@@ -105,25 +106,25 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         upload.State = UploadState.InProgress;
         await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-        this.UpdateUploadInProgress(dto);
+        this.DisplayUploadInProgress(dto);
 
         // TODO: upload to server
-        await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
 
         upload.SetCompleted();
         await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-        this.UpdateUploadCompleted(dto);
+        this.DisplayUploadCompleted(dto);
 
         return upload;
     }
 
-    private void UpdateUploadInProgress(MainPageViewModelUpload upload)
+    private void DisplayUploadInProgress(MainPageViewModelUpload upload)
     {
         upload.State = UploadState.InProgress;
     }
 
-    private void UpdateUploadCompleted(MainPageViewModelUpload upload)
+    private void DisplayUploadCompleted(MainPageViewModelUpload upload)
     {
         upload.State = UploadState.Completed;
 
