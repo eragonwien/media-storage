@@ -19,7 +19,7 @@ public sealed class Upload
 
     public DateTime Created { get; private set; }
 
-    public int TimeToLiveDays { get; private set; } = 30;
+    public DateTime Expired { get; private set; }
 
     internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Upload>
     {
@@ -30,6 +30,10 @@ public sealed class Upload
 
             builder.Property(x => x.Created)
                 .HasValueGenerator<DateTimeValueGenerator>()
+                .ValueGeneratedOnAdd();
+
+            builder.Property(x => x.Expired)
+                .HasValueGenerator<ExpirationDateValueGenerator>()
                 .ValueGeneratedOnAdd();
         }
     }
