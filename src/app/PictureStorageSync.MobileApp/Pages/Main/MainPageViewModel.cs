@@ -25,15 +25,21 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
 
     internal async Task OnAppearingAsync(CancellationToken cancellationToken = default)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        try
         {
-            var upload = await this.ProcessUploadAsync(cancellationToken);
-
-            if (upload == null)
+            while (!cancellationToken.IsCancellationRequested)
             {
-                await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
-                continue;
+                var upload = await this.ProcessUploadAsync(cancellationToken);
+
+                if (upload == null)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
+                    continue;
+                }
             }
+        }
+        catch (TaskCanceledException)
+        {
         }
     }
 

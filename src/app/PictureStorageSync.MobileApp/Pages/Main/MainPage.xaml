@@ -2,19 +2,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PictureStorageSync.MobileApp.Pages.Main.MainPage"
              xmlns:local="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
-             Title="MainPage">
+             Title="Upload"
+             BackgroundColor="Black">
 
     <Grid x:Name="Container"
           Margin="10"
           RowDefinitions="150,*"
           ColumnDefinitions="*"
-          RowSpacing="10"
+          RowSpacing="20"
           ColumnSpacing="10">
 
         <Border Grid.Row="0"
                 Grid.Column="0"
+                StrokeThickness="0"
+                BackgroundColor="#1c1c1c"
                 x:DataType="local:MainPageViewModel"
-                Background="LightBlue"
                 HorizontalOptions="FillAndExpand">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="20" />
@@ -31,11 +33,16 @@
                         Grid.Column="0"
                         ItemsSource="{Binding Uploads}"
                         x:DataType="local:MainPageViewModel">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical"
+                                   ItemSpacing="20" />
+            </CollectionView.ItemsLayout>
+            
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="local:MainPageViewModelUpload">
-                    <Border Background="LightSkyBlue"
-                            Stroke="AliceBlue"
-                            StrokeThickness="3"
+                    <Border StrokeThickness="0"
+                            BackgroundColor="#1c1c1c"
                             Padding="5">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="20" />
