@@ -17,7 +17,9 @@ public sealed class Upload
 
     public required UploadState State { get; set; }
 
-    public DateTimeOffset Created { get; private set; }
+    public DateTime Created { get; private set; }
+
+    public int TimeToLiveDays { get; private set; } = 30;
 
     internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Upload>
     {
@@ -25,8 +27,9 @@ public sealed class Upload
         {
             builder.ToTable("Uploads");
             builder.HasKey(x => x.Id);
+
             builder.Property(x => x.Created)
-                .HasValueGenerator<DateTimeOffsetValueGenerator>()
+                .HasValueGenerator<DateTimeValueGenerator>()
                 .ValueGeneratedOnAdd();
         }
     }
