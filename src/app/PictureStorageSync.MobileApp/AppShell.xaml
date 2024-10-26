@@ -4,12 +4,26 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:main="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
+    xmlns:favorites="clr-namespace:PictureStorageSync.MobileApp.Pages.Favorites"
+    xmlns:files="clr-namespace:PictureStorageSync.MobileApp.Pages.Files"
+    xmlns:sharing="clr-namespace:PictureStorageSync.MobileApp.Pages.Sharing"
+    xmlns:upload="clr-namespace:PictureStorageSync.MobileApp.Pages.Uploads"
     Shell.FlyoutBehavior="Disabled"
     Title="PictureStorageSync.MobileApp">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate main:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent Title="Start"
+                      ContentTemplate="{DataTemplate main:MainPage}"
+                      Route="MainPage" />
+        <ShellContent Title="Favorites"
+                      ContentTemplate="{DataTemplate favorites:FavoritesPage}"
+                      Route="FavoritesPage" />
+        <ShellContent Title="Sharing"
+                      ContentTemplate="{DataTemplate sharing:SharingPage}"
+                      Route="SharingPage" />
+        <ShellContent Title="Files"
+                      ContentTemplate="{DataTemplate files:FilesPage}"
+                      Route="FilesPage" />
+    </TabBar>
 
 </Shell>
