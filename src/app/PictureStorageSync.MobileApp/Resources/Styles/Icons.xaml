@@ -6,10 +6,12 @@
     <x:String x:Key="MaterialIconFontFamily">MaterialIcons</x:String>
 
     <x:String x:Key="AddIconGlyph">&#xe145;</x:String>
+    <x:String x:Key="ArrowUploadProgress">&#xf3f4;</x:String>
+    <x:String x:Key="CheckCircleIconGlyph">&#xe86c;</x:String>
+    <x:String x:Key="ErrorGlyph">&#xe000;</x:String>
     <x:String x:Key="FolderIconGlyph">&#xe2c7;</x:String>
     <x:String x:Key="GroupIconGlyph">&#xe7ef;</x:String>
     <x:String x:Key="HomeIconGlyph">&#xe88a;</x:String>
     <x:String x:Key="StarIconGlyph">&#xe838;</x:String>
     <x:String x:Key="UploadIconGlyph">&#xf09b;</x:String>
-    <x:String x:Key="CheckCircleIconGlyph">&#xe86c;</x:String>
 </ResourceDictionary>

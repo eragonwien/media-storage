@@ -8,6 +8,10 @@
              Shell.NavBarIsVisible="False"
              Shell.BackgroundColor="Black"
              BackgroundColor="Black">
+
+    <ContentPage.Resources>
+        <local:UploadStateToFontImageSourceValueGenerator x:Key="UploadStateToFontImageSourceValueGenerator" />
+    </ContentPage.Resources>
     
     <Grid x:Name="Container"
           RowDefinitions="70,*"
@@ -87,12 +91,8 @@
                                    WidthRequest="30"
                                    Aspect="AspectFill"
                                    HorizontalOptions="End"
-                                   VerticalOptions="Center">
-                                <Image.Source>
-                                    <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
-                                                     Glyph="{StaticResource CheckCircleIconGlyph}"
-                                                     Color="Green" />
-                                </Image.Source>
+                                   VerticalOptions="Center"
+                                   Source="{Binding State, Converter={StaticResource UploadStateToFontImageSourceValueGenerator}}">
                             </Image>
 
                             <!-- Name -->
