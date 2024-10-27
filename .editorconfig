@@ -418,6 +418,9 @@ dotnet_naming_rule.parameters_rule.severity             = warning
 dotnet_diagnostic.CA1822.severity = none
 dotnet_diagnostic.IDE0022.severity = none
 
+# Use expression body for constructor
+dotnet_diagnostic.IDE0021.severity = none
+
 ##########################################
 # License
 ##########################################
