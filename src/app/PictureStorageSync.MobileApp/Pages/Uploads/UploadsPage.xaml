@@ -18,10 +18,12 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="local:UploadsPageViewModelUpload">
                     <Border BackgroundColor="#1c1c1c"
+                            StrokeThickness="0"
                             StrokeShape="RoundRectangle 20"
                             Padding="20">
                         <Grid RowDefinitions="*,*,*"
-                              ColumnDefinitions="60,*,50" RowSpacing="5">
+                              ColumnDefinitions="60,*,50"
+                              RowSpacing="10">
 
                             <!-- Avatar -->
                             <toolkit:AvatarView Grid.Row="0"
