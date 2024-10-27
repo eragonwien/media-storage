@@ -15,7 +15,7 @@ public sealed class Upload
 
     public required string ContentType { get; init; }
 
-    public required long Size { get; init; }
+    public required double Size { get; init; }
 
     public required UploadState State { get; set; }
 

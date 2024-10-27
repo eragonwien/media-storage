@@ -46,8 +46,8 @@ namespace PictureStorageSync.MobileApp.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("Size")
-                        .HasColumnType("INTEGER");
+                    b.Property<double>("Size")
+                        .HasColumnType("REAL");
 
                     b.Property<byte>("State")
                         .HasColumnType("INTEGER");
