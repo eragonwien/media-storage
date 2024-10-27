@@ -113,12 +113,12 @@
                             <ProgressBar Grid.Row="2"
                                          Grid.Column="0"
                                          Grid.ColumnSpan="2"
-                                         Progress="0.75" />
+                                         Progress="{Binding Progress}" />
 
                             <!-- Progress percentage -->
                             <Label Grid.Row="2"
                                    Grid.Column="3"
-                                   Text="75%"
+                                   Text="{Binding ProgressPercentage, StringFormat='{0}%'}"
                                    LineBreakMode="TailTruncation"
                                    MaxLines="1"
                                    HorizontalOptions="End"

@@ -48,7 +48,12 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
 
         while (!this.cancellationTokenSource.IsCancellationRequested)
         {
-            await this.ProcessUploadAsync(this.cancellationTokenSource.Token);
+            var upload = await this.ProcessUploadAsync(this.cancellationTokenSource.Token);
+
+            if (upload == null)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3));
+            }
         }
     }
 
@@ -109,6 +114,7 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
                 State = x.State,
                 Path = x.Path,
                 Size = x.Size / 1000000,
+                Progress = x.State == UploadState.Completed ? 1 : 0,
             })
             .ToListAsync(cancellationToken);
 
@@ -120,31 +126,42 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
 
     private async Task<Upload?> ProcessUploadAsync(CancellationToken cancellationToken = default)
     {
-        var dto = this.Uploads.FirstOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
+        try
+        {
+            var dto = this.Uploads.FirstOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
 
-        if (dto == null)
+            if (dto == null)
+            {
+                return null;
+            }
+
+            var upload = await uploadRepository.GetOneAsync(dto.Id, cancellationToken);
+
+            if (upload == null)
+            {
+                return null;
+            }
+
+            dto.DisplayProcessStart();
+
+            upload.SetInProgress();
+            await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+            dto.DisplayProcessStart();
+
+            // TODO: upload to server
+            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+
+            dto.DisplayProcessCleanup();
+            upload.SetCompleted();
+            await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+
+            dto.DisplayProcessCompleted();
+
+            return upload;
+        }
+        catch (TaskCanceledException)
         {
             return null;
         }
-
-        var upload = await uploadRepository.GetOneAsync(dto.Id, cancellationToken);
-
-        if (upload == null)
-        {
-            return null;
-        }
-
-        upload.SetInProgress();
-        await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-        dto.State = UploadState.InProgress;
-
-        // TODO: upload to server
-        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
-
-        upload.SetCompleted();
-        await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-        dto.State = UploadState.Completed;
-
-        return upload;
     }
 }
