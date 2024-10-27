@@ -81,9 +81,6 @@
 	  <MauiXaml Update="Pages\Sharing\SharingPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Pages\Uploads\UploadsPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	</ItemGroup>
 
   <PropertyGroup>

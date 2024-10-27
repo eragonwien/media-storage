@@ -3,102 +3,24 @@
              x:Class="PictureStorageSync.MobileApp.Pages.Main.MainPage"
              xmlns:local="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
              Title="Upload"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="Black">
 
     <Grid x:Name="Container"
           Margin="10"
-          RowDefinitions="150,*"
+          RowDefinitions="50,*"
           ColumnDefinitions="*"
           RowSpacing="20"
           ColumnSpacing="10">
 
-        <Border Grid.Row="0"
+        <Border x:Name="SearchBarContainer"
+                Grid.Row="0"
                 Grid.Column="0"
                 StrokeThickness="0"
                 BackgroundColor="#1c1c1c"
-                x:DataType="local:MainPageViewModel"
                 HorizontalOptions="FillAndExpand">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="20" />
-            </Border.StrokeShape>
-            <Button Text="Upload"
-                    WidthRequest="150"
-                    HeightRequest="50"
-                    CornerRadius="30"
-                    Command="{Binding UploadButtonPressedCommand}" />
+            <SearchBar Placeholder="Search items..." HorizontalOptions="FillAndExpand" />
         </Border>
-
-        <CollectionView x:Name="UploadsCollectionView"
-                        Grid.Row="1"
-                        Grid.Column="0"
-                        ItemsSource="{Binding Uploads}"
-                        x:DataType="local:MainPageViewModel">
-
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical"
-                                   ItemSpacing="20" />
-            </CollectionView.ItemsLayout>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="local:MainPageViewModelUpload">
-                    <Border StrokeThickness="0"
-                            BackgroundColor="#1c1c1c"
-                            Padding="5">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="20" />
-                        </Border.StrokeShape>
-                        <Grid RowDefinitions="*,*,*"
-                              ColumnDefinitions="50,*,50"
-                              Padding="10"
-                              RowSpacing="10"
-                              ColumnSpacing="20">
-                            <Frame Grid.Row="0"
-                                   Grid.RowSpan="2"
-                                   Grid.Column="0"
-                                   HeightRequest="50"
-                                   WidthRequest="50"
-                                   HorizontalOptions="Center"
-                                   Margin="0">
-                                <Image HeightRequest="50"
-                                       WidthRequest="50"
-                                       Source="{Binding Path}"
-                                       Aspect="AspectFill"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
-                            </Frame>
-
-                            <Label Grid.Row="0"
-                                   Grid.Column="1"
-                                   Text="{Binding FileName}"
-                                   LineBreakMode="TailTruncation"
-                                   MaxLines="1"
-                                   HorizontalOptions="StartAndExpand" />
-
-                            <Label Grid.Row="0"
-                                   Grid.Column="2"
-                                   HorizontalOptions="End"
-                                   VerticalOptions="Center"
-                                   Text="x" />
-
-                            <Label Grid.Row="1"
-                                   Grid.Column="1"
-                                   Text="16 MB"
-                                   HorizontalOptions="Start" />
-                            
-                            <ProgressBar Grid.Row="2"
-                                         Grid.Column="0"
-                                         Grid.ColumnSpan="2"
-                                         Progress="0.5" />
-                            
-                            <Label Grid.Row="2"
-                                   Grid.Column="2"
-                                   HorizontalOptions="End"
-                                   Text="74%" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-
+        
     </Grid>
 </ContentPage>
