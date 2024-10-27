@@ -14,18 +14,40 @@
           RowSpacing="20"
           ColumnSpacing="10">
 
-        <Border x:Name="SearchBarContainer"
-                Grid.Row="0"
-                Grid.Column="0"
-                StrokeThickness="0"
-                StrokeShape="RoundRectangle 20"
-                BackgroundColor="#1c1c1c"
-                Margin="10"
-                Padding="10"
-                HorizontalOptions="FillAndExpand">
-            <SearchBar Placeholder="Search items..."
-                       HorizontalOptions="FillAndExpand" />
-        </Border>
+        <Grid x:Name="TopBarContainer"
+              Grid.Row="0"
+              Grid.Column="0"
+              RowDefinitions="70"
+              ColumnDefinitions="*,50">
+            <Border x:Name="SearchBarContainer"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20"
+                    BackgroundColor="#1c1c1c"
+                    Margin="10"
+                    Padding="10"
+                    HorizontalOptions="FillAndExpand">
+                <SearchBar Placeholder="Search items..."
+                           HorizontalOptions="FillAndExpand" />
+            </Border>
 
+            <ImageButton x:Name="UploadButton"
+                         Grid.Row="0"
+                         Grid.Column="1"
+                         CornerRadius="50"
+                         WidthRequest="50"
+                         HeightRequest="50"
+                         BackgroundColor="MediumPurple"
+                         HorizontalOptions="End"
+                         x:DataType="local:MainPageViewModel"
+                         Command="{Binding UploadButtonPressedCommand}">
+                <ImageButton.Source>
+                    <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                     Glyph="{StaticResource AddIconGlyph}"
+                                     Color="White" />
+                </ImageButton.Source>
+            </ImageButton>
+        </Grid>
     </Grid>
 </ContentPage>

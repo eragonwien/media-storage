@@ -5,8 +5,9 @@
 
     <x:String x:Key="MaterialIconFontFamily">MaterialIcons</x:String>
 
+    <x:String x:Key="AddIconGlyph">&#xe145;</x:String>
+    <x:String x:Key="FolderIconGlyph">&#xe2c7;</x:String>
+    <x:String x:Key="GroupIconGlyph">&#xe7ef;</x:String>
     <x:String x:Key="HomeIconGlyph">&#xe88a;</x:String>
     <x:String x:Key="StarIconGlyph">&#xe838;</x:String>
-    <x:String x:Key="GroupIconGlyph">&#xe7ef;</x:String>
-    <x:String x:Key="FolderIconGlyph">&#xe2c7;</x:String>
 </ResourceDictionary>
