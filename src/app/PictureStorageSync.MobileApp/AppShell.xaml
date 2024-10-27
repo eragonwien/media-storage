@@ -1,28 +1,51 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="PictureStorageSync.MobileApp.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:main="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
-    xmlns:favorites="clr-namespace:PictureStorageSync.MobileApp.Pages.Favorites"
-    xmlns:files="clr-namespace:PictureStorageSync.MobileApp.Pages.Files"
-    xmlns:sharing="clr-namespace:PictureStorageSync.MobileApp.Pages.Sharing"
-    Shell.FlyoutBehavior="Disabled"
-    Title="PictureStorageSync.MobileApp">
+<Shell x:Class="PictureStorageSync.MobileApp.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:main="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
+       xmlns:favorites="clr-namespace:PictureStorageSync.MobileApp.Pages.Favorites"
+       xmlns:files="clr-namespace:PictureStorageSync.MobileApp.Pages.Files"
+       xmlns:sharing="clr-namespace:PictureStorageSync.MobileApp.Pages.Sharing"
+       Shell.FlyoutBehavior="Disabled"
+       Title="PictureStorageSync.MobileApp">
 
     <TabBar>
         <ShellContent Title="Start"
                       ContentTemplate="{DataTemplate main:MainPage}"
-                      Route="MainPage" />
+                      Route="MainPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                 Glyph="{StaticResource HomeIconGlyph}"
+                                 Color="White" />
+            </ShellContent.Icon>
+        </ShellContent>
         <ShellContent Title="Favorites"
                       ContentTemplate="{DataTemplate favorites:FavoritesPage}"
-                      Route="FavoritesPage" />
+                      Route="FavoritesPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                 Glyph="{StaticResource StarIconGlyph}"
+                                 Color="White" />
+            </ShellContent.Icon>
+        </ShellContent>
         <ShellContent Title="Sharing"
                       ContentTemplate="{DataTemplate sharing:SharingPage}"
-                      Route="SharingPage" />
+                      Route="SharingPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                 Glyph="{StaticResource GroupIconGlyph}"
+                                 Color="White" />
+            </ShellContent.Icon>
+        </ShellContent>
         <ShellContent Title="Files"
                       ContentTemplate="{DataTemplate files:FilesPage}"
-                      Route="FilesPage" />
+                      Route="FilesPage">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                 Glyph="{StaticResource FolderIconGlyph}"
+                                 Color="White" />
+            </ShellContent.Icon>
+        </ShellContent>
     </TabBar>
 
 </Shell>
