@@ -1,5 +1,4 @@
 namespace PictureStorageSync.MobileApp.Pages.Uploads;
-
 public partial class UploadsPage : ContentPage, IDisposable
 {
     private readonly UploadsPageViewModel viewModel;
