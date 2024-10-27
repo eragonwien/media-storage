@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <x:String x:Key="MaterialIconFontFamily">MaterialIcons</x:String>
+
+    <x:String x:Key="HomeIconGlyph">&#xe88a;</x:String>
+    <x:String x:Key="StarIconGlyph">&#xe838;</x:String>
+    <x:String x:Key="GroupIconGlyph">&#xe7ef;</x:String>
+    <x:String x:Key="FolderIconGlyph">&#xe2c7;</x:String>
+</ResourceDictionary>
