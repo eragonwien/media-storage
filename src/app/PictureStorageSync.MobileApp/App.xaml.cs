@@ -1,12 +1,13 @@
-﻿namespace PictureStorageSync.MobileApp
-{
-    public partial class App : Application
-    {
-        public App()
-        {
-            InitializeComponent();
+namespace PictureStorageSync.MobileApp;
 
-            MainPage = new AppShell();
-        }
+using Microsoft.Maui;
+
+public partial class App : Application
+{
+    public App()
+    {
+        this.InitializeComponent();
     }
+
+    protected override Window CreateWindow(IActivationState? activationState) => new(new AppShell());
 }
