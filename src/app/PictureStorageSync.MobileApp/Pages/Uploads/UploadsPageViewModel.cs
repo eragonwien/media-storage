@@ -11,14 +11,50 @@ using PictureStorageSync.MobileApp.Data.Entities;
 using PictureStorageSync.MobileApp.Data.Enums;
 using PictureStorageSync.MobileApp.Data.Interfaces;
 
-public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : ObservableObject
+public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : ObservableObject, IDisposable
 {
+    private CancellationTokenSource cancellationTokenSource = new();
+    private bool disposedValue;
+
     [ObservableProperty]
     private ObservableCollection<UploadsPageViewModelUpload> uploads = [];
 
-    internal async Task OnNavigatedToAsync(CancellationToken cancellationToken = default)
+    protected virtual void Dispose(bool disposing)
     {
-        await this.LoadDataAsync(uploadRepository, cancellationToken);
+        if (!this.disposedValue)
+        {
+            if (disposing)
+            {
+                this.cancellationTokenSource?.Dispose();
+            }
+
+            this.disposedValue = true;
+        }
+    }
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        this.Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    internal async Task OnAppearingAsync()
+    {
+        this.cancellationTokenSource = new CancellationTokenSource();
+
+        await this.LoadDataAsync(this.cancellationTokenSource.Token);
+        await this.CleanupAsync(uploadRepository, this.cancellationTokenSource.Token);
+
+        while (!this.cancellationTokenSource.IsCancellationRequested)
+        {
+            await this.ProcessUploadAsync(this.cancellationTokenSource.Token);
+        }
+    }
+
+    internal void OnDisappearing()
+    {
+        this.cancellationTokenSource.Cancel();
     }
 
     [RelayCommand]
@@ -34,6 +70,7 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
         }
 
         await this.SaveFileResultsAsync(results);
+        await this.LoadDataAsync();
     }
 
     private async Task SaveFileResultsAsync(IEnumerable<FileResult> results)
@@ -52,7 +89,6 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
                 FileName = x.FileName,
                 ContentType = x.ContentType,
                 Size = x.Info.Length,
-                State = UploadState.New,
             })
             .ToImmutableList();
 
@@ -60,7 +96,7 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
         await uploadRepository.UnitOfWork.SaveChangesAsync();
     }
 
-    private async Task LoadDataAsync(IUploadRepository uploadRepository, CancellationToken cancellationToken)
+    private async Task LoadDataAsync(CancellationToken cancellationToken = default)
     {
         var uploads = await uploadRepository.QueryUploads()
             .OrderBy(x => x.State)
@@ -78,5 +114,37 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
 
         this.Uploads.Clear();
         this.Uploads.AddRange(uploads);
+    }
+
+    private async Task CleanupAsync(IUploadRepository uploadRepository, CancellationToken cancellationToken = default) => await uploadRepository.CleanupAsync(cancellationToken);
+
+    private async Task<Upload?> ProcessUploadAsync(CancellationToken cancellationToken = default)
+    {
+        var dto = this.Uploads.FirstOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
+
+        if (dto == null)
+        {
+            return null;
+        }
+
+        var upload = await uploadRepository.GetOneAsync(dto.Id, cancellationToken);
+
+        if (upload == null)
+        {
+            return null;
+        }
+
+        upload.SetInProgress();
+        await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+        dto.State = UploadState.InProgress;
+
+        // TODO: upload to server
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+
+        upload.SetCompleted();
+        await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+        dto.State = UploadState.Completed;
+
+        return upload;
     }
 }

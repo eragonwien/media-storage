@@ -3,44 +3,49 @@ namespace PictureStorageSync.MobileApp.Pages.Main;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
+using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using PictureStorageSync.MobileApp.Data.Entities;
-using PictureStorageSync.MobileApp.Data.Enums;
 using PictureStorageSync.MobileApp.Data.Interfaces;
 
-public sealed partial class MainPageViewModel(IUploadRepository uploadRepository) : ObservableObject
+public partial class MainPageViewModel(IUploadRepository uploadRepository) : ObservableObject, IDisposable
 {
+    private CancellationTokenSource cancellationTokenSource = new();
+    private bool disposedValue;
+
     [ObservableProperty]
     private ObservableCollection<MainPageViewModelUpload> uploads = [];
 
-    internal async Task OnNavigatedToAsync(CancellationToken cancellationToken = default)
+    protected virtual void Dispose(bool disposing)
     {
-        await uploadRepository.UnitOfWork.MigrateDatabaseAsync(cancellationToken);
+        if (!this.disposedValue)
+        {
+            if (disposing)
+            {
+                this.cancellationTokenSource?.Dispose();
+            }
 
-        await this.CleanupDataAsync(cancellationToken);
+            this.disposedValue = true;
+        }
     }
 
-    internal async Task OnAppearingAsync(CancellationToken cancellationToken = default)
+    public void Dispose()
     {
-        //try
-        //{
-        //    while (!cancellationToken.IsCancellationRequested)
-        //    {
-        //        var upload = await this.ProcessUploadAsync(cancellationToken);
-
-        //        if (upload == null)
-        //        {
-        //            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
-        //            continue;
-        //        }
-        //    }
-        //}
-        //catch (TaskCanceledException)
-        //{
-        //}
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        this.Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
+
+    internal async Task OnAppearingAsync()
+    {
+        this.cancellationTokenSource = new CancellationTokenSource();
+
+        await uploadRepository.UnitOfWork.MigrateDatabaseAsync(this.cancellationTokenSource.Token);
+        await this.CleanupDataAsync(this.cancellationTokenSource.Token);
+    }
+
+    internal void OnDisappearing() => this.cancellationTokenSource.Cancel();
 
     [RelayCommand]
     private async Task OnUploadButtonPressed()
@@ -73,7 +78,6 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
                 FileName = x.FileName,
                 ContentType = x.ContentType,
                 Size = x.Info.Length,
-                State = UploadState.New,
             })
             .ToImmutableList();
 
@@ -81,71 +85,5 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         await uploadRepository.UnitOfWork.SaveChangesAsync();
     }
 
-    private async Task ReloadDataAsync(CancellationToken cancellationToken = default)
-    {
-        var uploads = await uploadRepository.QueryUploads()
-            .OrderBy(x => x.State)
-            .ThenByDescending(x => x.Id)
-            .Select(x => new MainPageViewModelUpload
-            {
-                Id = x.Id,
-                FileName = x.FileName,
-                ContentType = x.ContentType,
-                State = x.State,
-                Path = x.Path,
-            })
-            .ToListAsync(cancellationToken);
-
-        this.Uploads.Clear();
-        this.Uploads.AddRange(uploads);
-    }
-
     private Task CleanupDataAsync(CancellationToken cancellationToken = default) => uploadRepository.CleanupAsync(cancellationToken);
-
-    private async Task<Upload?> ProcessUploadAsync(CancellationToken cancellationToken = default)
-    {
-        var dto = this.Uploads.FirstOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
-
-        if (dto == null)
-        {
-            return null;
-        }
-
-        var upload = await uploadRepository.GetOneAsync(dto.Id, cancellationToken);
-
-        if (upload == null)
-        {
-            return null;
-        }
-
-        upload.State = UploadState.InProgress;
-        await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-
-        this.DisplayUploadInProgress(dto);
-
-        // TODO: upload to server
-        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
-
-        upload.SetCompleted();
-        await uploadRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-
-        this.DisplayUploadCompleted(dto);
-
-        return upload;
-    }
-
-    private void DisplayUploadInProgress(MainPageViewModelUpload upload)
-    {
-        upload.State = UploadState.InProgress;
-    }
-
-    private void DisplayUploadCompleted(MainPageViewModelUpload upload)
-    {
-        upload.State = UploadState.Completed;
-
-        // Move completed upload under the last pending entry.
-        this.Uploads.Remove(upload);
-        var lastPending = this.Uploads.LastOrDefault(x => x.State is UploadState.New or UploadState.InProgress);
-        this.Uploads.Insert(lastPending != null ? this.Uploads.IndexOf(lastPending) + 1 : 0, upload);
-    }
 }

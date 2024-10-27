@@ -17,13 +17,15 @@ public sealed class Upload
 
     public required double Size { get; init; }
 
-    public required UploadState State { get; set; }
+    public UploadState State { get; private set; } = UploadState.New;
 
     public DateTime Created { get; private set; }
 
     public DateTime Expired { get; private set; }
 
     public DateTime? Completed { get; set; }
+
+    public void SetInProgress() => this.State = UploadState.InProgress;
 
     public void SetCompleted()
     {

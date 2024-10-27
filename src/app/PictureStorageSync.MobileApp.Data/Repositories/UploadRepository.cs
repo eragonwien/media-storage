@@ -26,5 +26,6 @@ internal sealed class UploadRepository(AppDbContext db) : IUploadRepository
 
         await db.Uploads.Where(x => x.Expired < now).ExecuteDeleteAsync(cancellationToken);
         await db.Uploads.Where(x => x.State == Enums.UploadState.Completed && x.Completed < now.AddDays(-3)).ExecuteDeleteAsync(cancellationToken);
+        await db.Uploads.Where(x => x.Size == 0).ExecuteDeleteAsync(cancellationToken);
     }
 }

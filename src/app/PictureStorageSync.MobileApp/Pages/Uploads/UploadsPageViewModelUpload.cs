@@ -1,4 +1,6 @@
 namespace PictureStorageSync.MobileApp.Pages.Uploads;
+
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PictureStorageSync.MobileApp.Data.Enums;
 
