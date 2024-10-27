@@ -5,14 +5,14 @@
        xmlns:main="clr-namespace:PictureStorageSync.MobileApp.Pages.Main"
        xmlns:favorites="clr-namespace:PictureStorageSync.MobileApp.Pages.Favorites"
        xmlns:files="clr-namespace:PictureStorageSync.MobileApp.Pages.Files"
-       xmlns:sharing="clr-namespace:PictureStorageSync.MobileApp.Pages.Sharing"
+       xmlns:uploads="clr-namespace:PictureStorageSync.MobileApp.Pages.Uploads"
        Shell.FlyoutBehavior="Disabled"
        Title="PictureStorageSync.MobileApp">
 
     <TabBar>
         <ShellContent Title="Start"
                       ContentTemplate="{DataTemplate main:MainPage}"
-                      Route="MainPage">
+                      Route="Main">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
                                  Glyph="{StaticResource HomeIconGlyph}"
@@ -21,25 +21,25 @@
         </ShellContent>
         <ShellContent Title="Favorites"
                       ContentTemplate="{DataTemplate favorites:FavoritesPage}"
-                      Route="FavoritesPage">
+                      Route="Favorites">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
                                  Glyph="{StaticResource StarIconGlyph}"
                                  Color="White" />
             </ShellContent.Icon>
         </ShellContent>
-        <ShellContent Title="Sharing"
-                      ContentTemplate="{DataTemplate sharing:SharingPage}"
-                      Route="SharingPage">
+        <ShellContent Title="Uploads"
+                      ContentTemplate="{DataTemplate uploads:UploadsPage}"
+                      Route="Uploads">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
-                                 Glyph="{StaticResource GroupIconGlyph}"
+                                 Glyph="{StaticResource UploadIconGlyph}"
                                  Color="White" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent Title="Files"
                       ContentTemplate="{DataTemplate files:FilesPage}"
-                      Route="FilesPage">
+                      Route="Files">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
                                  Glyph="{StaticResource FolderIconGlyph}"

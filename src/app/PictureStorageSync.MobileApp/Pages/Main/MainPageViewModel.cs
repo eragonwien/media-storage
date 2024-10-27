@@ -20,27 +20,26 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         await uploadRepository.UnitOfWork.MigrateDatabaseAsync(cancellationToken);
 
         await this.CleanupDataAsync(cancellationToken);
-        await this.ReloadDataAsync(cancellationToken);
     }
 
     internal async Task OnAppearingAsync(CancellationToken cancellationToken = default)
     {
-        try
-        {
-            while (!cancellationToken.IsCancellationRequested)
-            {
-                var upload = await this.ProcessUploadAsync(cancellationToken);
+        //try
+        //{
+        //    while (!cancellationToken.IsCancellationRequested)
+        //    {
+        //        var upload = await this.ProcessUploadAsync(cancellationToken);
 
-                if (upload == null)
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
-                    continue;
-                }
-            }
-        }
-        catch (TaskCanceledException)
-        {
-        }
+        //        if (upload == null)
+        //        {
+        //            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
+        //            continue;
+        //        }
+        //    }
+        //}
+        //catch (TaskCanceledException)
+        //{
+        //}
     }
 
     [RelayCommand]
@@ -54,7 +53,8 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
         }
 
         await this.SaveFileResultsAsync(results);
-        await this.ReloadDataAsync();
+
+        await Shell.Current.GoToAsync(@"//Uploads", animate: true);
     }
 
     private async Task SaveFileResultsAsync(IEnumerable<FileResult> results)

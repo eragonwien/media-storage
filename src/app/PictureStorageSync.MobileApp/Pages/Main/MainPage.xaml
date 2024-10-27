@@ -14,7 +14,7 @@
           RowSpacing="20"
           ColumnSpacing="10">
 
-        <Grid x:Name="TopBarContainer"
+        <Grid x:Name="NavBarContainer"
               Grid.Row="0"
               Grid.Column="0"
               RowDefinitions="70"
@@ -36,10 +36,11 @@
                          Grid.Row="0"
                          Grid.Column="1"
                          CornerRadius="50"
-                         WidthRequest="50"
-                         HeightRequest="50"
+                         WidthRequest="30"
+                         HeightRequest="30"
                          BackgroundColor="MediumPurple"
-                         HorizontalOptions="End"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
                          x:DataType="local:MainPageViewModel"
                          Command="{Binding UploadButtonPressedCommand}">
                 <ImageButton.Source>

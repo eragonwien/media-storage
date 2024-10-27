@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PictureStorageSync.MobileApp.Pages.Uploads.UploadsPage"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:local="clr-namespace:PictureStorageSync.MobileApp.Pages.Uploads"
+             Title="Uploads">
+    <Grid x:Name="Container" Padding="10">
+        <CollectionView x:Name="UploadCollectionView"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        x:DataType="local:UploadsPageViewModel"
+                        ItemsSource="{Binding Uploads}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical"
+                                   ItemSpacing="20" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:UploadsPageViewModelUpload">
+                    <Border BackgroundColor="#1c1c1c"
+                            StrokeShape="RoundRectangle 20"
+                            Padding="20">
+                        <Grid RowDefinitions="*,*,*"
+                              ColumnDefinitions="60,*,50" RowSpacing="5">
+
+                            <!-- Avatar -->
+                            <toolkit:AvatarView Grid.Row="0"
+                                                Grid.RowSpan="2"
+                                                Grid.Column="0"
+                                                HeightRequest="50"
+                                                WidthRequest="50"
+                                                HorizontalOptions="Start"
+                                                VerticalOptions="Center"
+                                                ImageSource="{Binding Path}" />
+
+                            <!-- State -->
+                            <Image Grid.Row="0"
+                                   Grid.RowSpan="2"
+                                   Grid.Column="2"
+                                   HeightRequest="30"
+                                   WidthRequest="30"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="End"
+                                   VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                                     Glyph="{StaticResource CheckCircleIconGlyph}"
+                                                     Color="Green" />
+                                </Image.Source>
+                            </Image>
+
+                            <!-- Name -->
+                            <Label Grid.Row="0"
+                                   Grid.Column="1"
+                                   Text="{Binding FileName}"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1"
+                                   HorizontalOptions="StartAndExpand" />
+
+                            <!-- Size -->
+                            <Label Grid.Row="1"
+                                   Grid.Column="1"
+                                   Text="12 MB"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1"
+                                   HorizontalOptions="StartAndExpand" />
+
+                            <!-- Progress -->
+                            <ProgressBar Grid.Row="2"
+                                         Grid.Column="0"
+                                         Grid.ColumnSpan="2"
+                                         Progress="0.75" />
+
+                            <!-- Progress percentage -->
+                            <Label Grid.Row="2"
+                                   Grid.Column="3"
+                                   Text="75%"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1"
+                                   HorizontalOptions="End"
+                                   VerticalOptions="Center" />
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
