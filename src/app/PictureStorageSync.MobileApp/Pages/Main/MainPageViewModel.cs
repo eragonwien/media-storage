@@ -60,11 +60,19 @@ public sealed partial class MainPageViewModel(IUploadRepository uploadRepository
     private async Task SaveFileResultsAsync(IEnumerable<FileResult> results)
     {
         var uploads = results
+            .Select(x => new
+            {
+                x.FullPath,
+                x.FileName,
+                x.ContentType,
+                Info = new FileInfo(x.FullPath),
+            })
             .Select(x => new Upload
             {
                 Path = x.FullPath,
                 FileName = x.FileName,
                 ContentType = x.ContentType,
+                Size = x.Info.Length,
                 State = UploadState.New,
             })
             .ToImmutableList();
