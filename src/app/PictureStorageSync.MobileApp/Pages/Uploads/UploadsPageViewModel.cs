@@ -24,6 +24,7 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
                ContentType = x.ContentType,
                State = x.State,
                Path = x.Path,
+               Size = x.Size / 1000000,
            })
            .ToListAsync(cancellationToken);
 

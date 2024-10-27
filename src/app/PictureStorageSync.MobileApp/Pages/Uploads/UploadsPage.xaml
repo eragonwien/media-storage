@@ -60,7 +60,7 @@
                             <!-- Size -->
                             <Label Grid.Row="1"
                                    Grid.Column="1"
-                                   Text="12 MB"
+                                   Text="{Binding Size, StringFormat='{0:N2} MB'}"
                                    LineBreakMode="TailTruncation"
                                    MaxLines="1"
                                    HorizontalOptions="StartAndExpand" />

@@ -1,4 +1,4 @@
-﻿namespace PictureStorageSync.MobileApp.Pages.Uploads;
+namespace PictureStorageSync.MobileApp.Pages.Uploads;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PictureStorageSync.MobileApp.Data.Enums;
 
@@ -12,6 +12,9 @@ public partial class UploadsPageViewModelUpload : ObservableObject
 
     [ObservableProperty]
     private string? contentType;
+
+    [ObservableProperty]
+    private double size;
 
     [ObservableProperty]
     private UploadState state;
