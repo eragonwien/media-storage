@@ -24,7 +24,7 @@ internal sealed class UploadStateToFontImageSourceValueGenerator : IValueConvert
             {
                 case UploadState.New:
                 case UploadState.InProgress:
-                    source.Glyph = Application.Current.Resources[Const.StaticResourceKey.ArrowUploadProgress].ToString();
+                    source.Glyph = Application.Current.Resources[Const.StaticResourceKey.ScheduleIconGlyph].ToString();
                     source.Color = Colors.Yellow;
                     break;
                 case UploadState.Completed:
@@ -33,7 +33,7 @@ internal sealed class UploadStateToFontImageSourceValueGenerator : IValueConvert
                     break;
                 case UploadState.Failed:
                 case UploadState.Retry:
-                    source.Glyph = Application.Current.Resources[Const.StaticResourceKey.ErrorGlyph].ToString();
+                    source.Glyph = Application.Current.Resources[Const.StaticResourceKey.ErrorIconGlyph].ToString();
                     source.Color = Colors.Red;
                     break;
                 case UploadState.None:

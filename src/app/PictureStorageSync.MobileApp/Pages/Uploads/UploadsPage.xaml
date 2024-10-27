@@ -40,10 +40,8 @@
             <ImageButton x:Name="UploadButton"
                          Grid.Row="0"
                          Grid.Column="1"
-                         CornerRadius="50"
                          WidthRequest="30"
                          HeightRequest="30"
-                         BackgroundColor="MediumPurple"
                          HorizontalOptions="Center"
                          VerticalOptions="Center"
                          x:DataType="local:UploadsPageViewModel"
@@ -51,7 +49,7 @@
                 <ImageButton.Source>
                     <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
                                      Glyph="{StaticResource AddIconGlyph}"
-                                     Color="White" />
+                                     Color="LightGray" />
                 </ImageButton.Source>
             </ImageButton>
         </Grid>

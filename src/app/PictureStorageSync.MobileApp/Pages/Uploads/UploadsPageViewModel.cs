@@ -24,7 +24,9 @@ public partial class UploadsPageViewModel(IUploadRepository uploadRepository) : 
     [RelayCommand]
     private async Task OnUploadButtonPressed()
     {
-        var results = await FilePicker.Default.PickMultipleAsync();
+        var options = new PickOptions { FileTypes = FilePickerFileType.Images };
+
+        var results = await FilePicker.Default.PickMultipleAsync(options);
 
         if (results == null)
         {
