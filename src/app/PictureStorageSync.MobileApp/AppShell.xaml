@@ -7,7 +7,6 @@
     xmlns:favorites="clr-namespace:PictureStorageSync.MobileApp.Pages.Favorites"
     xmlns:files="clr-namespace:PictureStorageSync.MobileApp.Pages.Files"
     xmlns:sharing="clr-namespace:PictureStorageSync.MobileApp.Pages.Sharing"
-    xmlns:upload="clr-namespace:PictureStorageSync.MobileApp.Pages.Uploads"
     Shell.FlyoutBehavior="Disabled"
     Title="PictureStorageSync.MobileApp">
 
