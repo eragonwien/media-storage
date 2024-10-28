@@ -4,55 +4,43 @@
              x:Class="PictureStorageSync.MobileApp.Pages.Uploads.UploadsPage"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:local="clr-namespace:PictureStorageSync.MobileApp.Pages.Uploads"
+             x:DataType="local:UploadsPageViewModel"
              Title="Uploads"
-             Shell.NavBarIsVisible="False"
+             Shell.TitleColor="LightGray"
+             Shell.NavBarIsVisible="True"
              Shell.BackgroundColor="Black"
              BackgroundColor="Black">
 
     <ContentPage.Resources>
         <local:UploadStateToFontImageSourceValueGenerator x:Key="UploadStateToFontImageSourceValueGenerator" />
     </ContentPage.Resources>
-    
+
+    <ContentPage.ToolbarItems>
+
+        <ToolbarItem Command="{Binding UploadButtonPressedCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                 Glyph="{StaticResource SearchIconGlyph}"
+                                 Color="LightGray" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+
+        <ToolbarItem Command="{Binding UploadButtonPressedCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
+                                 Glyph="{StaticResource AddIconGlyph}"
+                                 Color="LightGray" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+
+    </ContentPage.ToolbarItems>
+
     <Grid x:Name="Container"
-          RowDefinitions="70,*"
+          RowDefinitions="*"
           ColumnDefinitions="*"
           Padding="10"
           RowSpacing="20"
           ColumnSpacing="10">
-
-        <Grid x:Name="NavBarContainer"
-              Grid.Row="0"
-              Grid.Column="0"
-              RowDefinitions="70"
-              ColumnDefinitions="*,50">
-            <Border x:Name="SearchBarContainer"
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 20"
-                    Margin="10"
-                    Padding="10"
-                    HorizontalOptions="FillAndExpand">
-                <SearchBar Placeholder="Search items..."
-                           HorizontalOptions="FillAndExpand" />
-            </Border>
-
-            <ImageButton x:Name="UploadButton"
-                         Grid.Row="0"
-                         Grid.Column="1"
-                         WidthRequest="30"
-                         HeightRequest="30"
-                         HorizontalOptions="Center"
-                         VerticalOptions="Center"
-                         x:DataType="local:UploadsPageViewModel"
-                         Command="{Binding UploadButtonPressedCommand}">
-                <ImageButton.Source>
-                    <FontImageSource FontFamily="{StaticResource MaterialIconFontFamily}"
-                                     Glyph="{StaticResource AddIconGlyph}"
-                                     Color="LightGray" />
-                </ImageButton.Source>
-            </ImageButton>
-        </Grid>
 
         <CollectionView x:Name="UploadCollectionView"
                         Grid.Row="1"

@@ -12,6 +12,7 @@
     <x:String x:Key="GroupIconGlyph">&#xe7ef;</x:String>
     <x:String x:Key="HomeIconGlyph">&#xe88a;</x:String>
     <x:String x:Key="ScheduleIconGlyph">&#xe8b5;</x:String>
+    <x:String x:Key="SearchIconGlyph">&#xe8b6;</x:String>
     <x:String x:Key="StarIconGlyph">&#xe838;</x:String>
     <x:String x:Key="UploadIconGlyph">&#xf09b;</x:String>
 </ResourceDictionary>
