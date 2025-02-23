@@ -55,10 +55,11 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 80,
+      height: 120,
       child: ListView.builder(
         itemCount: 20,
         scrollDirection: Axis.horizontal,
+        shrinkWrap: true,
         itemBuilder:
             (context, index) => SizedBox(
               width: 300,
@@ -72,6 +73,15 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          SizedBox(
+                            height: 30,
+                            width: 30,
+                            child: FittedBox(
+                              fit: BoxFit.cover,
+                              child: Icon(Icons.description),
+                            ),
+                          ),
+                          SizedBox(height: 5.0),
                           Text('ITEM $index'),
                           Text('Document - 1.3 MB'),
                         ],

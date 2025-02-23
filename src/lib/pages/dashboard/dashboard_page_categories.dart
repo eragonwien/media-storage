@@ -30,10 +30,51 @@ class DashboardPageCategoriesTitle extends StatelessWidget {
 }
 
 class DashboardPageCategoriesBody extends StatelessWidget {
+  static const List<String> categories = [
+    'Documents',
+    'Images',
+    'Videos',
+    'Musics',
+    'Others',
+  ];
+
   const DashboardPageCategoriesBody({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(height: 500, child: const Placeholder());
+    return GridView.builder(
+      shrinkWrap: true, // Takes only the required space
+      physics: NeverScrollableScrollPhysics(), // Disables scrolling
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, // Number of columns
+        crossAxisSpacing: 8, // Spacing between columns
+        mainAxisSpacing: 8, // Spacing between rows
+      ),
+      itemCount: categories.length, // Number of items
+      itemBuilder: (context, index) {
+        return Card(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: 50,
+                    width: 50,
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      child: Icon(Icons.image),
+                    ),
+                  ),
+                  Text(categories.elementAt(index)),
+                  Text('865 items - 1.3 MB'),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

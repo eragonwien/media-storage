@@ -34,8 +34,10 @@ class DashboardPageBody extends StatelessWidget {
           children: [
             DashboardBodySearchBar(),
             DashboardPageStorageStatus(),
-            DashboardPageRecentUploads(),
-            DashboardPageCategories(),
+            DashboardPageRecentUploadsTitle(),
+            DashboardPageRecentUploadsBody(),
+            DashboardPageCategoriesTitle(),
+            DashboardPageCategoriesBody(),
           ],
         ),
       ),
