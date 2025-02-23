@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/data/categories.dart';
 
 class DashboardPageCategories extends StatelessWidget {
   const DashboardPageCategories({super.key});
@@ -30,14 +31,6 @@ class DashboardPageCategoriesTitle extends StatelessWidget {
 }
 
 class DashboardPageCategoriesBody extends StatelessWidget {
-  static const List<String> categories = [
-    'Documents',
-    'Images',
-    'Videos',
-    'Musics',
-    'Others',
-  ];
-
   const DashboardPageCategoriesBody({super.key});
 
   @override
@@ -50,8 +43,11 @@ class DashboardPageCategoriesBody extends StatelessWidget {
         crossAxisSpacing: 8, // Spacing between columns
         mainAxisSpacing: 8, // Spacing between rows
       ),
-      itemCount: categories.length, // Number of items
+      itemCount: Categories.length, // Number of items
       itemBuilder: (context, index) {
+        var category = Categories.elementAt(index);
+        var theme = Theme.of(context);
+
         return Card(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -64,11 +60,11 @@ class DashboardPageCategoriesBody extends StatelessWidget {
                     width: 50,
                     child: FittedBox(
                       fit: BoxFit.cover,
-                      child: Icon(Icons.image),
+                      child: Icon(category.icon),
                     ),
                   ),
-                  Text(categories.elementAt(index)),
-                  Text('865 items - 1.3 MB'),
+                  Text(category.name),
+                  Text('${category.itemCount} items - ${category.size} MB'),
                 ],
               ),
             ],
