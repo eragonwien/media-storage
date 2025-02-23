@@ -5,5 +5,5 @@ final Map<String, double> storageStatuses = {
   musicsCategory.name: 3,
   videosCategory.name: 2,
   imagesCategory.name: 2,
-  othersCategory.name: 2,
+  unoccupiedCategory.name: 2,
 };
