@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/pages/dashboard_page.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
@@ -13,13 +13,14 @@ class MediaStorageApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => AppState(),
+    return MultiProvider(
+      providers: [ChangeNotifierProvider(create: (context) => AppState())],
       child: MaterialApp(
         title: 'Media Store App',
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+          brightness: Brightness.light,
         ),
         home: DashboardPage(),
       ),
