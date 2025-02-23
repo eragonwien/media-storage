@@ -5,8 +5,6 @@ import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
 import 'package:media_storage/pages/settings_page.dart';
-import 'package:media_storage/states/app_state.dart';
-import 'package:provider/provider.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -36,17 +34,32 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future pickMediaAsync() async {
-    var appState = context.read<AppState>();
+    var navigator = Navigator.of(context);
 
-    appState.setLoading(true);
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: Text('Your media are being processed'),
+            content: LinearProgressIndicator(),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Cancel'),
+                onPressed: () => navigator.pop(),
+              ),
+            ],
+          ),
+    );
+
     final files = await imagePicker.pickMultipleMedia();
-    appState.setLoading(false);
 
     for (var element in files) {
       print(
         'Found ${files.indexOf(element)} - ${element.name} - ${element.path} - ${element.hashCode}',
       );
     }
+
+    navigator.pop();
   }
 }
 
