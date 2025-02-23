@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../data/uploads.dart';
+
 class DashboardPageRecentUploads extends StatelessWidget {
   const DashboardPageRecentUploads({super.key});
   @override
@@ -57,47 +59,50 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
     return SizedBox(
       height: 120,
       child: ListView.builder(
-        itemCount: 20,
+        itemCount: uploads.length,
         scrollDirection: Axis.horizontal,
         shrinkWrap: true,
-        itemBuilder:
-            (context, index) => SizedBox(
-              width: 300,
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10.0, 5.0, 0.0, 5.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 30,
-                            width: 30,
-                            child: FittedBox(
-                              fit: BoxFit.cover,
-                              child: Icon(Icons.description),
-                            ),
+        itemBuilder: (context, index) {
+          var upload = uploads.elementAt(index);
+
+          return SizedBox(
+            width: 300,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10.0, 5.0, 0.0, 5.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          height: 30,
+                          width: 30,
+                          child: FittedBox(
+                            fit: BoxFit.cover,
+                            child: Icon(upload.category.icon),
                           ),
-                          SizedBox(height: 5.0),
-                          Text('ITEM $index'),
-                          Text('Document - 1.3 MB'),
-                        ],
-                      ),
-                      Container(
-                        alignment: Alignment.topRight,
-                        child: IconButton(
-                          onPressed: () => print('PRESSED'),
-                          icon: Icon(Icons.more_vert),
                         ),
+                        SizedBox(height: 5.0),
+                        Text(upload.name),
+                        Text('${upload.category.name} - ${upload.size} MB'),
+                      ],
+                    ),
+                    Container(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        onPressed: () => print('PRESSED'),
+                        icon: Icon(Icons.more_vert),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
+          );
+        },
       ),
     );
   }

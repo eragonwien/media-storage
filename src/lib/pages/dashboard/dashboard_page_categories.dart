@@ -43,9 +43,9 @@ class DashboardPageCategoriesBody extends StatelessWidget {
         crossAxisSpacing: 8, // Spacing between columns
         mainAxisSpacing: 8, // Spacing between rows
       ),
-      itemCount: Categories.length, // Number of items
+      itemCount: categories.length, // Number of items
       itemBuilder: (context, index) {
-        var category = Categories.elementAt(index);
+        var category = categories.elementAt(index);
         var theme = Theme.of(context);
 
         return Card(
