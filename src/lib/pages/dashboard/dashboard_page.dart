@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_categories.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
 import 'package:media_storage/pages/settings_page.dart';
+import 'package:media_storage/states/app_state.dart';
+import 'package:provider/provider.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  final ImagePicker imagePicker = ImagePicker();
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +27,26 @@ class DashboardPage extends StatelessWidget {
         actions: [DashboardPageSettingsButton()],
       ),
       body: DashboardPageBody(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async => await pickMediaAsync(),
+        shape: CircleBorder(),
+        child: Icon(Icons.add),
+      ),
     );
+  }
+
+  Future pickMediaAsync() async {
+    var appState = context.read<AppState>();
+
+    appState.setLoading(true);
+    final files = await imagePicker.pickMultipleMedia();
+    appState.setLoading(false);
+
+    for (var element in files) {
+      print(
+        'Found ${files.indexOf(element)} - ${element.name} - ${element.path} - ${element.hashCode}',
+      );
+    }
   }
 }
 
