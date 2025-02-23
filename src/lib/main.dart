@@ -19,7 +19,7 @@ class MediaStorageApp extends StatelessWidget {
         title: 'Media Store App',
         theme: ThemeData(
           useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           brightness: Brightness.light,
         ),
         home: DashboardPage(),
