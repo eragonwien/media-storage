@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/data/storage_status.dart';
+import 'package:pie_chart/pie_chart.dart';
 
 class DashboardPageStorageStatus extends StatelessWidget {
   const DashboardPageStorageStatus({super.key});
@@ -17,7 +19,19 @@ class DashboardPageStorageStatus extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               Text('153GB user from 256GB'),
-              Placeholder(fallbackHeight: 400),
+              SizedBox(height: 20.0),
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: PieChart(
+                  dataMap: storageStatuses,
+                  chartType: ChartType.ring,
+                  chartValuesOptions: ChartValuesOptions(
+                    decimalPlaces: 2,
+                    showChartValuesInPercentage: true,
+                    showChartValuesOutside: true,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
