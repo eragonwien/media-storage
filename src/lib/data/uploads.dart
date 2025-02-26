@@ -9,6 +9,7 @@ final uploads = <Upload>[
     UploadCategory(
       documentsCategory.id,
       documentsCategory.name,
+      documentsCategory.type,
       documentsCategory.icon,
     ),
   ),
@@ -19,6 +20,7 @@ final uploads = <Upload>[
     UploadCategory(
       documentsCategory.id,
       documentsCategory.name,
+      documentsCategory.type,
       documentsCategory.icon,
     ),
   ),
@@ -29,6 +31,7 @@ final uploads = <Upload>[
     UploadCategory(
       documentsCategory.id,
       documentsCategory.name,
+      documentsCategory.type,
       documentsCategory.icon,
     ),
   ),
@@ -36,18 +39,33 @@ final uploads = <Upload>[
     4,
     'music_1.xls',
     42,
-    UploadCategory(musicsCategory.id, musicsCategory.name, musicsCategory.icon),
+    UploadCategory(
+      musicsCategory.id,
+      musicsCategory.name,
+      musicsCategory.type,
+      musicsCategory.icon,
+    ),
   ),
   Upload(
     5,
     'music_2.xls',
     42,
-    UploadCategory(musicsCategory.id, musicsCategory.name, musicsCategory.icon),
+    UploadCategory(
+      musicsCategory.id,
+      musicsCategory.name,
+      musicsCategory.type,
+      musicsCategory.icon,
+    ),
   ),
   Upload(
     6,
     'music_3.xls',
     42,
-    UploadCategory(musicsCategory.id, musicsCategory.name, musicsCategory.icon),
+    UploadCategory(
+      musicsCategory.id,
+      musicsCategory.name,
+      musicsCategory.type,
+      musicsCategory.icon,
+    ),
   ),
 ];
