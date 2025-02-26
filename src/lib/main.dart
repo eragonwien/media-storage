@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
-import 'package:media_storage/services/isolate_service.dart';
+import 'package:media_storage/services/worker_service.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  IsolateService.initialize();
+  WorkerService.initialize();
   runApp(const MediaStorageApp());
 }
 
