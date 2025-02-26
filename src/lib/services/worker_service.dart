@@ -1,34 +1,31 @@
 import 'dart:isolate';
 
-import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:media_storage/services/backend_service.dart';
 import 'package:media_storage/services/upload_service.dart';
 
 class WorkerService {
-  static void initialize() {
-    Isolate.spawn(doMasterWork, RootIsolateToken.instance);
-  }
-}
-
-Future<void> doMasterWork(RootIsolateToken? rootIsolateToken) async {
-  // Register the background isolate with the root isolate.
-  BackgroundIsolateBinaryMessenger.ensureInitialized(rootIsolateToken!);
-
   final logger = Logger(printer: PrettyPrinter());
-  final port = ReceivePort();
+  var cancelled = false;
 
-  logger.i('Master worker is started.');
+  void startAsync() async {
+    cancelled = false;
+    final uploadPort = ReceivePort();
+    await Isolate.spawn(doUploadProcessingWork, uploadPort.sendPort);
 
-  await Isolate.spawn(doUploadProcessingWork, port.sendPort);
+    uploadPort.listen((message) async {
+      if (!cancelled) {
+        uploadPort.close();
+        logger.i('Upload worker is stopped.');
+      }
 
-  await for (var message in port) {
-    if (message == 'DONE') {
-      port.close();
-    }
+      await Isolate.spawn(doUploadProcessingWork, uploadPort.sendPort);
+    });
   }
 
-  logger.i('Master worker is shutting down.');
+  void stop() {
+    cancelled = true;
+  }
 }
 
 Future<void> doUploadProcessingWork(SendPort port) async {
@@ -36,28 +33,22 @@ Future<void> doUploadProcessingWork(SendPort port) async {
 
   logger.i('Upload worker is started.');
 
-  while (true) {
-    final uploadService = UploadService();
-    final backendService = BackendService();
+  final uploadService = UploadService();
+  final backendService = BackendService();
 
-    final upload = await uploadService.getPendingUploadAsync();
+  final upload = await uploadService.getPendingUploadAsync();
 
-    if (upload == null) {
-      logger.i('No pending upload found.');
-      await Future.delayed(Duration(seconds: 10));
-      continue;
-    }
-
+  if (upload == null) {
+    logger.i('No pending upload found. Pause 10s before looking for new task.');
+    await Future.delayed(Duration(seconds: 10));
+  } else {
     logger.i('One pending upload found.');
 
     logger.i('Upload ${upload.name} is being processed...');
     await backendService.uploadAsync(upload);
     await uploadService.setCompletedAsync(upload);
     logger.i('Upload ${upload.name} is processed successfully.');
-
-    break;
   }
 
   port.send('DONE');
-  logger.i('Upload worker is shutting down.');
 }
