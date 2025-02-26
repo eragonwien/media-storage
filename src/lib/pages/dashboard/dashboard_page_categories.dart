@@ -46,7 +46,6 @@ class DashboardPageCategoriesBody extends StatelessWidget {
       itemCount: categories.length, // Number of items
       itemBuilder: (context, index) {
         var category = categories.elementAt(index);
-        var theme = Theme.of(context);
 
         return Card(
           child: Row(

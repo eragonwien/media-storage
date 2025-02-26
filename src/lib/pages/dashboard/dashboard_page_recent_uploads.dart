@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/main.dart';
 
 import '../../data/uploads.dart';
 
@@ -36,7 +37,7 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
         children: [
           Text('Recently uploaded', style: textTheme.headlineMedium),
           TextButton(
-            onPressed: () => print('pressed'),
+            onPressed: () => logger.i('Recently uploaded - all button pressed'),
             child: Row(
               children: [
                 Text('View all'),
@@ -93,7 +94,10 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
                     Container(
                       alignment: Alignment.topRight,
                       child: IconButton(
-                        onPressed: () => print('PRESSED'),
+                        onPressed:
+                            () => logger.i(
+                              'Recently uploaded - item $index pressed',
+                            ),
                         icon: Icon(Icons.more_vert),
                       ),
                     ),

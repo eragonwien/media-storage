@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:media_storage/main.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_categories.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
@@ -54,7 +55,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final files = await imagePicker.pickMultipleMedia();
 
     for (var element in files) {
-      print(
+      logger.i(
         'Found ${files.indexOf(element)} - ${element.name} - ${element.path} - ${element.hashCode}',
       );
     }
