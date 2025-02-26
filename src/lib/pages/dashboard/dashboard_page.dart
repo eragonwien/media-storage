@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:media_storage/main.dart';
-import 'package:media_storage/pages/dashboard/dashboard_page_categories.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
 import 'package:media_storage/pages/settings_page.dart';
+import 'package:media_storage/services/upload_service.dart';
+
+import 'dashboard_page_categories.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -36,6 +37,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Future pickMediaAsync() async {
     var navigator = Navigator.of(context);
+    var uploadService = UploadService();
 
     showDialog(
       context: context,
@@ -54,11 +56,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
     final files = await imagePicker.pickMultipleMedia();
 
-    for (var element in files) {
-      logger.i(
-        'Found ${files.indexOf(element)} - ${element.name} - ${element.path} - ${element.hashCode}',
-      );
-    }
+    await uploadService.processAsync(files);
 
     navigator.pop();
   }

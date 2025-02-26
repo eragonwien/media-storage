@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/main.dart';
+import 'package:logger/logger.dart';
 
 import '../../data/uploads.dart';
 
@@ -29,6 +29,7 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    final logger = Logger(printer: PrettyPrinter());
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -57,6 +58,8 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var logger = Logger();
+
     return SizedBox(
       height: 120,
       child: ListView.builder(

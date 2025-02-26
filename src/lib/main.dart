@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
+import 'package:media_storage/services/isolate_service.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
-final logger = Logger(printer: PrettyPrinter());
-
 void main() {
+  IsolateService.initialize();
   runApp(const MediaStorageApp());
 }
 
