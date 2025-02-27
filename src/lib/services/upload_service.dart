@@ -28,7 +28,7 @@ class UploadService {
     }
   }
 
-  Future<Upload?> get() => repository.getPending();
+  Future<Upload?> getPending() => repository.getPending();
 
   remove(Upload upload) => repository.remove(upload);
 }

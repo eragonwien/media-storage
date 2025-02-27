@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseConnector {
   static Future<Database> connect() async {
-    return openDatabase(
+    return await openDatabase(
       join(await getDatabasesPath(), 'media_storage.db'),
       onCreate: (db, version) {
         return db.execute(
