@@ -10,6 +10,10 @@ class WorkerService {
 
   void startAsync() async {
     cancelled = false;
+    await setupUploadWork();
+  }
+
+  Future<void> setupUploadWork() async {
     final uploadPort = ReceivePort();
     await Isolate.spawn(doUploadProcessingWork, uploadPort.sendPort);
 
