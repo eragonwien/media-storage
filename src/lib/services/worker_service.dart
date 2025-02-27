@@ -40,7 +40,7 @@ Future<void> doUploadWork(SendPort port) async {
   final uploadService = UploadService();
   final backendService = BackendService();
 
-  final upload = await uploadService.get();
+  final upload = await uploadService.getPending();
 
   if (upload == null) {
     logger.i('No pending upload found. Pause 10s before looking for new task.');
