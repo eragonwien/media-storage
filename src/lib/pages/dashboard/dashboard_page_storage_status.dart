@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/data/storage_status.dart';
+import 'package:media_storage/data/ui/storage_status.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 class DashboardPageStorageStatus extends StatelessWidget {

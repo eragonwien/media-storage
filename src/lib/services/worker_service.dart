@@ -8,14 +8,14 @@ class WorkerService {
   final logger = Logger(printer: PrettyPrinter());
   var cancelled = false;
 
-  void startAsync() async {
+  void start() async {
     cancelled = false;
     await setupUploadWork();
   }
 
   Future<void> setupUploadWork() async {
     final uploadPort = ReceivePort();
-    await Isolate.spawn(doUploadProcessingWork, uploadPort.sendPort);
+    await Isolate.spawn(doUploadWork, uploadPort.sendPort);
 
     uploadPort.listen((message) async {
       if (!cancelled) {
@@ -23,7 +23,7 @@ class WorkerService {
         logger.i('Upload worker is stopped.');
       }
 
-      await Isolate.spawn(doUploadProcessingWork, uploadPort.sendPort);
+      await Isolate.spawn(doUploadWork, uploadPort.sendPort);
     });
   }
 
@@ -32,7 +32,7 @@ class WorkerService {
   }
 }
 
-Future<void> doUploadProcessingWork(SendPort port) async {
+Future<void> doUploadWork(SendPort port) async {
   final logger = Logger(printer: PrettyPrinter());
 
   logger.i('Upload worker is started.');
@@ -40,7 +40,7 @@ Future<void> doUploadProcessingWork(SendPort port) async {
   final uploadService = UploadService();
   final backendService = BackendService();
 
-  final upload = await uploadService.getPendingUploadAsync();
+  final upload = await uploadService.get();
 
   if (upload == null) {
     logger.i('No pending upload found. Pause 10s before looking for new task.');
@@ -48,10 +48,10 @@ Future<void> doUploadProcessingWork(SendPort port) async {
   } else {
     logger.i('One pending upload found.');
 
-    logger.i('Upload ${upload.name} is being processed...');
-    await backendService.uploadAsync(upload);
-    await uploadService.setCompletedAsync(upload);
-    logger.i('Upload ${upload.name} is processed successfully.');
+    logger.i('Upload ${upload.path} is being processed...');
+    await backendService.upload(upload);
+    await uploadService.remove(upload);
+    logger.i('Upload ${upload.path} is processed successfully.');
   }
 
   port.send('DONE');

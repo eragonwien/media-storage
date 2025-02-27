@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
+import 'package:media_storage/services/database.dart';
 import 'package:media_storage/services/worker_service.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +9,9 @@ import 'package:provider/provider.dart';
 void main() {
   // Avoid errors caused by flutter upgrade.
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Connect to database
+  DatabaseConnector.connect();
 
   runApp(const MediaStorageApp());
 }
@@ -48,7 +52,7 @@ class _MediaStorageAppState extends State<MediaStorageApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    workerService.startAsync();
+    workerService.start();
   }
 
   @override
@@ -65,7 +69,7 @@ class _MediaStorageAppState extends State<MediaStorageApp>
       workerService.stop();
     } else if (state == AppLifecycleState.resumed) {
       logger.i('App is in foreground.');
-      workerService.startAsync();
+      workerService.start();
     }
   }
 }

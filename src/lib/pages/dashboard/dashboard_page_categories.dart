@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/data/categories.dart';
+import 'package:media_storage/data/ui/categories.dart';
 
 class DashboardPageCategories extends StatelessWidget {
   const DashboardPageCategories({super.key});
