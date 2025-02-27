@@ -56,7 +56,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
     final files = await imagePicker.pickMultipleMedia();
 
-    await uploadService.processAsync(files);
+    await uploadService.addRangeAsync(files);
 
     navigator.pop();
   }

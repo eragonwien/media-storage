@@ -13,7 +13,7 @@ class UploadService {
 
   static final random = Random();
 
-  processAsync(List<XFile> files) async {
+  addRangeAsync(List<XFile> files) async {
     for (var file in files) {
       await repository.addAsync(file);
     }
