@@ -4,7 +4,6 @@ import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
 import 'package:media_storage/pages/settings_page.dart';
-import 'package:media_storage/services/upload_service.dart';
 
 import 'dashboard_page_categories.dart';
 
@@ -37,7 +36,6 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Future pickMediaAsync() async {
     var navigator = Navigator.of(context);
-    var uploadService = UploadService();
 
     showDialog(
       context: context,
@@ -55,7 +53,9 @@ class _DashboardPageState extends State<DashboardPage> {
     );
 
     final files = await imagePicker.pickMultipleMedia();
-    await uploadService.addRange(files);
+
+    // TODO: notify worker about work.
+
     navigator.pop();
   }
 }
