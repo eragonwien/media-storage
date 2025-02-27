@@ -6,6 +6,9 @@ import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  // Avoid errors caused by flutter upgrade.
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(const MediaStorageApp());
 }
 
