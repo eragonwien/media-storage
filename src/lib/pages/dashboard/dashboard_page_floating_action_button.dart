@@ -22,6 +22,7 @@ class DashboardPageFloatingActionButton extends StatelessWidget {
             child: FloatingActionButton(
               onPressed: () async {
                 final state = context.read<BottomBarState>();
+                final messenger = ScaffoldMessenger.of(context);
 
                 state.start();
                 KeepScreenOn.turnOn(withAllowLockWhileScreenOn: true);
@@ -30,7 +31,9 @@ class DashboardPageFloatingActionButton extends StatelessWidget {
                 state.uploading(files.length);
 
                 if (files.isEmpty) {
-                  logger.i('No media picked');
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('no media selected')),
+                  );
                   state.stop();
                   return;
                 }
@@ -41,11 +44,11 @@ class DashboardPageFloatingActionButton extends StatelessWidget {
                   state.increment();
                 }
 
-                // Waits 1 second so that the 100% can be seen.
-                await Future.delayed(Duration(seconds: 1));
-
                 state.stop();
                 KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
+                messenger.showSnackBar(
+                  SnackBar(content: Text('${files.length} file(s) uploaded')),
+                );
               },
               shape: CircleBorder(),
               child: Icon(Icons.add),
