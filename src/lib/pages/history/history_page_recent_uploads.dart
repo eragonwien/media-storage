@@ -9,17 +9,12 @@ class HistoryPageRecentUploads extends StatelessWidget {
   const HistoryPageRecentUploads({super.key});
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            HistoryPageRecentUploadsTitle(),
-            HistoryPageRecentUploadsBody(),
-          ],
-        ),
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        HistoryPageRecentUploadsTitle(),
+        HistoryPageRecentUploadsBody(),
+      ],
     );
   }
 }
@@ -86,7 +81,7 @@ class HistoryPageRecentUploadsBody extends StatelessWidget {
               },
             );
           } else {
-            return Placeholder();
+            return Container();
           }
         },
       ),

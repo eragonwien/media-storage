@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-class DashboardBodySearchBar extends StatelessWidget {
+class DashboardSearchBar extends StatelessWidget {
   final List<String> suggestions = ['Item 1', 'Item 2', 'Item 3', 'Item 4'];
 
-  DashboardBodySearchBar({super.key});
+  DashboardSearchBar({super.key});
 
   @override
   Widget build(BuildContext context) {
