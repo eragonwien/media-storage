@@ -30,10 +30,17 @@ class BottomBarState extends ChangeNotifier {
     notifyListeners();
   }
 
+  done() {
+    state = UploadProgressState.done;
+    notifyListeners();
+  }
+
   stop() {
     state = UploadProgressState.stopped;
     notifyListeners();
   }
+
+  bool running() => state != UploadProgressState.stopped;
 }
 
-enum UploadProgressState { started, uploading, stopped }
+enum UploadProgressState { started, uploading, done, stopped }

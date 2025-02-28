@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/pages/dashboard/dashboard_page_bottom_navigation_bar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_floating_action_button.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
@@ -26,7 +25,6 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
       body: DashboardPageBody(),
       floatingActionButton: DashboardPageFloatingActionButton(),
-      bottomNavigationBar: DashboardPageBottomNavigationBar(),
     );
   }
 }

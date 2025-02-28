@@ -17,41 +17,68 @@ class DashboardPageFloatingActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<BottomBarState>(
       builder:
-          (context, value, child) => Visibility(
-            visible: value.state == UploadProgressState.stopped,
-            child: FloatingActionButton(
-              onPressed: () async {
-                final state = context.read<BottomBarState>();
-                final messenger = ScaffoldMessenger.of(context);
+          (context, value, child) => FloatingActionButton(
+            onPressed: () async {
+              final state = context.read<BottomBarState>();
+              final messenger = ScaffoldMessenger.of(context);
 
-                state.start();
-                KeepScreenOn.turnOn(withAllowLockWhileScreenOn: true);
+              // Do nothing when there is already a process running.
+              if (state.running()) {
+                return;
+              }
 
-                final files = await imagePicker.pickMultipleMedia();
-                state.uploading(files.length);
+              state.start();
+              KeepScreenOn.turnOn(withAllowLockWhileScreenOn: true);
 
-                if (files.isEmpty) {
-                  messenger.showSnackBar(
-                    SnackBar(content: Text('no media selected')),
-                  );
-                  state.stop();
-                  return;
-                }
+              final files = await imagePicker.pickMultipleMedia();
+              state.uploading(files.length);
 
-                // Uploads media to backend.
-                for (var file in files) {
-                  await uploadService.process(file);
-                  state.increment();
-                }
-
-                state.stop();
-                KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
+              if (files.isEmpty) {
                 messenger.showSnackBar(
-                  SnackBar(content: Text('${files.length} file(s) uploaded')),
+                  SnackBar(content: Text('no media selected')),
                 );
+                state.stop();
+                return;
+              }
+
+              // Uploads media to backend.
+              for (var file in files) {
+                await uploadService.process(file);
+                state.increment();
+              }
+
+              state.done();
+
+              // Wait a second to display the 100%.
+              await Future.delayed(Duration(seconds: 1));
+
+              state.stop();
+              KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
+              messenger.showSnackBar(
+                SnackBar(content: Text('${files.length} file(s) uploaded')),
+              );
+            },
+            shape: CircleBorder(),
+            child: Consumer<BottomBarState>(
+              builder: (context, value, child) {
+                if (value.state == UploadProgressState.started) {
+                  return CircularProgressIndicator();
+                }
+
+                if (value.state == UploadProgressState.uploading) {
+                  return Center(
+                    child: Text(
+                      '${(value.percentage * 100).toStringAsFixed(0)} %',
+                    ),
+                  );
+                }
+
+                if (value.state == UploadProgressState.done) {
+                  return Icon(Icons.check);
+                }
+
+                return Icon(Icons.add);
               },
-              shape: CircleBorder(),
-              child: Icon(Icons.add),
             ),
           ),
     );
