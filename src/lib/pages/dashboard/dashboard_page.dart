@@ -34,19 +34,24 @@ class DashboardPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          spacing: 8.0,
-          children: [
-            DashboardBodySearchBar(),
-            DashboardPageStorageStatus(),
-            DashboardPageRecentUploadsTitle(),
-            DashboardPageRecentUploadsBody(),
-            DashboardPageCategoriesTitle(),
-            DashboardPageCategoriesBody(),
-          ],
+    return RefreshIndicator(
+      onRefresh: () async {
+        await Future.delayed(Duration(seconds: 2));
+      },
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            spacing: 8.0,
+            children: [
+              DashboardBodySearchBar(),
+              DashboardPageStorageStatus(),
+              DashboardPageRecentUploadsTitle(),
+              DashboardPageRecentUploadsBody(),
+              DashboardPageCategoriesTitle(),
+              DashboardPageCategoriesBody(),
+            ],
+          ),
         ),
       ),
     );
