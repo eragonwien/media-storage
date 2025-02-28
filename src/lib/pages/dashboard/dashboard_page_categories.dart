@@ -1,37 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/data/ui/categories.dart';
+import 'package:media_storage/models/ui/dashboard_page_data.dart';
 
 class DashboardPageCategories extends StatelessWidget {
-  const DashboardPageCategories({super.key});
+  const DashboardPageCategories({super.key, required this.categories});
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [DashboardPageCategoriesTitle(), DashboardPageCategoriesBody()],
-    );
-  }
-}
-
-class DashboardPageCategoriesTitle extends StatelessWidget {
-  const DashboardPageCategoriesTitle({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text('Categories', style: textTheme.headlineMedium)],
-      ),
-    );
-  }
-}
-
-class DashboardPageCategoriesBody extends StatelessWidget {
-  const DashboardPageCategoriesBody({super.key});
+  final List<DashboardPageDataCategory> categories;
 
   @override
   Widget build(BuildContext context) {

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_app_bar.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page_categories.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
-
-import 'dashboard_page_categories.dart';
+import 'package:media_storage/pages/shared/future_error_placeholder.dart';
+import 'package:media_storage/services/backend_service.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -12,22 +14,36 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  final backendService = BackendService();
+
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: () async {
-      await Future.delayed(Duration(seconds: 2));
+  Widget build(BuildContext context) => FutureBuilder(
+    future: load(),
+    builder: (context, snapshot) {
+      if (snapshot.hasData) {
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                DashboardPageAppBar(),
+                DashboardPageStorageStatus(
+                  dataMap: snapshot.data!.storageStatuses,
+                ),
+                DashboardPageCategories(categories: snapshot.data!.categories),
+              ],
+            ),
+          ),
+        );
+      }
+
+      if (snapshot.hasError) {
+        return FutureErrorPlaceholder(message: 'Unable to load dashboard data');
+      }
+
+      return Center(child: CircularProgressIndicator());
     },
-    child: SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            DashboardPageAppBar(),
-            DashboardPageStorageStatus(),
-            DashboardPageCategoriesBody(),
-          ],
-        ),
-      ),
-    ),
   );
+
+  Future<DashboardPageData> load() => backendService.getDashboardData();
 }
