@@ -4,6 +4,8 @@ import 'package:media_storage/pages/dashboard/dashboard_page.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
+import 'states/bottom_bar_state.dart';
+
 void main() {
   // Avoid errors caused by flutter upgrade.
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +28,10 @@ class _MediaStorageAppState extends State<MediaStorageApp>
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (context) => AppState())],
+      providers: [
+        ChangeNotifierProvider(create: (context) => AppState()),
+        ChangeNotifierProvider(create: (context) => BottomBarState()),
+      ],
       child: MaterialApp(
         title: 'Media Store App',
         theme: ThemeData(

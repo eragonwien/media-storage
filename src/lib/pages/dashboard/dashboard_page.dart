@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page_bottom_navigation_bar.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page_floating_action_button.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page_settings_button.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
-import 'package:media_storage/pages/settings_page.dart';
+import 'package:media_storage/services/upload_service.dart';
 
 import 'dashboard_page_categories.dart';
 
@@ -16,6 +19,7 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   final ImagePicker imagePicker = ImagePicker();
+  final UploadService uploadService = UploadService();
 
   @override
   Widget build(BuildContext context) {
@@ -26,37 +30,12 @@ class _DashboardPageState extends State<DashboardPage> {
         actions: [DashboardPageSettingsButton()],
       ),
       body: DashboardPageBody(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async => await pickMediaAsync(),
-        shape: CircleBorder(),
-        child: Icon(Icons.add),
+      floatingActionButton: DashboardPageFloatingActionButton(
+        imagePicker: imagePicker,
+        uploadService: uploadService,
       ),
+      bottomNavigationBar: DashboardPageBottomNavigationBar(),
     );
-  }
-
-  Future pickMediaAsync() async {
-    var navigator = Navigator.of(context);
-
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text('Your media are being processed'),
-            content: LinearProgressIndicator(),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Cancel'),
-                onPressed: () => navigator.pop(),
-              ),
-            ],
-          ),
-    );
-
-    final files = await imagePicker.pickMultipleMedia();
-
-    // TODO: notify worker about work.
-
-    navigator.pop();
   }
 }
 
@@ -80,23 +59,6 @@ class DashboardPageBody extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class DashboardPageSettingsButton extends StatelessWidget {
-  const DashboardPageSettingsButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => SettingsPage()),
-        );
-      },
-      icon: Icon(Icons.settings),
     );
   }
 }
