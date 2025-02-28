@@ -5,8 +5,8 @@ import 'package:media_storage/services/backend_service.dart';
 import '../../data/backend/uploads.dart';
 import '../../models/ui/upload.dart';
 
-class DashboardPageRecentUploads extends StatelessWidget {
-  const DashboardPageRecentUploads({super.key});
+class HistoryPageRecentUploads extends StatelessWidget {
+  const HistoryPageRecentUploads({super.key});
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -15,8 +15,8 @@ class DashboardPageRecentUploads extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.max,
           children: [
-            DashboardPageRecentUploadsTitle(),
-            DashboardPageRecentUploadsBody(),
+            HistoryPageRecentUploadsTitle(),
+            HistoryPageRecentUploadsBody(),
           ],
         ),
       ),
@@ -24,8 +24,8 @@ class DashboardPageRecentUploads extends StatelessWidget {
   }
 }
 
-class DashboardPageRecentUploadsTitle extends StatelessWidget {
-  const DashboardPageRecentUploadsTitle({super.key});
+class HistoryPageRecentUploadsTitle extends StatelessWidget {
+  const HistoryPageRecentUploadsTitle({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -55,8 +55,8 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
   }
 }
 
-class DashboardPageRecentUploadsBody extends StatelessWidget {
-  const DashboardPageRecentUploadsBody({super.key});
+class HistoryPageRecentUploadsBody extends StatelessWidget {
+  const HistoryPageRecentUploadsBody({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +78,7 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
                   uploads.elementAt(index),
                 );
 
-                return DashboardPageRecentUploadsBodyItem(
+                return HistoryPageRecentUploadsBodyItem(
                   upload: upload,
                   logger: logger,
                   index: index,
@@ -94,8 +94,8 @@ class DashboardPageRecentUploadsBody extends StatelessWidget {
   }
 }
 
-class DashboardPageRecentUploadsBodyItem extends StatelessWidget {
-  const DashboardPageRecentUploadsBodyItem({
+class HistoryPageRecentUploadsBodyItem extends StatelessWidget {
+  const HistoryPageRecentUploadsBodyItem({
     super.key,
     required this.upload,
     required this.logger,

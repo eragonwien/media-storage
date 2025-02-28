@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page_bottom_navigation_bar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_floating_action_button.dart';
-import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_settings_button.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
+import 'package:media_storage/pages/history/history_page_recent_uploads.dart';
 
 import 'dashboard_page_categories.dart';
 
@@ -25,6 +26,8 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
       body: DashboardPageBody(),
       floatingActionButton: DashboardPageFloatingActionButton(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: DashboardPageBottomNavigationBar(),
     );
   }
 }
@@ -46,8 +49,7 @@ class DashboardPageBody extends StatelessWidget {
             children: [
               DashboardBodySearchBar(),
               DashboardPageStorageStatus(),
-              DashboardPageRecentUploadsTitle(),
-              DashboardPageRecentUploadsBody(),
+              HistoryPageRecentUploadsBody(),
               DashboardPageCategoriesTitle(),
               DashboardPageCategoriesBody(),
             ],
