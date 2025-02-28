@@ -45,6 +45,7 @@ class BackendService {
       ),
       categories:
           categories
+              .where((e) => e.category.type != CategoryType.unoccupied)
               .map((e) => DashboardPageDataCategory.from(e.category))
               .toList(),
     );
