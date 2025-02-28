@@ -41,7 +41,7 @@ final imagesCategory = Category(
 final unoccupiedCategory = Category(
   id: 5,
   name: 'Unoccupied',
-  type: CategoryType.other,
+  type: CategoryType.unoccupied,
   icon: Icons.folder,
   itemCount: 156,
   size: 1.2,

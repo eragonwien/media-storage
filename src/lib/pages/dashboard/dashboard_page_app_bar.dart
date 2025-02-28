@@ -7,7 +7,6 @@ class DashboardPageAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text('My Files'),
       automaticallyImplyLeading: false,
       actions: [DashboardPageSettingsButton()],
     );

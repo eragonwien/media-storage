@@ -1,1 +1,1 @@
-enum CategoryType { document, image, music, video, other }
+enum CategoryType { document, image, music, video, unoccupied }

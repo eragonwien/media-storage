@@ -1,5 +1,7 @@
 import 'package:logger/logger.dart';
+import 'package:media_storage/data/backend/storage_status.dart';
 import 'package:media_storage/data/backend/uploads.dart';
+import 'package:media_storage/models/backend/storage_status.dart';
 import 'package:media_storage/models/backend/upload_response.dart';
 import 'package:media_storage/models/category_type.dart';
 
@@ -25,5 +27,9 @@ class BackendService {
 
   Future<List<UploadBackendResponse>> list(int limit) async {
     return uploads.take(limit).toList();
+  }
+
+  Future<List<StorageStatus>> getStorageStatuses() async {
+    return storageStatuses.toList();
   }
 }
