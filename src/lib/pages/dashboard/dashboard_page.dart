@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_bottom_navigation_bar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_floating_action_button.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_searchbar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_settings_button.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
-import 'package:media_storage/services/upload_service.dart';
 
 import 'dashboard_page_categories.dart';
 
@@ -18,9 +16,6 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  final ImagePicker imagePicker = ImagePicker();
-  final UploadService uploadService = UploadService();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,10 +25,7 @@ class _DashboardPageState extends State<DashboardPage> {
         actions: [DashboardPageSettingsButton()],
       ),
       body: DashboardPageBody(),
-      floatingActionButton: DashboardPageFloatingActionButton(
-        imagePicker: imagePicker,
-        uploadService: uploadService,
-      ),
+      floatingActionButton: DashboardPageFloatingActionButton(),
       bottomNavigationBar: DashboardPageBottomNavigationBar(),
     );
   }

@@ -15,7 +15,11 @@ class DashboardPageBottomNavigationBar extends StatelessWidget {
             shape: const CircularNotchedRectangle(),
             child: SizedBox(
               height: 120.0,
-              child: Center(child: LinearProgressIndicator()),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 5.0,
+                children: [Text('Loading media...'), LinearProgressIndicator()],
+              ),
             ),
           );
         }
