@@ -15,35 +15,53 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   final backendService = BackendService();
+  late Future<DashboardPageData> dataFuture;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder(
-    future: load(),
-    builder: (context, snapshot) {
-      if (snapshot.hasData) {
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                DashboardPageAppBar(),
-                DashboardPageStorageStatus(
-                  dataMap: snapshot.data!.storageStatuses,
-                ),
-                DashboardPageCategories(categories: snapshot.data!.categories),
-              ],
-            ),
-          ),
-        );
-      }
+  void initState() {
+    super.initState();
+    dataFuture = loadData();
+  }
 
-      if (snapshot.hasError) {
-        return FutureErrorPlaceholder(message: 'Unable to load dashboard data');
-      }
-
-      return Center(child: CircularProgressIndicator());
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: () async {
+      setState(() {
+        dataFuture = loadData();
+      });
     },
+    child: FutureBuilder(
+      future: dataFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasData) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                children: [
+                  DashboardPageAppBar(),
+                  DashboardPageStorageStatus(
+                    dataMap: snapshot.data!.storageStatuses,
+                  ),
+                  DashboardPageCategories(
+                    categories: snapshot.data!.categories,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return FutureErrorPlaceholder(
+            message: 'Unable to load dashboard data',
+          );
+        }
+
+        return Center(child: CircularProgressIndicator());
+      },
+    ),
   );
 
-  Future<DashboardPageData> load() => backendService.getDashboardData();
+  Future<DashboardPageData> loadData() => backendService.getDashboardData();
 }
