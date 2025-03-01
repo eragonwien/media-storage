@@ -1,29 +1,10 @@
 import 'package:media_storage/data/backend/storage_status.dart';
 import 'package:media_storage/data/backend/uploads.dart';
-import 'package:media_storage/models/backend/upload_response.dart';
 import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/services/category_service.dart';
-import 'package:media_storage/services/logger.dart';
-
-import '../models/entities/upload.dart';
 
 class BackendService {
-  static Future<UploadBackendResponse> upload(Upload upload) async {
-    logger.i('Uploading file ${upload.name} to server...');
-
-    await Future.delayed(Duration(seconds: 3));
-
-    logger.i('File ${upload.name} is uploaded to server successfully.');
-
-    return UploadBackendResponse(
-      id: 0,
-      name: 'dummy',
-      size: 0,
-      categoryType: CategoryType.document,
-    );
-  }
-
   static Future<DashboardPageData> getDashboardData() async {
     final data = storageStatuses.map(
       (e) => (
