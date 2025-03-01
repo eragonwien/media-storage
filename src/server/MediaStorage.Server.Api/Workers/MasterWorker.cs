@@ -6,15 +6,27 @@ namespace MediaStorage.Server.Api.Workers;
 
 public sealed class MasterWorker(
 	ILogger<MasterWorker> logger,
-	IServiceProvider serviceProvider)
+	IServiceProvider serviceProvider,
+	IHostApplicationLifetime hostApplicationLifetime)
 	: BackgroundService
 {
 	public ILogger<MasterWorker> Logger { get; } = logger;
+
 	public IServiceProvider ServiceProvider { get; } = serviceProvider;
+
+	public IHostApplicationLifetime HostApplicationLifetime { get; } = hostApplicationLifetime;
 
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
-		await this.MigrateDatabaseAsync(stoppingToken);
+		try
+		{
+			await this.MigrateDatabaseAsync(stoppingToken);
+		}
+		catch (Exception exception)
+		{
+			this.Logger.LogError(exception, "An error occurred.");
+			this.HostApplicationLifetime.StopApplication();
+		}
 	}
 
 	private async Task MigrateDatabaseAsync(CancellationToken cancellationToken = default)

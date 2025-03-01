@@ -1,4 +1,5 @@
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
+using MediaStorage.Server.Api.Middlewares;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
 
@@ -13,6 +14,10 @@ builder.Services.AddMediaStorageDbContext(builder.Configuration.GetConnectionStr
 builder.Services.AddHostedService<MasterWorker>();
 
 var app = builder.Build();
+
+app.UseMiddleware<ApiKeyAuthorizationMiddleware>();
+app.UseMiddleware<ExceptionHandlerMiddleware>();
+app.UseHttpLogging();
 
 app.MapDefaultEndpoints();
 app.MapInitializeUploadEndpoint();
