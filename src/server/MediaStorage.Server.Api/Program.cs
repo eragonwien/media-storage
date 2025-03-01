@@ -1,3 +1,4 @@
+using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
 
@@ -5,8 +6,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -16,8 +15,8 @@ builder.Services.AddHostedService<MasterWorker>();
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
+app.MapInitializeUploadEndpoint();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
 	app.UseSwagger();
@@ -26,8 +25,3 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.Run();
-
-internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-	public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
