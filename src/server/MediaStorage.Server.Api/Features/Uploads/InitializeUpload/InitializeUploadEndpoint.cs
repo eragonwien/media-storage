@@ -55,7 +55,7 @@ public static class InitializeUploadEndpoint
 			.ProducesValidationProblem()
 			.ProducesProblem(StatusCodes.Status409Conflict)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
-			.AllowAnonymous()
+			.RequireAuthorization()
 			.WithOpenApi();
 	}
 }

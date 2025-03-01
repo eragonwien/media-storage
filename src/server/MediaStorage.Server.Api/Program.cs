@@ -1,7 +1,9 @@
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Middlewares;
+using MediaStorage.Server.Api.Security;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
+using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,11 +15,17 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMediaStorageDbContext(builder.Configuration.GetConnectionString("DefaultConnection")!);
 builder.Services.AddHostedService<MasterWorker>();
 
+builder.Services.AddAuthentication("ApiKey")
+	.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>("ApiKey", null);
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
-app.UseMiddleware<ApiKeyAuthorizationMiddleware>();
 app.UseMiddleware<ExceptionHandlerMiddleware>();
-app.UseHttpLogging();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapDefaultEndpoints();
 app.MapInitializeUploadEndpoint();
