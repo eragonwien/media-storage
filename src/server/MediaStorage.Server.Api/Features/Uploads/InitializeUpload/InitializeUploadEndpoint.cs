@@ -1,4 +1,5 @@
-﻿using MediaStorage.Server.Data;
+﻿using FluentValidation;
+using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
@@ -10,20 +11,23 @@ public static class InitializeUploadEndpoint
 {
 	public static void MapInitializeUploadEndpoint(this IEndpointRouteBuilder builder)
 	{
-		_ = builder.MapPost(
+		builder.MapPost(
 			"/api/v1/uploads/initialize",
 			async (
 				[FromBody] InitializeUploadRequest request,
 				[FromServices] MediaStorageDbContext db,
+				[FromServices] IValidator<InitializeUploadRequest> validator,
 				CancellationToken cancellationToken = default) =>
 			{
+				await validator.ValidateAndThrowAsync(request, cancellationToken);
+
 				var category = await db.Categories.SingleOrDefaultAsync(x => x.Type == request.Path.GetCategoryType(), cancellationToken);
 
 				if (category == null)
 				{
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
-						title: "Category not found",
+						title: "Conflict",
 						detail: $"Category with type '{request.Path.GetCategoryType()}' not found.");
 				}
 
@@ -39,6 +43,13 @@ public static class InitializeUploadEndpoint
 				};
 
 				db.Uploads.Add(upload);
+
+				// If the uploaded already exists, mark it as a duplication.
+				if (await db.MediaFiles.AnyAsync(x => x.Hash == request.Hash, cancellationToken))
+				{
+					upload.State = UploadState.Duplication;
+				}
+
 				await db.SaveChangesAsync(cancellationToken);
 
 				var response = new InitializeUploadResponse

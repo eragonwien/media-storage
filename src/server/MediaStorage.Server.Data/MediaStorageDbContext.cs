@@ -8,6 +8,8 @@ public class MediaStorageDbContext(DbContextOptions options) : DbContext(options
 
 	public DbSet<Upload> Uploads { get; set; }
 
+	public DbSet<MediaFile> MediaFiles { get; set; }
+
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.ApplyConfiguration(new Category.EntityTypeConfiguration());
