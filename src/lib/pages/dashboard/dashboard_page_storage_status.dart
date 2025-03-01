@@ -5,12 +5,12 @@ import 'package:media_storage/services/category_service.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 class DashboardPageStorageStatus extends StatelessWidget {
-  DashboardPageStorageStatus({super.key, required this.dataMap});
+  DashboardPageStorageStatus({super.key, required this.storagePercentageMap});
 
   final logger = Logger(printer: PrettyPrinter());
   final backendService = BackendService();
   final categoryService = CategoryService();
-  final Map<String, double> dataMap;
+  final Map<String, double> storagePercentageMap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class DashboardPageStorageStatus extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(10.0),
               child: PieChart(
-                dataMap: dataMap,
+                dataMap: storagePercentageMap,
                 chartType: ChartType.ring,
                 chartValuesOptions: ChartValuesOptions(
                   decimalPlaces: 2,

@@ -3,6 +3,7 @@ import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_app_bar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_categories.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
+import 'package:media_storage/pages/shared/centered_circular_progress_indicator.dart';
 import 'package:media_storage/pages/shared/future_error_placeholder.dart';
 import 'package:media_storage/services/backend_service.dart';
 
@@ -41,7 +42,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 children: [
                   DashboardPageAppBar(),
                   DashboardPageStorageStatus(
-                    dataMap: snapshot.data!.storageStatuses,
+                    storagePercentageMap: snapshot.data!.storagePercentageMap,
                   ),
                   DashboardPageCategories(
                     categories: snapshot.data!.categories,
@@ -58,7 +59,7 @@ class _DashboardPageState extends State<DashboardPage> {
           );
         }
 
-        return Center(child: CircularProgressIndicator());
+        return CenteredCircularProgressIndicator();
       },
     ),
   );

@@ -3,10 +3,13 @@ import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/models/ui/category.dart';
 
 class DashboardPageData {
-  final Map<String, double> storageStatuses;
+  final Map<String, double> storagePercentageMap;
   final List<DashboardPageDataCategory> categories;
 
-  DashboardPageData({required this.storageStatuses, required this.categories});
+  DashboardPageData({
+    required this.storagePercentageMap,
+    required this.categories,
+  });
 }
 
 class DashboardPageDataCategory {

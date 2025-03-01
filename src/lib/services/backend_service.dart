@@ -40,7 +40,7 @@ class BackendService {
     );
 
     return DashboardPageData(
-      storageStatuses: Map.fromEntries(
+      storagePercentageMap: Map.fromEntries(
         categories.map((e) => MapEntry(e.category.name, e.sizePercentage)),
       ),
       categories:
