@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="Aspire.AppHost.Sdk" Version="9.1.0" />
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsAspireHost>true</IsAspireHost>
-    <UserSecretsId>e32bcda3-3f4b-4416-b089-ba13e49cbd0e</UserSecretsId>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.AppHost" Version="9.1.0" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\MediaStorage.Server.Api\MediaStorage.Server.Api.csproj" />
-  </ItemGroup>
+	<Sdk Name="Aspire.AppHost.Sdk" Version="9.1.0" />
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsAspireHost>true</IsAspireHost>
+		<UserSecretsId>e32bcda3-3f4b-4416-b089-ba13e49cbd0e</UserSecretsId>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting.AppHost" Version="9.1.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\MediaStorage.Server.Api\MediaStorage.Server.Api.csproj" />
+	</ItemGroup>
 </Project>
