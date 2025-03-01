@@ -12,9 +12,10 @@ public static class InitializeUploadEndpoint
 	{
 		_ = builder.MapPost(
 			"/api/v1/uploads/initialize",
-			async ([FromBody] InitializeUploadRequest request,
-			[FromServices] MediaStorageDbContext db,
-			CancellationToken cancellationToken = default) =>
+			async (
+				[FromBody] InitializeUploadRequest request,
+				[FromServices] MediaStorageDbContext db,
+				CancellationToken cancellationToken = default) =>
 			{
 				var category = await db.Categories.SingleOrDefaultAsync(x => x.Type == request.Path.GetCategoryType(), cancellationToken);
 
