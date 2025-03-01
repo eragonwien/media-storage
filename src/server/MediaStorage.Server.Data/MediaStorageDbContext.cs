@@ -1,0 +1,17 @@
+﻿using MediaStorage.Server.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace MediaStorage.Server.Data;
+public class MediaStorageDbContext(DbContextOptions options) : DbContext(options)
+{
+	public DbSet<Category> Categories { get; set; }
+
+	public DbSet<Upload> Uploads { get; set; }
+
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
+	{
+		modelBuilder.ApplyConfiguration(new Category.EntityTypeConfiguration());
+		modelBuilder.ApplyConfiguration(new Upload.EntityTypeConfiguration());
+		modelBuilder.ApplyConfiguration(new MediaFile.EntityTypeConfiguration());
+	}
+}

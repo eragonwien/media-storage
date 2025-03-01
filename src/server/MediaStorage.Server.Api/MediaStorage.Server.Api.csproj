@@ -4,6 +4,7 @@
 		<TargetFramework>net8.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>61f1eb18-3d8b-498e-b74f-de512bb95407</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -12,6 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\MediaStorage.Server.Data\MediaStorage.Server.Data.csproj" />
 		<ProjectReference Include="..\MediaStorage.Server.ServiceDefaults\MediaStorage.Server.ServiceDefaults.csproj" />
 	</ItemGroup>
 

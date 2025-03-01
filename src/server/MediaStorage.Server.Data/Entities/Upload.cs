@@ -1,0 +1,60 @@
+﻿using MediaStorage.Server.Data.Enums;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace MediaStorage.Server.Data.Entities;
+
+public sealed class Upload
+{
+	public int Id { get; set; }
+
+	public string? Path { get; set; }
+
+	public required string OriginalPath { get; init; }
+
+	public required string Hash { get; init; }
+
+	public required string FileName { get; init; }
+
+	public required string Extension { get; init; }
+
+	public required string ContentType { get; init; }
+
+	public double Size { get; set; }
+
+	public int CategoryId { get; set; }
+
+	public int? MediaFileId { get; set; }
+
+	public required UploadState State { get; set; }
+
+	public Category? Category { get; set; }
+
+	public MediaFile? MediaFile { get; set; }
+
+	internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Upload>
+	{
+		public void Configure(EntityTypeBuilder<Upload> builder)
+		{
+			builder.ToTable("Uploads");
+			builder.HasKey(x => x.Id);
+
+			builder.Property(x => x.OriginalPath).IsRequired();
+			builder.Property(x => x.Hash).IsRequired();
+			builder.Property(x => x.FileName).IsRequired();
+			builder.Property(x => x.Extension).IsRequired();
+			builder.Property(x => x.CategoryId).IsRequired();
+			builder.Property(x => x.State).IsRequired();
+
+			builder.HasOne(x => x.Category)
+				.WithMany(x => x.Uploads!)
+				.HasForeignKey(x => x.CategoryId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			builder.HasOne(x => x.MediaFile)
+				.WithMany()
+				.HasForeignKey(x => x.MediaFileId)
+				.OnDelete(DeleteBehavior.Restrict);
+		}
+	}
+}
