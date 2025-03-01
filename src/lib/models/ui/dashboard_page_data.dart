@@ -4,8 +4,13 @@ import 'package:media_storage/models/category_type.dart';
 class DashboardPageData {
   final List<DashboardPageCategory> categories;
   final Map<String, double> storageChartMap;
+  final List<DashboardPageUpload> recentUploads;
 
-  DashboardPageData({required this.categories, required this.storageChartMap});
+  DashboardPageData({
+    required this.categories,
+    required this.storageChartMap,
+    required this.recentUploads,
+  });
 }
 
 class DashboardPageCategory {
@@ -24,4 +29,25 @@ class DashboardPageCategory {
     required this.fileCount,
     required this.size,
   });
+}
+
+class DashboardPageUpload {
+  final int id;
+  final String name;
+  final double size;
+  final DashboardPageUploadCategory category;
+
+  DashboardPageUpload({
+    required this.id,
+    required this.name,
+    required this.size,
+    required this.category,
+  });
+}
+
+class DashboardPageUploadCategory {
+  final String name;
+  final IconData icon;
+
+  DashboardPageUploadCategory({required this.name, required this.icon});
 }

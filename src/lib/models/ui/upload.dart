@@ -1,5 +1,3 @@
-import 'package:media_storage/data/ui/categories.dart';
-import 'package:media_storage/models/backend/upload_response.dart';
 import 'package:media_storage/models/ui/category.dart';
 
 class Upload {
@@ -14,16 +12,4 @@ class Upload {
     required this.size,
     required this.category,
   });
-
-  static fromBackendResponse(UploadBackendResponse response) {
-    return Upload(
-      id: response.id,
-      name: response.name,
-      size: response.size,
-      category:
-          categories
-              .where((element) => element.type == response.categoryType)
-              .first,
-    );
-  }
 }

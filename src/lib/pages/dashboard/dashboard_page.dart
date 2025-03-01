@@ -44,7 +44,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   DashboardPageStorageChart(
                     chartData: snapshot.data!.storageChartMap,
                   ),
-                  DashboardPageRecentUploads(),
+                  DashboardPageRecentUploads(
+                    uploads: snapshot.data!.recentUploads,
+                  ),
                   DashboardPageCategories(
                     categories: snapshot.data!.categories,
                   ),

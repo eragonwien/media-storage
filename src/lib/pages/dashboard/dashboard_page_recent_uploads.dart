@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
+import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/pages/upload/upload_page.dart';
 import 'package:media_storage/pages/upload_history/upload_history_page.dart';
-import 'package:media_storage/services/backend_service.dart';
-
-import '../../data/backend/uploads.dart';
-import '../../models/ui/upload.dart';
 
 class DashboardPageRecentUploads extends StatelessWidget {
-  const DashboardPageRecentUploads({super.key});
+  const DashboardPageRecentUploads({super.key, required this.uploads});
+
+  final List<DashboardPageUpload> uploads;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        DashboardPageRecentUploadsTitle(),
-        DashboardPageRecentUploadsBody(),
-      ],
+    return Visibility(
+      visible: uploads.isNotEmpty,
+      child: Column(
+        children: [
+          DashboardPageRecentUploadsTitle(),
+          DashboardPageRecentUploadsBody(uploads: uploads),
+        ],
+      ),
     );
   }
 }
@@ -53,38 +55,23 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
 }
 
 class DashboardPageRecentUploadsBody extends StatelessWidget {
-  const DashboardPageRecentUploadsBody({super.key});
+  const DashboardPageRecentUploadsBody({super.key, required this.uploads});
+
+  final List<DashboardPageUpload> uploads;
 
   @override
   Widget build(BuildContext context) {
-    var logger = Logger();
-    var backendService = BackendService();
-
     return SizedBox(
       height: 120,
-      child: FutureBuilder(
-        future: backendService.list(10),
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            return ListView.builder(
-              itemCount: uploads.length,
-              scrollDirection: Axis.horizontal,
-              shrinkWrap: true,
-              itemBuilder: (context, index) {
-                var upload = Upload.fromBackendResponse(
-                  uploads.elementAt(index),
-                );
-
-                return DashboardPageRecentUploadsBodyItem(
-                  upload: upload,
-                  logger: logger,
-                  index: index,
-                );
-              },
-            );
-          } else {
-            return Container();
-          }
+      child: ListView.builder(
+        itemCount: uploads.length,
+        scrollDirection: Axis.horizontal,
+        shrinkWrap: true,
+        itemBuilder: (context, index) {
+          return DashboardPageRecentUploadsBodyItem(
+            upload: uploads.elementAt(index),
+            index: index,
+          );
         },
       ),
     );
@@ -95,12 +82,10 @@ class DashboardPageRecentUploadsBodyItem extends StatelessWidget {
   const DashboardPageRecentUploadsBodyItem({
     super.key,
     required this.upload,
-    required this.logger,
     required this.index,
   });
 
-  final Upload upload;
-  final Logger logger;
+  final DashboardPageUpload upload;
   final int index;
 
   @override

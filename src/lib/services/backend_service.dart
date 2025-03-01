@@ -31,7 +31,7 @@ class BackendService {
   }
 
   Future<DashboardPageData> getDashboardData() async {
-    final categories = storageStatuses.map(
+    final data = storageStatuses.map(
       (e) => (
         category: CategoryService.get(e.categoryType),
         fileCount: e.fileCount,
@@ -39,24 +39,48 @@ class BackendService {
       ),
     );
 
-    return DashboardPageData(
-      storageChartMap: Map.fromEntries(
-        categories.map((e) => MapEntry(e.category.name, e.size)),
-      ),
-      categories:
-          categories
-              .where((e) => e.category.type != CategoryType.unoccupied)
-              .map(
-                (e) => DashboardPageCategory(
+    final storageChartMap = Map.fromEntries(
+      data.map((e) => MapEntry(e.category.name, e.size)),
+    );
+
+    final categories =
+        data
+            .where((e) => e.category.type != CategoryType.unoccupied)
+            .map(
+              (e) => DashboardPageCategory(
+                name: e.category.name,
+                type: e.category.type,
+                icon: e.category.icon,
+                color: e.category.color,
+                fileCount: e.fileCount,
+                size: e.size,
+              ),
+            )
+            .toList();
+
+    final recentUploads =
+        uploads
+            .take(10)
+            .map(
+              (e) => (upload: e, category: CategoryService.get(e.categoryType)),
+            )
+            .map(
+              (e) => DashboardPageUpload(
+                id: e.upload.id,
+                name: e.upload.name,
+                size: e.upload.size,
+                category: DashboardPageUploadCategory(
                   name: e.category.name,
-                  type: e.category.type,
                   icon: e.category.icon,
-                  color: e.category.color,
-                  fileCount: e.fileCount,
-                  size: e.size,
                 ),
-              )
-              .toList(),
+              ),
+            )
+            .toList();
+
+    return DashboardPageData(
+      storageChartMap: storageChartMap,
+      categories: categories,
+      recentUploads: recentUploads,
     );
   }
 }
