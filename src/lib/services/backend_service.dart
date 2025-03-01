@@ -9,8 +9,7 @@ import 'package:media_storage/services/category_service.dart';
 import '../models/entities/upload.dart';
 
 class BackendService {
-  final logger = Logger();
-  final categoryService = CategoryService();
+  final logger = Logger(printer: PrettyPrinter());
 
   Future<UploadBackendResponse> upload(Upload upload) async {
     logger.i('Uploading file ${upload.name} to server...');
@@ -34,7 +33,7 @@ class BackendService {
   Future<DashboardPageData> getDashboardData() async {
     final categories = storageStatuses.map(
       (e) => (
-        category: categoryService.get(e.categoryType),
+        category: CategoryService.get(e.categoryType),
         fileCount: e.fileCount,
         size: e.size,
       ),

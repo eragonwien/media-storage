@@ -3,7 +3,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:logger/logger.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
-import 'package:media_storage/pages/settings_page.dart';
+import 'package:media_storage/pages/settings/settings_page.dart';
+import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/services/upload_service.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
@@ -24,8 +25,7 @@ class MediaStorageApp extends StatefulWidget {
   State<MediaStorageApp> createState() => _MediaStorageAppState();
 }
 
-class _MediaStorageAppState extends State<MediaStorageApp>
-    with WidgetsBindingObserver {
+class _MediaStorageAppState extends State<MediaStorageApp> {
   final logger = Logger(printer: PrettyPrinter());
 
   // This widget is the root of your application.
@@ -49,27 +49,6 @@ class _MediaStorageAppState extends State<MediaStorageApp>
         home: MediaStoreAppHome(),
       ),
     );
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      logger.i('App is in background.');
-    } else if (state == AppLifecycleState.resumed) {
-      logger.i('App is in foreground.');
-    }
   }
 }
 
@@ -99,12 +78,7 @@ class MediaStoreAppBarSettingsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => SettingsPage()),
-        );
-      },
+      onPressed: () => Routing.push(context, (context) => SettingsPage()),
       icon: Icon(Icons.settings),
     );
   }

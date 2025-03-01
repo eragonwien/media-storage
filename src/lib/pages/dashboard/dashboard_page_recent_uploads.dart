@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
+import 'package:media_storage/pages/shared/routing.dart';
+import 'package:media_storage/pages/upload/upload_page.dart';
+import 'package:media_storage/pages/upload_history/upload_history_page.dart';
 import 'package:media_storage/services/backend_service.dart';
 
 import '../../data/backend/uploads.dart';
@@ -25,7 +28,6 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final logger = Logger(printer: PrettyPrinter());
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -34,7 +36,8 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
         children: [
           Text('Recently uploaded', style: textTheme.headlineMedium),
           TextButton(
-            onPressed: () => logger.i('Recently uploaded - all button pressed'),
+            onPressed:
+                () => Routing.push(context, (context) => UploadHistoryPage()),
             child: Row(
               children: [
                 Text('View all'),
@@ -104,38 +107,29 @@ class DashboardPageRecentUploadsBodyItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 300,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10.0, 5.0, 0.0, 5.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 30,
-                    width: 30,
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      child: Icon(upload.category.icon),
-                    ),
+      child: GestureDetector(
+        onTap:
+            () => Routing.push(context, (context) => UploadPage(id: upload.id)),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10.0, 5.0, 0.0, 5.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 30,
+                  width: 30,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: Icon(upload.category.icon),
                   ),
-                  SizedBox(height: 5.0),
-                  Text(upload.name),
-                  Text('${upload.category.name} - ${upload.size} MB'),
-                ],
-              ),
-              Container(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  onPressed:
-                      () => logger.i('Recently uploaded - item $index pressed'),
-                  icon: Icon(Icons.more_vert),
                 ),
-              ),
-            ],
+                SizedBox(height: 5.0),
+                Text(upload.name),
+                Text('${upload.category.name} - ${upload.size} MB'),
+              ],
+            ),
           ),
         ),
       ),
