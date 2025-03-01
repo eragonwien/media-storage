@@ -35,18 +35,28 @@ class BackendService {
     final categories = storageStatuses.map(
       (e) => (
         category: categoryService.get(e.categoryType),
-        sizePercentage: e.sizePercentage,
+        fileCount: e.fileCount,
+        size: e.size,
       ),
     );
 
     return DashboardPageData(
-      storagePercentageMap: Map.fromEntries(
-        categories.map((e) => MapEntry(e.category.name, e.sizePercentage)),
+      storageChartMap: Map.fromEntries(
+        categories.map((e) => MapEntry(e.category.name, e.size)),
       ),
       categories:
           categories
               .where((e) => e.category.type != CategoryType.unoccupied)
-              .map((e) => DashboardPageDataCategory.from(e.category))
+              .map(
+                (e) => DashboardPageCategory(
+                  name: e.category.name,
+                  type: e.category.type,
+                  icon: e.category.icon,
+                  color: e.category.color,
+                  fileCount: e.fileCount,
+                  size: e.size,
+                ),
+              )
               .toList(),
     );
   }

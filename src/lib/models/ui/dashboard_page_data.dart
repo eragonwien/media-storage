@@ -1,39 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:media_storage/models/category_type.dart';
-import 'package:media_storage/models/ui/category.dart';
 
 class DashboardPageData {
-  final Map<String, double> storagePercentageMap;
-  final List<DashboardPageDataCategory> categories;
+  final List<DashboardPageCategory> categories;
+  final Map<String, double> storageChartMap;
 
-  DashboardPageData({
-    required this.storagePercentageMap,
-    required this.categories,
-  });
+  DashboardPageData({required this.categories, required this.storageChartMap});
 }
 
-class DashboardPageDataCategory {
+class DashboardPageCategory {
   final String name;
   final CategoryType type;
   final IconData icon;
-  final int itemCount;
+  final Color color;
+  final int fileCount;
   final double size;
 
-  DashboardPageDataCategory({
+  DashboardPageCategory({
     required this.name,
     required this.type,
     required this.icon,
-    required this.itemCount,
+    required this.color,
+    required this.fileCount,
     required this.size,
   });
-
-  static DashboardPageDataCategory from(Category category) {
-    return DashboardPageDataCategory(
-      name: category.name,
-      type: category.type,
-      icon: category.icon,
-      itemCount: category.itemCount,
-      size: category.size,
-    );
-  }
 }

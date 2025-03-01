@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_app_bar.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page_categories.dart';
-import 'package:media_storage/pages/dashboard/dashboard_page_storage_status.dart';
+import 'package:media_storage/pages/dashboard/dashboard_page_storage_chart.dart';
 import 'package:media_storage/pages/shared/centered_circular_progress_indicator.dart';
 import 'package:media_storage/pages/shared/future_error_placeholder.dart';
 import 'package:media_storage/services/backend_service.dart';
@@ -41,8 +41,8 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Column(
                 children: [
                   DashboardPageAppBar(),
-                  DashboardPageStorageStatus(
-                    storagePercentageMap: snapshot.data!.storagePercentageMap,
+                  DashboardPageStorageChart(
+                    chartData: snapshot.data!.storageChartMap,
                   ),
                   DashboardPageCategories(
                     categories: snapshot.data!.categories,

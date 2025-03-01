@@ -4,7 +4,7 @@ import 'package:media_storage/models/ui/dashboard_page_data.dart';
 class DashboardPageCategories extends StatelessWidget {
   const DashboardPageCategories({super.key, required this.categories});
 
-  final List<DashboardPageDataCategory> categories;
+  final List<DashboardPageCategory> categories;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class DashboardPageCategories extends StatelessWidget {
                     ),
                   ),
                   Text(category.name),
-                  Text('${category.itemCount} items - ${category.size} MB'),
+                  Text('${category.fileCount} items - ${category.size} MB'),
                 ],
               ),
             ],

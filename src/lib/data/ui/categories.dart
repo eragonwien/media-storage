@@ -7,8 +7,7 @@ final documentsCategory = Category(
   name: 'Documents',
   type: CategoryType.document,
   icon: Icons.description,
-  itemCount: 156,
-  size: .6,
+  color: Colors.red,
 );
 
 final musicsCategory = Category(
@@ -16,8 +15,7 @@ final musicsCategory = Category(
   name: 'Musics',
   type: CategoryType.music,
   icon: Icons.music_note,
-  itemCount: 156,
-  size: 4.6,
+  color: Colors.blue,
 );
 
 final videosCategory = Category(
@@ -25,8 +23,7 @@ final videosCategory = Category(
   name: 'Videos',
   type: CategoryType.video,
   icon: Icons.movie,
-  itemCount: 156,
-  size: 15.9,
+  color: Colors.green,
 );
 
 final imagesCategory = Category(
@@ -34,8 +31,7 @@ final imagesCategory = Category(
   name: 'Images',
   type: CategoryType.image,
   icon: Icons.image,
-  itemCount: 156,
-  size: 3.2,
+  color: Colors.orange,
 );
 
 final unoccupiedCategory = Category(
@@ -43,8 +39,7 @@ final unoccupiedCategory = Category(
   name: 'Unoccupied',
   type: CategoryType.unoccupied,
   icon: Icons.folder,
-  itemCount: 156,
-  size: 1.2,
+  color: Colors.grey,
 );
 
 final categories = <Category>[
