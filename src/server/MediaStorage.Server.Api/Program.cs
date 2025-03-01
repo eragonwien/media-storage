@@ -1,3 +1,4 @@
+using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddMediaStorageDbContext(builder.Configuration.GetConnectionString("DefaultConnection")!);
+builder.Services.AddHostedService<MasterWorker>();
 
 var app = builder.Build();
 
