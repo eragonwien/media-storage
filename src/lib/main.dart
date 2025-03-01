@@ -3,7 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:logger/logger.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
-import 'package:media_storage/pages/history/history_page.dart';
+import 'package:media_storage/pages/settings_page.dart';
 import 'package:media_storage/services/upload_service.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
@@ -85,34 +85,27 @@ class _MediaStoreAppHomeState extends State<MediaStoreAppHome> {
 
   @override
   Widget build(BuildContext context) {
-    var body = switch (pageIndex) {
-      0 => DashboardPage(),
-      1 => HistoryPage(),
-      _ => Container(),
-    };
-
     return Scaffold(
+      appBar: AppBar(actions: [MediaStoreAppBarSettingsButton()]),
       floatingActionButton: MediaStoreAppFloatingActionButton(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: NavigationBar(
-        onDestinationSelected: (value) {
-          setState(() => pageIndex = value);
-        },
-        selectedIndex: pageIndex,
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history),
-            label: 'History',
-          ),
-        ],
-      ),
-      body: body,
+      body: DashboardPage(),
+    );
+  }
+}
+
+class MediaStoreAppBarSettingsButton extends StatelessWidget {
+  const MediaStoreAppBarSettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => SettingsPage()),
+        );
+      },
+      icon: Icon(Icons.settings),
     );
   }
 }

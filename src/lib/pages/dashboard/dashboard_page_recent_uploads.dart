@@ -5,22 +5,21 @@ import 'package:media_storage/services/backend_service.dart';
 import '../../data/backend/uploads.dart';
 import '../../models/ui/upload.dart';
 
-class HistoryPageRecentUploads extends StatelessWidget {
-  const HistoryPageRecentUploads({super.key});
+class DashboardPageRecentUploads extends StatelessWidget {
+  const DashboardPageRecentUploads({super.key});
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.max,
       children: [
-        HistoryPageRecentUploadsTitle(),
-        HistoryPageRecentUploadsBody(),
+        DashboardPageRecentUploadsTitle(),
+        DashboardPageRecentUploadsBody(),
       ],
     );
   }
 }
 
-class HistoryPageRecentUploadsTitle extends StatelessWidget {
-  const HistoryPageRecentUploadsTitle({super.key});
+class DashboardPageRecentUploadsTitle extends StatelessWidget {
+  const DashboardPageRecentUploadsTitle({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -50,8 +49,8 @@ class HistoryPageRecentUploadsTitle extends StatelessWidget {
   }
 }
 
-class HistoryPageRecentUploadsBody extends StatelessWidget {
-  const HistoryPageRecentUploadsBody({super.key});
+class DashboardPageRecentUploadsBody extends StatelessWidget {
+  const DashboardPageRecentUploadsBody({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +72,7 @@ class HistoryPageRecentUploadsBody extends StatelessWidget {
                   uploads.elementAt(index),
                 );
 
-                return HistoryPageRecentUploadsBodyItem(
+                return DashboardPageRecentUploadsBodyItem(
                   upload: upload,
                   logger: logger,
                   index: index,
@@ -89,8 +88,8 @@ class HistoryPageRecentUploadsBody extends StatelessWidget {
   }
 }
 
-class HistoryPageRecentUploadsBodyItem extends StatelessWidget {
-  const HistoryPageRecentUploadsBodyItem({
+class DashboardPageRecentUploadsBodyItem extends StatelessWidget {
+  const DashboardPageRecentUploadsBodyItem({
     super.key,
     required this.upload,
     required this.logger,
