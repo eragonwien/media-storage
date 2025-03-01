@@ -4,6 +4,6 @@ import 'package:image_picker/image_picker.dart';
 class CryptoService {
   static Future<String> hashFileContent(XFile file) async {
     final bytes = await file.readAsBytes();
-    return md5.convert(bytes).toString();
+    return sha256.convert(bytes).toString();
   }
 }
