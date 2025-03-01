@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
+import 'package:media_storage/data/ui/categories.dart';
 import 'package:media_storage/services/backend_service.dart';
 import 'package:media_storage/services/category_service.dart';
 import 'package:pie_chart/pie_chart.dart';
@@ -17,7 +18,7 @@ class DashboardPageStorageChart extends StatelessWidget {
     final totalSpace = chartData.values.reduce(
       (value, element) => value + element,
     );
-    final occupiedSpace = totalSpace - chartData[]
+    final occupiedSpace = totalSpace - chartData[unoccupiedCategory.name]!;
 
     return SafeArea(
       child: Card(
@@ -30,7 +31,7 @@ class DashboardPageStorageChart extends StatelessWidget {
                 'Server Storage',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              Text('153GB user from 256GB'),
+              Text('$occupiedSpace GB used from $totalSpace GB'),
               SizedBox(height: 20.0),
               Padding(
                 padding: const EdgeInsets.all(10.0),
