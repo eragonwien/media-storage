@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
-import 'package:logger/logger.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
 import 'package:media_storage/pages/settings/settings_page.dart';
 import 'package:media_storage/pages/shared/routing.dart';
@@ -26,8 +25,6 @@ class MediaStorageApp extends StatefulWidget {
 }
 
 class _MediaStorageAppState extends State<MediaStorageApp> {
-  final logger = Logger(printer: PrettyPrinter());
-
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -87,9 +84,7 @@ class MediaStoreAppBarSettingsButton extends StatelessWidget {
 class MediaStoreAppFloatingActionButton extends StatelessWidget {
   MediaStoreAppFloatingActionButton({super.key});
 
-  final logger = Logger(printer: PrettyPrinter());
   final ImagePicker imagePicker = ImagePicker();
-  final UploadService uploadService = UploadService();
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +116,7 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
 
               // Uploads media to backend.
               for (var file in files) {
-                await uploadService.process(file);
+                await UploadService.process(file);
                 state.increment();
               }
 

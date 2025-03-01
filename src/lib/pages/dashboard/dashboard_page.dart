@@ -15,7 +15,6 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  final backendService = BackendService();
   late Future<DashboardPageData> dataFuture;
 
   @override
@@ -67,5 +66,5 @@ class _DashboardPageState extends State<DashboardPage> {
     ),
   );
 
-  Future<DashboardPageData> loadData() => backendService.getDashboardData();
+  Future<DashboardPageData> loadData() => BackendService.getDashboardData();
 }

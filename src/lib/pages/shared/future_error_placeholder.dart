@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
+
+import '../../services/logger.dart';
 
 class FutureErrorPlaceholder extends StatelessWidget {
-  FutureErrorPlaceholder({super.key, required this.message, this.error});
+  const FutureErrorPlaceholder({super.key, required this.message, this.error});
 
   final String message;
   final Object? error;
-  final logger = Logger(printer: PrettyPrinter());
 
   @override
   Widget build(BuildContext context) {

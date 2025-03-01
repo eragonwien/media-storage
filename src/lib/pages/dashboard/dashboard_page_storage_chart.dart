@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
 import 'package:media_storage/data/ui/categories.dart';
-import 'package:media_storage/services/backend_service.dart';
-import 'package:media_storage/services/category_service.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 class DashboardPageStorageChart extends StatelessWidget {
-  DashboardPageStorageChart({super.key, required this.chartData});
+  const DashboardPageStorageChart({super.key, required this.chartData});
 
-  final logger = Logger(printer: PrettyPrinter());
-  final backendService = BackendService();
-  final categoryService = CategoryService();
   final Map<String, double> chartData;
 
   @override

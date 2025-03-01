@@ -1,17 +1,15 @@
-import 'package:logger/logger.dart';
 import 'package:media_storage/data/backend/storage_status.dart';
 import 'package:media_storage/data/backend/uploads.dart';
 import 'package:media_storage/models/backend/upload_response.dart';
 import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/services/category_service.dart';
+import 'package:media_storage/services/logger.dart';
 
 import '../models/entities/upload.dart';
 
 class BackendService {
-  final logger = Logger(printer: PrettyPrinter());
-
-  Future<UploadBackendResponse> upload(Upload upload) async {
+  static Future<UploadBackendResponse> upload(Upload upload) async {
     logger.i('Uploading file ${upload.name} to server...');
 
     await Future.delayed(Duration(seconds: 3));
@@ -26,11 +24,7 @@ class BackendService {
     );
   }
 
-  Future<List<UploadBackendResponse>> list(int limit) async {
-    return uploads.take(limit).toList();
-  }
-
-  Future<DashboardPageData> getDashboardData() async {
+  static Future<DashboardPageData> getDashboardData() async {
     final data = storageStatuses.map(
       (e) => (
         category: CategoryService.get(e.categoryType),
