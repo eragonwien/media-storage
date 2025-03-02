@@ -31,17 +31,12 @@ public static class CompleteUploadEndpoint
 						detail: $"Upload '{id}' not found.");
 				}
 
-				if (upload.State == UploadState.Duplication)
+				if (upload.State != UploadState.Pending)
 				{
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
-						detail: $"Upload '{id}' is a duplication and cannot be marked as completed.");
-				}
-
-				if (upload.State == UploadState.Completed)
-				{
-					return Results.Ok();
+						detail: $"Upload '{id}' currently has state '{upload.State}' and cannot be marked as completed.");
 				}
 
 				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
