@@ -1,5 +1,7 @@
 using FluentValidation;
+using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
+using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Middlewares;
 using MediaStorage.Server.Api.Security;
 using MediaStorage.Server.Api.Workers;
@@ -32,6 +34,8 @@ app.UseAuthorization();
 
 app.MapDefaultEndpoints();
 app.MapInitializeUploadEndpoint();
+app.MapUploadContentEndpoint();
+app.MapCompleteUploadEndpoint();
 
 if (app.Environment.IsDevelopment())
 {

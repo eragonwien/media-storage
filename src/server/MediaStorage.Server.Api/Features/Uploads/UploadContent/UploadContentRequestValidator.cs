@@ -6,6 +6,8 @@ public sealed class UploadContentRequestValidator : AbstractValidator<UploadCont
 {
 	public UploadContentRequestValidator()
 	{
+		RuleFor(x => x).NotNull();
+
 		RuleFor(x => x.File)
 			.NotNull()
 			.NotEmpty();

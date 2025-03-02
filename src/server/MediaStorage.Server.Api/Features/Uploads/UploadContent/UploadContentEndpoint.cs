@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ namespace MediaStorage.Server.Api.Features.Uploads.UploadContent;
 
 public static class UploadContentEndpoint
 {
-	public static void MapInitializeUploadEndpoint(this IEndpointRouteBuilder builder)
+	public static void MapUploadContentEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapPost(
 			"/api/v1/uploads/{id:int}/content",
