@@ -17,28 +17,33 @@ public static class InitializeUploadEndpoint
 				[FromBody] InitializeUploadRequest request,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IValidator<InitializeUploadRequest> validator,
+				[FromServices] IConfiguration configuration,
 				CancellationToken cancellationToken = default) =>
 			{
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-				var category = await db.Categories.SingleOrDefaultAsync(x => x.Type == request.Path.GetCategoryType(), cancellationToken);
+				var category = await db.Categories.SingleOrDefaultAsync(x => x.Type == request.Path!.GetCategoryType(), cancellationToken);
 
 				if (category == null)
 				{
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
-						detail: $"Category with type '{request.Path.GetCategoryType()}' not found.");
+						detail: $"Category with type '{request.Path!.GetCategoryType()}' not found.");
 				}
+
+				var path = request.Path!;
+				var filename = Path.GetFileName(request.Path)!;
 
 				var upload = new Upload
 				{
-					OriginalPath = request.Path,
-					Hash = request.Hash,
-					FileName = Path.GetFileName(request.Path),
-					Extension = Path.GetExtension(request.Path),
+					OriginalPath = path,
+					Path = Path.Combine(configuration.UploadBaseDirectory(), filename),
+					Hash = request.Hash!,
+					FileName = filename,
+					Extension = Path.GetExtension(path),
 					State = UploadState.Initialized,
-					ContentType = request.Path.GetContentType(),
+					ContentType = path.GetContentType(),
 					Category = category,
 				};
 

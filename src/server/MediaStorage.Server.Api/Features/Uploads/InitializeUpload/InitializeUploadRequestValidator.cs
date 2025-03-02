@@ -12,7 +12,7 @@ public class InitializeUploadRequestValidator : AbstractValidator<InitializeUplo
 			.Must(x => Uri.TryCreate(x, UriKind.RelativeOrAbsolute, out _)).WithMessage("Path is not a valid URI")
 			.Must(x => !string.IsNullOrEmpty(Path.GetFileName(x))).WithMessage("Unable to resolve file name from path")
 			.Must(x => !string.IsNullOrEmpty(Path.GetExtension(x))).WithMessage("Unable to resolve file extension from path")
-			.Must(x => x.GetCategoryType() != Data.Enums.CategoryType.None).WithMessage("Unsupported content type");
+			.Must(x => x?.GetCategoryType() != Data.Enums.CategoryType.None).WithMessage("Unsupported content type");
 
 		RuleFor(x => x.Hash)
 			.NotEmpty().WithMessage("Hash can't be empty");

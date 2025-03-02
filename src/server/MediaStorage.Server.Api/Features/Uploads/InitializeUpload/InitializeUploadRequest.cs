@@ -2,7 +2,7 @@
 
 public sealed class InitializeUploadRequest
 {
-	public required string Path { get; init; }
+	public string? Path { get; set; }
 
-	public required string Hash { get; init; }
+	public string? Hash { get; set; }
 }
