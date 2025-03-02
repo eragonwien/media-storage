@@ -83,7 +83,6 @@ public static class UploadContentEndpoint
 			.ProducesProblem(StatusCodes.Status409Conflict)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
 			.RequireAuthorization()
-			.DisableAntiforgery()
 			.WithOpenApi();
 	}
 }
