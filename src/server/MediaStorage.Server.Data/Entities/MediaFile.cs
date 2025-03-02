@@ -23,6 +23,8 @@ public sealed class MediaFile
 
 	public Category? Category { get; set; }
 
+	public required DateTime Created { get; set; }
+
 	internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<MediaFile>
 	{
 		public void Configure(EntityTypeBuilder<MediaFile> builder)

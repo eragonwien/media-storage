@@ -20,19 +20,23 @@ public sealed class Upload
 
 	public required string Extension { get; init; }
 
-	public required string ContentType { get; init; }
+	public string? ContentType { get; set; }
 
 	public double Size { get; set; }
 
 	public int CategoryId { get; set; }
 
+	public Category? Category { get; set; }
+
 	public int? MediaFileId { get; set; }
+
+	public MediaFile? MediaFile { get; set; }
 
 	public required UploadState State { get; set; }
 
-	public Category? Category { get; set; }
+	public required DateTime Created { get; set; }
 
-	public MediaFile? MediaFile { get; set; }
+	public DateTime? Modified { get; set; }
 
 	public bool IsCompleted() => this.State == UploadState.Completed || this.State == UploadState.Duplication;
 
