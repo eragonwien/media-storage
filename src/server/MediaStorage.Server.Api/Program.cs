@@ -34,9 +34,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapDefaultEndpoints();
-app.MapInitializeUploadEndpoint();
-app.MapUploadContentEndpoint();
-app.MapCompleteUploadEndpoint();
+app.MapUploadsEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

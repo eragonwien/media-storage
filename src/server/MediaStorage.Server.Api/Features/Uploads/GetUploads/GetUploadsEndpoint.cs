@@ -1,0 +1,40 @@
+﻿using FluentValidation;
+using MediaStorage.Server.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace MediaStorage.Server.Api.Features.Uploads.GetUploads;
+
+public static class GetUploadsEndpoint
+{
+	public static void MapGetUploadsEndpoint(this IEndpointRouteBuilder builder)
+	{
+		builder.MapGet(
+			"/api/v1/uploads",
+			async (
+				[FromBody] GetUploadsRequest request,
+				[FromServices] MediaStorageDbContext db,
+				[FromServices] IValidator<GetUploadsRequest> validator,
+				CancellationToken cancellationToken = default) =>
+			{
+				await validator.ValidateAndThrowAsync(request, cancellationToken);
+
+				var query = db.Uploads.OrderBy(x => x.Id)
+					.AsQueryable();
+
+				if (request.Limit.HasValue)
+				{
+					query = query.Take(request.Limit.Value);
+				}
+
+				var uploads = await query.ToListAsync(cancellationToken);
+
+				return Results.Ok(new GetUploadsResponse(uploads));
+			})
+			.Produces(StatusCodes.Status200OK)
+			.ProducesValidationProblem()
+			.ProducesProblem(StatusCodes.Status500InternalServerError)
+			.RequireAuthorization()
+			.WithOpenApi();
+	}
+}

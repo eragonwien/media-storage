@@ -62,8 +62,12 @@ public static class InitializeUploadEndpoint
 					Id = upload.Id,
 					Name = upload.FileName,
 					Size = upload.Size,
-					CategoryType = upload.Category.Type,
 					State = upload.State,
+					Category = new InitializeUploadResponse.InitializeUploadResponseCategory
+					{
+						Id = upload.Category!.Id,
+						Name = upload.Category.Name,
+					},
 				};
 
 				return Results.Ok(response);
