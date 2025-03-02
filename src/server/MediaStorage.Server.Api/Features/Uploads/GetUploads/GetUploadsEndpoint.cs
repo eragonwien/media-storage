@@ -12,7 +12,7 @@ public static class GetUploadsEndpoint
 		builder.MapGet(
 			"/api/v1/uploads",
 			async (
-				[FromBody] GetUploadsRequest request,
+				[AsParameters] GetUploadsRequest request,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IValidator<GetUploadsRequest> validator,
 				CancellationToken cancellationToken = default) =>
