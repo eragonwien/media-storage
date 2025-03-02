@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MediaStorage.Server.Data.Migrations
 {
     [DbContext(typeof(MediaStorageDbContext))]
-    [Migration("20250302182447_Initial")]
+    [Migration("20250302191623_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -38,38 +38,6 @@ namespace MediaStorage.Server.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 844, DateTimeKind.Utc).AddTicks(6121),
-                            Type = (byte)1
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3250),
-                            Type = (byte)2
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3345),
-                            Type = (byte)3
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3351),
-                            Type = (byte)4
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3355),
-                            Type = (byte)5
-                        });
                 });
 
             modelBuilder.Entity("MediaStorage.Server.Data.Entities.MediaFile", b =>

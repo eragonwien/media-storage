@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace MediaStorage.Server.Data.Migrations
 {
     /// <inheritdoc />
@@ -91,18 +89,6 @@ namespace MediaStorage.Server.Data.Migrations
                         principalTable: "MediaFiles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.InsertData(
-                table: "Categories",
-                columns: new[] { "Id", "Created", "Modified", "Type" },
-                values: new object[,]
-                {
-                    { 1, new DateTime(2025, 3, 2, 18, 24, 45, 844, DateTimeKind.Utc).AddTicks(6121), null, (byte)1 },
-                    { 2, new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3250), null, (byte)2 },
-                    { 3, new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3345), null, (byte)3 },
-                    { 4, new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3351), null, (byte)4 },
-                    { 5, new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3355), null, (byte)5 }
                 });
 
             migrationBuilder.CreateIndex(
