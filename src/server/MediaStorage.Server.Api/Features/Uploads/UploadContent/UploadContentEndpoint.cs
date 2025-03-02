@@ -56,7 +56,7 @@ public static class UploadContentEndpoint
 
 				using var sourceStream = file.OpenReadStream();
 
-				if (await sourceStream.HasEqualSha256HashAsync(upload.Hash))
+				if (!await sourceStream.HasEqualSha256HashAsync(upload.Hash))
 				{
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
@@ -82,6 +82,7 @@ public static class UploadContentEndpoint
 			.ProducesProblem(StatusCodes.Status409Conflict)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
 			.RequireAuthorization()
+			.DisableAntiforgery()
 			.WithOpenApi();
 	}
 }
