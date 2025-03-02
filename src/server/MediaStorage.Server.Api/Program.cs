@@ -1,4 +1,5 @@
 using FluentValidation;
+using MediaStorage.Server.Api;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.UploadContent;
@@ -20,8 +21,8 @@ builder.Services.AddHostedService<MasterWorker>();
 
 builder.Services.AddScoped<IValidator<InitializeUploadRequest>, InitializeUploadRequestValidator>();
 
-builder.Services.AddAuthentication("ApiKey")
-	.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>("ApiKey", null);
+builder.Services.AddAuthentication(Const.Security.AuthenticationScheme.ApiKey)
+	.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(Const.Security.AuthenticationScheme.ApiKey, null);
 
 builder.Services.AddAuthorization();
 
