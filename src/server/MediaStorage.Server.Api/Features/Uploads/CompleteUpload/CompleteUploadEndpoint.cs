@@ -47,7 +47,7 @@ public static class CompleteUploadEndpoint
 					Hash = upload.Hash,
 					FileName = upload.FileName,
 					Extension = upload.Extension,
-					ContentType = upload.ContentType,
+					ContentType = upload.ContentType ?? "application/octet-stream",
 					Size = upload.Size,
 					Category = upload.Category,
 					Created = DateTime.UtcNow,
