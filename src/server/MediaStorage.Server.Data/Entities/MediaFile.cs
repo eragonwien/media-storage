@@ -19,7 +19,7 @@ public sealed class MediaFile
 
 	public double Size { get; set; }
 
-	public required int CategoryId { get; set; }
+	public int CategoryId { get; set; }
 
 	public Category? Category { get; set; }
 
