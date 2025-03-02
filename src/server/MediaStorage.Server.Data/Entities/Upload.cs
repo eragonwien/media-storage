@@ -8,7 +8,7 @@ public sealed class Upload
 {
 	public int Id { get; set; }
 
-	public string? Path { get; set; }
+	public required string Path { get; set; }
 
 	public required string OriginalPath { get; init; }
 
@@ -32,6 +32,8 @@ public sealed class Upload
 
 	public MediaFile? MediaFile { get; set; }
 
+	public bool IsCompleted() => this.State == UploadState.Completed || this.State == UploadState.Duplication;
+
 	internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Upload>
 	{
 		public void Configure(EntityTypeBuilder<Upload> builder)
@@ -39,6 +41,7 @@ public sealed class Upload
 			builder.ToTable("Uploads");
 			builder.HasKey(x => x.Id);
 
+			builder.Property(x => x.Path).IsRequired();
 			builder.Property(x => x.OriginalPath).IsRequired();
 			builder.Property(x => x.Hash).IsRequired();
 			builder.Property(x => x.FileName).IsRequired();
