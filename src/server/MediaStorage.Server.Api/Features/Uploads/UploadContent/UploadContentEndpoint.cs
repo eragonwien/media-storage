@@ -61,8 +61,9 @@ public static class UploadContentEndpoint
 				using var targetStream = File.Open(upload.Path, FileMode.Create);
 				await sourceStream.CopyToAsync(targetStream, cancellationToken);
 
-				// Update the upload state and size.
+				// Update the upload.
 				upload.Size = file.Length;
+				upload.ContentType = file.ContentType;
 				upload.State = Data.Enums.UploadState.ContentReady;
 
 				await db.SaveChangesAsync(cancellationToken);
