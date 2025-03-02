@@ -8,6 +8,7 @@ using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
+using System.IO;
 using System.Security.Claims;
 using System.Security.Cryptography;
 
@@ -69,16 +70,6 @@ public static class Extensions
 
 	public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower();
 
-	public static void CreateDirectory(this string path)
-	{
-		var directoryName = Path.GetDirectoryName(path);
-
-		if (!string.IsNullOrEmpty(directoryName))
-		{
-			Directory.CreateDirectory(directoryName);
-		}
-	}
-
 	public static string Name(this ClaimsPrincipal user)
 	{
 		var name = user.FindFirst(ClaimTypes.Name)?.Value;
@@ -89,5 +80,26 @@ public static class Extensions
 		}
 
 		return name;
+	}
+
+	public static void CreateDirectory(this string path)
+	{
+		var directoryName = Path.GetDirectoryName(path);
+
+		if (!string.IsNullOrEmpty(directoryName))
+		{
+			Directory.CreateDirectory(directoryName);
+		}
+	}
+
+	public static async Task CopyFileAsync(this string sourcePath, string destinationPath)
+	{
+		destinationPath.CreateDirectory();
+
+		// Copy the file.
+		using var sourceStream = File.OpenRead(sourcePath);
+		using var destinationStream = File.Open(destinationPath, FileMode.Create);
+
+		await sourceStream.CopyToAsync(destinationStream);
 	}
 }

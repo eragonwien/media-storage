@@ -64,9 +64,8 @@ public static class UploadContentEndpoint
 						detail: "Hash does not match.");
 				}
 
-				upload.Path.CreateDirectory();
-
 				// Copy the uploaded file to the upload directory.
+				upload.Path.CreateDirectory();
 				using var targetStream = File.Open(upload.Path, FileMode.Create);
 				await sourceStream.CopyToAsync(targetStream, cancellationToken);
 

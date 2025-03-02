@@ -41,25 +41,14 @@ public static class CompleteUploadEndpoint
 
 				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
 
-				var mediaFilePath = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName);
-				mediaFilePath.CreateDirectory();
-
-				// Copy the uploaded file to the media file directory.
-				using var uploadFileStream = File.OpenRead(upload.Path);
-				using var mediaFileStream = File.Open(mediaFilePath, FileMode.Create);
-				await uploadFileStream.CopyToAsync(mediaFileStream);
-
-				// Delete the upload directory.
-				Directory.Delete(Path.GetDirectoryName(upload.Path)!, true);
-
 				var mediaFile = new MediaFile
 				{
-					Path = mediaFilePath,
+					Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName),
 					Hash = upload.Hash,
-					FileName = Path.GetFileName(mediaFilePath),
-					Extension = Path.GetExtension(mediaFilePath),
+					FileName = upload.FileName,
+					Extension = upload.Extension,
 					ContentType = upload.ContentType,
-					Size = mediaFileStream.Length,
+					Size = upload.Size,
 					Category = upload.Category,
 				};
 
@@ -67,6 +56,11 @@ public static class CompleteUploadEndpoint
 				upload.MediaFile = mediaFile;
 
 				await db.SaveChangesAsync(cancellationToken);
+
+				// Move the upload directory to the media file directory.
+				await upload.Path.CopyFileAsync(mediaFile.Path);
+
+				// TODO: notify worker for upload cleanup.
 
 				return Results.Ok();
 			})
