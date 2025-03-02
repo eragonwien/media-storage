@@ -27,22 +27,11 @@ public static class GetUploadEndpoint
 						detail: $"Upload '{id}' not found.");
 				}
 
-				var response = new GetUploadResponse
-				{
-					Id = upload.Id,
-					Guid = upload.Guid,
-					Name = upload.FileName,
-					Size = upload.Size,
-					State = upload.State,
-					Category = new GetUploadResponse.GetUploadResponseCategory
-					{
-						Id = upload.Category!.Id,
-						Name = upload.Category.Name,
-						Type = upload.Category.Type,
-					},
-				};
+				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
 
-				return Results.Ok();
+				var response = new GetUploadResponse(upload);
+
+				return Results.Ok(response);
 			})
 			.Produces(StatusCodes.Status200OK)
 			.ProducesProblem(StatusCodes.Status404NotFound)

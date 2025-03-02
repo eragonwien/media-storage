@@ -61,20 +61,7 @@ public static class InitializeUploadEndpoint
 
 				await db.SaveChangesAsync(cancellationToken);
 
-				var response = new InitializeUploadResponse
-				{
-					Id = upload.Id,
-					Guid = upload.Guid,
-					Name = upload.FileName,
-					Size = upload.Size,
-					State = upload.State,
-					Category = new InitializeUploadResponse.InitializeUploadResponseCategory
-					{
-						Id = upload.Category!.Id,
-						Name = upload.Category.Name,
-						Type = upload.Category.Type,
-					},
-				};
+				var response = new InitializeUploadResponse(upload);
 
 				return Results.Ok(response);
 			})

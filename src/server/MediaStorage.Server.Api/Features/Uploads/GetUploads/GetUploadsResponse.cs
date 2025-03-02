@@ -9,44 +9,47 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 {
 	public GetUploadsResponse(List<Upload> uploads)
 	{
-		this.AddRange(
-			uploads.Select(x => new GetUploadsResponseItem
-			{
-				Id = x.Id,
-				Guid = x.Guid,
-				Name = x.FileName,
-				Size = x.Size,
-				State = x.State,
-				Category = new GetUploadsResponseItemCategory
-				{
-					Id = x.Category!.Id,
-					Name = x.Category.Name,
-					Type = x.Category.Type,
-				},
-			}));
+		this.AddRange(uploads.Select(upload => new GetUploadsResponseItem(upload)));
 	}
 
 	public sealed class GetUploadsResponseItem
 	{
-		public required int Id { get; init; }
+		public GetUploadsResponseItem(Upload upload)
+		{
+			Id = upload.Id;
+			Guid = upload.Guid;
+			Name = upload.FileName;
+			Size = upload.Size;
+			State = upload.State;
+			Category = new GetUploadsResponseItemCategory(upload.Category!);
+		}
 
-		public required Guid Guid { get; init; }
+		public int Id { get; }
 
-		public required string Name { get; init; }
+		public Guid Guid { get; }
 
-		public required double Size { get; init; }
+		public string Name { get; }
 
-		public required UploadState State { get; init; }
+		public double Size { get; }
 
-		public required GetUploadsResponseItemCategory Category { get; init; }
+		public UploadState State { get; }
+
+		public GetUploadsResponseItemCategory Category { get; }
 
 		public sealed class GetUploadsResponseItemCategory
 		{
-			public required int Id { get; init; }
+			public GetUploadsResponseItemCategory(Category category)
+			{
+				this.Id = category.Id;
+				this.Name = category.Name;
+				this.Type = category.Type;
+			}
 
-			public required string Name { get; init; }
+			public int Id { get; }
 
-			public required CategoryType Type { get; init; }
+			public string Name { get; }
+
+			public CategoryType Type { get; }
 		}
 	}
 }

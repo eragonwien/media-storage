@@ -1,27 +1,45 @@
-﻿using MediaStorage.Server.Data.Enums;
+﻿using MediaStorage.Server.Data.Entities;
+using MediaStorage.Server.Data.Enums;
 
 namespace MediaStorage.Server.Api.Features.Uploads.GetUpload;
 
 public sealed class GetUploadResponse
 {
-	public required int Id { get; init; }
+	public GetUploadResponse(Upload upload)
+	{
+		Id = upload.Id;
+		Guid = upload.Guid;
+		Name = upload.FileName;
+		Size = upload.Size;
+		State = upload.State;
+		Category = new GetUploadResponseCategory(upload.Category!);
+	}
 
-	public required Guid Guid { get; init; }
+	public int Id { get; }
 
-	public required string Name { get; init; }
+	public Guid Guid { get; }
 
-	public required double Size { get; init; }
+	public string Name { get; }
 
-	public required UploadState State { get; init; }
+	public double Size { get; }
 
-	public required GetUploadResponseCategory Category { get; init; }
+	public UploadState State { get; }
+
+	public GetUploadResponseCategory Category { get; }
 
 	public sealed class GetUploadResponseCategory
 	{
-		public required int Id { get; init; }
+		public GetUploadResponseCategory(Category category)
+		{
+			this.Id = category.Id;
+			this.Name = category.Name;
+			this.Type = category.Type;
+		}
 
-		public required string Name { get; init; }
+		public int Id { get; }
 
-		public required CategoryType Type { get; init; }
+		public string Name { get; }
+
+		public CategoryType Type { get; }
 	}
 }
