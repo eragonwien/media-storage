@@ -21,6 +21,7 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 				{
 					Id = x.Category!.Id,
 					Name = x.Category.Name,
+					Type = x.Category.Type,
 				},
 			}));
 	}
@@ -44,6 +45,8 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 			public required int Id { get; init; }
 
 			public required string Name { get; init; }
+
+			public required CategoryType Type { get; init; }
 		}
 	}
 }

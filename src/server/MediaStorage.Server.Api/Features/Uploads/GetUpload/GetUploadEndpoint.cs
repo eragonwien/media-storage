@@ -38,6 +38,7 @@ public static class GetUploadEndpoint
 					{
 						Id = upload.Category!.Id,
 						Name = upload.Category.Name,
+						Type = upload.Category.Type,
 					},
 				};
 

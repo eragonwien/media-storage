@@ -52,9 +52,11 @@ public static class InitializeUploadEndpoint
 				db.Uploads.Add(upload);
 
 				// If the uploaded already exists, mark it as a duplication.
-				if (await db.MediaFiles.AnyAsync(x => x.Hash == request.Hash, cancellationToken))
+				var duplicateMediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Hash == request.Hash, cancellationToken);
+				if (duplicateMediaFile != null)
 				{
 					upload.State = UploadState.Duplication;
+					upload.MediaFile = duplicateMediaFile;
 				}
 
 				await db.SaveChangesAsync(cancellationToken);
@@ -70,6 +72,7 @@ public static class InitializeUploadEndpoint
 					{
 						Id = upload.Category!.Id,
 						Name = upload.Category.Name,
+						Type = upload.Category.Type,
 					},
 				};
 
