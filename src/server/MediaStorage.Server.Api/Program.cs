@@ -2,6 +2,8 @@ using MediaStorage.Server.Api;
 using MediaStorage.Server.Api.Middlewares;
 using MediaStorage.Server.Api.Security;
 using Microsoft.AspNetCore.Authentication;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,13 @@ builder.Services.AddAuthentication(Const.Security.AuthenticationScheme.ApiKey)
 
 // Authorization
 builder.Services.AddAuthorization();
+
+// JSON options
+builder.Services.ConfigureHttpJsonOptions(x =>
+{
+	x.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+	x.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 var app = builder.Build();
 
