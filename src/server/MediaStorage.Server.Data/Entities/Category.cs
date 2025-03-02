@@ -26,12 +26,7 @@ public sealed class Category
 			builder.HasKey(x => x.Id);
 
 			builder.Property(x => x.Type).IsRequired();
-
-			builder.HasData(new Category { Id = 1, Type = CategoryType.Document, Created = DateTime.UtcNow });
-			builder.HasData(new Category { Id = 2, Type = CategoryType.Image, Created = DateTime.UtcNow });
-			builder.HasData(new Category { Id = 3, Type = CategoryType.Audio, Created = DateTime.UtcNow });
-			builder.HasData(new Category { Id = 4, Type = CategoryType.Video, Created = DateTime.UtcNow });
-			builder.HasData(new Category { Id = 5, Type = CategoryType.Other, Created = DateTime.UtcNow });
+			builder.Property(x => x.Created).IsRequired();
 		}
 	}
 }

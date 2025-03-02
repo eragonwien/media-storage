@@ -38,6 +38,7 @@ public sealed class MediaFile
 			builder.Property(x => x.FileName).IsRequired();
 			builder.Property(x => x.Extension).IsRequired();
 			builder.Property(x => x.CategoryId).IsRequired();
+			builder.Property(x => x.Created).IsRequired();
 
 			builder.HasOne(x => x.Category)
 				.WithMany(x => x.MediaFiles!)

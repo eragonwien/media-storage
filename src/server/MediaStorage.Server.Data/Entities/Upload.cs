@@ -55,6 +55,7 @@ public sealed class Upload
 			builder.Property(x => x.Extension).IsRequired();
 			builder.Property(x => x.CategoryId).IsRequired();
 			builder.Property(x => x.State).IsRequired();
+			builder.Property(x => x.Created).IsRequired();
 
 			builder.HasOne(x => x.Category)
 				.WithMany(x => x.Uploads!)
