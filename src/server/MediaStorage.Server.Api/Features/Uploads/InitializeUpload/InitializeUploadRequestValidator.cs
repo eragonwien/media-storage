@@ -7,6 +7,8 @@ public class InitializeUploadRequestValidator : AbstractValidator<InitializeUplo
 {
 	public InitializeUploadRequestValidator()
 	{
+		RuleFor(x => x).NotNull();
+
 		RuleFor(x => x.Path)
 			.NotEmpty().WithMessage("Path can't be empty")
 			.Must(x => Uri.TryCreate(x, UriKind.RelativeOrAbsolute, out _)).WithMessage("Path is not a valid URI")
