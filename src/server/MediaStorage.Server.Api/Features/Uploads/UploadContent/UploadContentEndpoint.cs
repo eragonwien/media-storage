@@ -43,14 +43,6 @@ public static class UploadContentEndpoint
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
-						detail: "Content type does not match.");
-				}
-
-				if (upload.ContentType != file.ContentType)
-				{
-					return Results.Problem(
-						statusCode: StatusCodes.Status409Conflict,
-						title: "Conflict",
 						detail: "File name does not match.");
 				}
 
@@ -71,7 +63,7 @@ public static class UploadContentEndpoint
 
 				// Update the upload state and size.
 				upload.Size = file.Length;
-				upload.State = Data.Enums.UploadState.Pending;
+				upload.State = Data.Enums.UploadState.ContentReady;
 
 				await db.SaveChangesAsync(cancellationToken);
 

@@ -46,8 +46,8 @@ public static class InitializeUploadEndpoint
 					FileName = filename,
 					Extension = Path.GetExtension(path),
 					State = UploadState.Initialized,
-					ContentType = path.GetContentType(),
 					Category = category,
+					Created = DateTime.UtcNow,
 				};
 
 				db.Uploads.Add(upload);

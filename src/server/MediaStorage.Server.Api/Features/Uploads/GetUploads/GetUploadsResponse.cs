@@ -12,44 +12,25 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 		this.AddRange(uploads.Select(upload => new GetUploadsResponseItem(upload)));
 	}
 
-	public sealed class GetUploadsResponseItem
+	public sealed class GetUploadsResponseItem(Upload upload)
 	{
-		public GetUploadsResponseItem(Upload upload)
+		public int Id { get; } = upload.Id;
+
+		public Guid Guid { get; } = upload.Guid;
+
+		public string Name { get; } = upload.FileName;
+
+		public double Size { get; } = upload.Size;
+
+		public UploadState State { get; } = upload.State;
+
+		public GetUploadsResponseItemCategory Category { get; } = new GetUploadsResponseItemCategory(upload.Category!);
+
+		public sealed class GetUploadsResponseItemCategory(Category category)
 		{
-			Id = upload.Id;
-			Guid = upload.Guid;
-			Name = upload.FileName;
-			Size = upload.Size;
-			State = upload.State;
-			Category = new GetUploadsResponseItemCategory(upload.Category!);
-		}
+			public int Id { get; } = category.Id;
 
-		public int Id { get; }
-
-		public Guid Guid { get; }
-
-		public string Name { get; }
-
-		public double Size { get; }
-
-		public UploadState State { get; }
-
-		public GetUploadsResponseItemCategory Category { get; }
-
-		public sealed class GetUploadsResponseItemCategory
-		{
-			public GetUploadsResponseItemCategory(Category category)
-			{
-				this.Id = category.Id;
-				this.Name = category.Name;
-				this.Type = category.Type;
-			}
-
-			public int Id { get; }
-
-			public string Name { get; }
-
-			public CategoryType Type { get; }
+			public CategoryType Type { get; } = category.Type;
 		}
 	}
 }

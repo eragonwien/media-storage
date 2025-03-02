@@ -5,16 +5,11 @@ using System.Text.Encodings.Web;
 
 namespace MediaStorage.Server.Api.Security;
 
-public sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+public sealed class ApiKeyAuthenticationHandler(
+	IOptionsMonitor<AuthenticationSchemeOptions> options,
+	ILoggerFactory logger,
+	UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
-	public ApiKeyAuthenticationHandler(
-		IOptionsMonitor<AuthenticationSchemeOptions> options,
-		ILoggerFactory logger,
-		UrlEncoder encoder)
-		: base(options, logger, encoder)
-	{
-	}
-
 	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
 	{
 		if (!this.Request.Headers.TryGetValue("X-Api-Key", out var apiKey))
