@@ -31,7 +31,7 @@ public static class CompleteUploadEndpoint
 						detail: $"Upload '{id}' not found.");
 				}
 
-				if (upload.State != UploadState.Pending)
+				if (upload.State != UploadState.ContentReady)
 				{
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
@@ -50,7 +50,9 @@ public static class CompleteUploadEndpoint
 					ContentType = upload.ContentType,
 					Size = upload.Size,
 					Category = upload.Category,
+					Created = DateTime.UtcNow,
 				};
+
 
 				upload.State = UploadState.Completed;
 				upload.MediaFile = mediaFile;
