@@ -34,6 +34,7 @@ public static class GetUploadsEndpoint
 			})
 			.Produces(StatusCodes.Status200OK)
 			.ProducesValidationProblem()
+			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
 			.RequireAuthorization()
 			.WithOpenApi();

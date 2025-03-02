@@ -67,6 +67,7 @@ public static class CompleteUploadEndpoint
 				return Results.Ok();
 			})
 			.Produces(StatusCodes.Status200OK)
+			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status404NotFound)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
 			.RequireAuthorization()

@@ -34,6 +34,7 @@ public static class GetUploadEndpoint
 				return Results.Ok(response);
 			})
 			.Produces(StatusCodes.Status200OK)
+			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status404NotFound)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
 			.RequireAuthorization()

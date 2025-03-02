@@ -72,6 +72,7 @@ public static class UploadContentEndpoint
 			})
 			.Produces(StatusCodes.Status200OK)
 			.ProducesValidationProblem()
+			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status404NotFound)
 			.ProducesProblem(StatusCodes.Status409Conflict)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)

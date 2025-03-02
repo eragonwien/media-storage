@@ -68,6 +68,7 @@ public static class InitializeUploadEndpoint
 			})
 			.Produces<InitializeUploadResponse>(StatusCodes.Status200OK)
 			.ProducesValidationProblem()
+			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status409Conflict)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
 			.RequireAuthorization()
