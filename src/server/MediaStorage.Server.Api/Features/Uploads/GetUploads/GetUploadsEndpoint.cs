@@ -20,6 +20,7 @@ public static class GetUploadsEndpoint
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
 
 				var query = db.Uploads.OrderBy(x => x.Id)
+					.Include(x => x.Category)
 					.AsQueryable();
 
 				if (request.Limit.HasValue)
