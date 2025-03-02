@@ -35,13 +35,14 @@ public static class InitializeUploadEndpoint
 				var path = request.Path!;
 				var filename = Path.GetFileName(request.Path)!;
 				var uploadGuid = Guid.NewGuid();
+				var requestHash = request.Hash!.ToStandardHashString();
 
 				var upload = new Upload
 				{
 					Guid = uploadGuid,
 					OriginalPath = path,
 					Path = Path.Combine(configuration.UploadBaseDirectory(), uploadGuid.ToString("D"), filename),
-					Hash = request.Hash!,
+					Hash = requestHash,
 					FileName = filename,
 					Extension = Path.GetExtension(path),
 					State = UploadState.Initialized,
@@ -52,7 +53,7 @@ public static class InitializeUploadEndpoint
 				db.Uploads.Add(upload);
 
 				// If the uploaded already exists, mark it as a duplication.
-				var duplicateMediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Hash == request.Hash, cancellationToken);
+				var duplicateMediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Hash == requestHash, cancellationToken);
 				if (duplicateMediaFile != null)
 				{
 					upload.State = UploadState.Duplication;

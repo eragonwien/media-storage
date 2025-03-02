@@ -13,12 +13,12 @@ public static class UploadContentEndpoint
 			"/api/v1/uploads/{id:int}/content",
 			async (
 				[FromRoute] int id,
-				[FromBody] UploadContentRequest request,
+				IFormFile file,
 				[FromServices] MediaStorageDbContext db,
-				[FromServices] IValidator<UploadContentRequest> validator,
+				[FromServices] IValidator<IFormFile> validator,
 				CancellationToken cancellationToken = default) =>
 			{
-				await validator.ValidateAndThrowAsync(request, cancellationToken);
+				await validator.ValidateAndThrowAsync(file, cancellationToken);
 
 				var upload = await db.Uploads.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
@@ -38,13 +38,38 @@ public static class UploadContentEndpoint
 						detail: $"Upload '{id}' is already completed and can no longer be changed.");
 				}
 
+				if (upload.FileName != file.FileName)
+				{
+					return Results.Problem(
+						statusCode: StatusCodes.Status409Conflict,
+						title: "Conflict",
+						detail: "Content type does not match.");
+				}
+
+				if (upload.ContentType != file.ContentType)
+				{
+					return Results.Problem(
+						statusCode: StatusCodes.Status409Conflict,
+						title: "Conflict",
+						detail: "File name does not match.");
+				}
+
+				using var sourceStream = file.OpenReadStream();
+
+				if (await sourceStream.HasEqualSha256HashAsync(upload.Hash))
+				{
+					return Results.Problem(
+						statusCode: StatusCodes.Status409Conflict,
+						title: "Conflict",
+						detail: "Hash does not match.");
+				}
+
 				// Copy the uploaded file to the upload directory.
-				using var sourceStream = request.File!.OpenReadStream();
 				using var targetStream = File.Create(upload.Path);
 				await sourceStream.CopyToAsync(targetStream, cancellationToken);
 
 				// Update the upload state and size.
-				upload.Size = request.File.Length;
+				upload.Size = file.Length;
 				upload.State = Data.Enums.UploadState.Pending;
 
 				await db.SaveChangesAsync(cancellationToken);

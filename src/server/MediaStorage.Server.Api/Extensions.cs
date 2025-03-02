@@ -7,6 +7,9 @@ using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
 
 namespace MediaStorage.Server.Api;
 
@@ -48,4 +51,15 @@ public static class Extensions
 
 	public static string MediaFileBaseDirectory(this IConfiguration configuration)
 		=> configuration.GetValue<string>("MediaFileBaseDirectory") ?? throw new InvalidOperationException("MediaFileBaseDirectory is not configured");
+
+	public static async Task<bool> HasEqualSha256HashAsync(this Stream stream, string hash)
+	{
+		using var sha256 = SHA256.Create();
+		var hashBytes = await sha256.ComputeHashAsync(stream);
+		var compareHash = BitConverter.ToString(hashBytes).ToStandardHashString();
+
+		return string.Equals(hash, compareHash, StringComparison.Ordinal);
+	}
+
+	public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower();
 }
