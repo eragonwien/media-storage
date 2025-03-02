@@ -1,29 +1,27 @@
-using FluentValidation;
 using MediaStorage.Server.Api;
-using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
-using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
-using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Middlewares;
 using MediaStorage.Server.Api.Security;
-using MediaStorage.Server.Api.Workers;
-using MediaStorage.Server.Data;
 using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
+// Swagger.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddMediaStorageDbContext(builder.Configuration.GetConnectionString("DefaultConnection")!);
-builder.Services.AddHostedService<MasterWorker>();
+// Services
+builder.Services.AddServices(builder.Configuration);
 
-builder.Services.AddScoped<IValidator<InitializeUploadRequest>, InitializeUploadRequestValidator>();
+// API Versioning
+builder.Services.AddVersioning();
 
+// Authentication
 builder.Services.AddAuthentication(Const.Security.AuthenticationScheme.ApiKey)
 	.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(Const.Security.AuthenticationScheme.ApiKey, null);
 
+// Authorization
 builder.Services.AddAuthorization();
 
 var app = builder.Build();

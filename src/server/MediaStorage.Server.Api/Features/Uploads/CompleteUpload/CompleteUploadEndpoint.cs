@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-using MediaStorage.Server.Api.Features.Uploads.UploadContent;
-using MediaStorage.Server.Data;
+﻿using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

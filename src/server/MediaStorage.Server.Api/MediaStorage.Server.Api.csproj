@@ -6,6 +6,7 @@
 		<UserSecretsId>e32bcda3-3f4b-4416-b089-ba13e49cbd0e</UserSecretsId>
 	</PropertyGroup>
 	<ItemGroup>
+		<PackageReference Include="Asp.Versioning.Mvc" Version="8.1.0" />
 		<PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.2" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
