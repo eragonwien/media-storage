@@ -67,4 +67,14 @@ public static class Extensions
 	}
 
 	public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower();
+
+	public static void CreateDirectory(this string path)
+	{
+		var directoryName = Path.GetDirectoryName(path);
+
+		if (!string.IsNullOrEmpty(directoryName))
+		{
+			Directory.CreateDirectory(directoryName);
+		}
+	}
 }

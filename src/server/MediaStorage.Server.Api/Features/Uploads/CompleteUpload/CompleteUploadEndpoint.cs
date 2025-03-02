@@ -1,7 +1,10 @@
 ﻿using MediaStorage.Server.Data;
+using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using System.IO;
 
 namespace MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 
@@ -14,6 +17,7 @@ public static class CompleteUploadEndpoint
 			async (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
+				[FromServices] IConfiguration configuration,
 				CancellationToken cancellationToken = default) =>
 			{
 				var upload = await db.Uploads.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -34,7 +38,38 @@ public static class CompleteUploadEndpoint
 						detail: $"Upload '{id}' is a duplication and cannot be marked as completed.");
 				}
 
+				if (upload.State == UploadState.Completed)
+				{
+					return Results.Ok();
+				}
+
+				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
+
+				var mediaFilePath = Path.Combine(configuration.MediaFileBaseDirectory(), upload.FileName);
+				mediaFilePath.CreateDirectory();
+
+				// Copy the uploaded file to the media file directory.
+				using var uploadFileStream = File.OpenRead(upload.Path);
+				using var mediaFileStream = File.Open(mediaFilePath, FileMode.Create);
+				await uploadFileStream.CopyToAsync(mediaFileStream);
+
+				// Delete the upload directory.
+				Directory.Delete(Path.GetDirectoryName(upload.Path)!, true);
+
+				var mediaFile = new MediaFile
+				{
+					Path = mediaFilePath,
+					Hash = upload.Hash,
+					FileName = Path.GetFileName(mediaFilePath),
+					Extension = Path.GetExtension(mediaFilePath),
+					ContentType = upload.ContentType,
+					Size = mediaFileStream.Length,
+					Category = upload.Category,
+				};
+
 				upload.State = UploadState.Completed;
+				upload.MediaFile = mediaFile;
+
 				await db.SaveChangesAsync(cancellationToken);
 
 				return Results.Ok();
