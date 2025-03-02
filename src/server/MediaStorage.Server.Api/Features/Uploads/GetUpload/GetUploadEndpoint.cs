@@ -30,6 +30,7 @@ public static class GetUploadEndpoint
 				var response = new GetUploadResponse
 				{
 					Id = upload.Id,
+					Guid = upload.Guid,
 					Name = upload.FileName,
 					Size = upload.Size,
 					State = upload.State,

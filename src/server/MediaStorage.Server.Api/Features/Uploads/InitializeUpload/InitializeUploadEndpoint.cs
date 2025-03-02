@@ -34,11 +34,13 @@ public static class InitializeUploadEndpoint
 
 				var path = request.Path!;
 				var filename = Path.GetFileName(request.Path)!;
+				var uploadGuid = Guid.NewGuid();
 
 				var upload = new Upload
 				{
+					Guid = uploadGuid,
 					OriginalPath = path,
-					Path = Path.Combine(configuration.UploadBaseDirectory(), filename),
+					Path = Path.Combine(configuration.UploadBaseDirectory(), uploadGuid.ToString("D"), filename),
 					Hash = request.Hash!,
 					FileName = filename,
 					Extension = Path.GetExtension(path),
@@ -60,6 +62,7 @@ public static class InitializeUploadEndpoint
 				var response = new InitializeUploadResponse
 				{
 					Id = upload.Id,
+					Guid = upload.Guid,
 					Name = upload.FileName,
 					Size = upload.Size,
 					State = upload.State,

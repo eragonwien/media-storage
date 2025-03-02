@@ -8,7 +8,9 @@ public sealed class Upload
 {
 	public int Id { get; set; }
 
-	public required string Path { get; set; }
+	public required Guid Guid { get; init; }
+
+	public required string Path { get; init; }
 
 	public required string OriginalPath { get; init; }
 
@@ -40,6 +42,7 @@ public sealed class Upload
 		{
 			builder.ToTable("Uploads");
 			builder.HasKey(x => x.Id);
+			builder.HasAlternateKey(x => x.Guid);
 
 			builder.Property(x => x.Path).IsRequired();
 			builder.Property(x => x.OriginalPath).IsRequired();

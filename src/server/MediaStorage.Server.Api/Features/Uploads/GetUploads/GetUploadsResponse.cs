@@ -13,6 +13,7 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 			uploads.Select(x => new GetUploadsResponseItem
 			{
 				Id = x.Id,
+				Guid = x.Guid,
 				Name = x.FileName,
 				Size = x.Size,
 				State = x.State,
@@ -27,6 +28,8 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 	public sealed class GetUploadsResponseItem
 	{
 		public required int Id { get; init; }
+
+		public required Guid Guid { get; init; }
 
 		public required string Name { get; init; }
 
