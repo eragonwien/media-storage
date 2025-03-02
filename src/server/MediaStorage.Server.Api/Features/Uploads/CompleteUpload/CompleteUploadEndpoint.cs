@@ -41,7 +41,7 @@ public static class CompleteUploadEndpoint
 
 				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
 
-				var mediaFilePath = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name(), upload.FileName);
+				var mediaFilePath = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName);
 				mediaFilePath.CreateDirectory();
 
 				// Copy the uploaded file to the media file directory.
