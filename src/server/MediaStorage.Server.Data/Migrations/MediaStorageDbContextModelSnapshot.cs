@@ -23,8 +23,10 @@ namespace MediaStorage.Server.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("Modified")
                         .HasColumnType("TEXT");
 
                     b.Property<byte>("Type")
@@ -38,26 +40,32 @@ namespace MediaStorage.Server.Data.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Documents",
+                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 844, DateTimeKind.Utc).AddTicks(6121),
                             Type = (byte)1
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Images",
+                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3250),
                             Type = (byte)2
                         },
                         new
                         {
                             Id = 3,
-                            Name = "Music",
+                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3345),
                             Type = (byte)3
                         },
                         new
                         {
                             Id = 4,
-                            Name = "Movies",
+                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3351),
                             Type = (byte)4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Created = new DateTime(2025, 3, 2, 18, 24, 45, 845, DateTimeKind.Utc).AddTicks(3355),
+                            Type = (byte)5
                         });
                 });
 
@@ -72,6 +80,9 @@ namespace MediaStorage.Server.Data.Migrations
 
                     b.Property<string>("ContentType")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Created")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Extension")
@@ -112,7 +123,9 @@ namespace MediaStorage.Server.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ContentType")
-                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Created")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Extension")
@@ -132,6 +145,9 @@ namespace MediaStorage.Server.Data.Migrations
 
                     b.Property<int?>("MediaFileId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("Modified")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("OriginalPath")
                         .IsRequired()
