@@ -59,6 +59,8 @@ public static class Extensions
 	{
 		using var sha256 = SHA256.Create();
 		var hashBytes = await sha256.ComputeHashAsync(stream);
+		stream.Seek(0, SeekOrigin.Begin);
+
 		var compareHash = BitConverter.ToString(hashBytes).ToStandardHashString();
 
 		return string.Equals(hash, compareHash, StringComparison.Ordinal);
