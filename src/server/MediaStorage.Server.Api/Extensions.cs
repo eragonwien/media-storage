@@ -9,6 +9,7 @@ using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
 using System.Globalization;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 
@@ -76,5 +77,17 @@ public static class Extensions
 		{
 			Directory.CreateDirectory(directoryName);
 		}
+	}
+
+	public static string Name(this ClaimsPrincipal user)
+	{
+		var name = user.FindFirst(ClaimTypes.Name)?.Value;
+
+		if (string.IsNullOrEmpty(name))
+		{
+			throw new InvalidOperationException("User name not found.");
+		}
+
+		return name;
 	}
 }

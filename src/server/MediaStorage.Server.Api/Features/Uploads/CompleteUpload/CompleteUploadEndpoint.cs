@@ -18,6 +18,7 @@ public static class CompleteUploadEndpoint
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
+				HttpContext context,
 				CancellationToken cancellationToken = default) =>
 			{
 				var upload = await db.Uploads.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -45,7 +46,7 @@ public static class CompleteUploadEndpoint
 
 				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
 
-				var mediaFilePath = Path.Combine(configuration.MediaFileBaseDirectory(), upload.FileName);
+				var mediaFilePath = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name(), upload.FileName);
 				mediaFilePath.CreateDirectory();
 
 				// Copy the uploaded file to the media file directory.
