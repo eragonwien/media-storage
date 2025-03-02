@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using FluentValidation;
+using MediaStorage.Server.Api.Features.Security.GetAntiforgeryToken;
 using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
@@ -47,6 +48,11 @@ public static class Extensions
 		builder.MapGetUploadsEndpoint();
 		builder.MapInitializeUploadEndpoint();
 		builder.MapUploadContentEndpoint();
+	}
+
+	public static void MapSecurityEndpoints(this IEndpointRouteBuilder builder)
+	{
+		builder.MapGetAntiforgeryTokenEndpoint();
 	}
 
 	public static string UploadBaseDirectory(this IConfiguration configuration)

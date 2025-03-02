@@ -13,7 +13,7 @@ public static class UploadContentEndpoint
 			"/api/v1/uploads/{id:int}/content",
 			async (
 				[FromRoute] int id,
-				IFormFile file,
+				[FromForm] IFormFile file,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IValidator<IFormFile> validator,
 				CancellationToken cancellationToken = default) =>
