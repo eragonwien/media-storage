@@ -8,10 +8,8 @@ using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
-using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Threading.Tasks;
 
 namespace MediaStorage.Server.Api;
 
@@ -55,6 +53,8 @@ public static class Extensions
 
 	public static string MediaFileBaseDirectory(this IConfiguration configuration)
 		=> configuration.GetValue<string>("MediaFileBaseDirectory") ?? throw new InvalidOperationException("MediaFileBaseDirectory is not configured");
+
+	public static string? GetApiKeyName(this IConfiguration configuration, string? value) => configuration.GetValue<string>($"ApiKeys:{value}");
 
 	public static async Task<bool> HasEqualSha256HashAsync(this Stream stream, string hash)
 	{

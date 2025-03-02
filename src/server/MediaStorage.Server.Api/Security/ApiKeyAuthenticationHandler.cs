@@ -23,13 +23,14 @@ public sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<Authenti
 		}
 
 		var configuration = this.Context.RequestServices.GetRequiredService<IConfiguration>();
+		var apiKeyName = configuration.GetApiKeyName(apiKey);
 
-		if (!string.Equals(configuration.GetValue<string>("ApiKey"), apiKey, StringComparison.Ordinal))
+		if (string.IsNullOrEmpty(apiKeyName))
 		{
 			return Task.FromResult(AuthenticateResult.Fail("Invalid API key."));
 		}
 
-		var claims = new[] { new Claim(ClaimTypes.Name, "API Key User") };
+		var claims = new[] { new Claim(ClaimTypes.Name, apiKeyName) };
 		var identity = new ClaimsIdentity(claims, Scheme.Name);
 		var principal = new ClaimsPrincipal(identity);
 		var ticket = new AuthenticationTicket(principal, Scheme.Name);
