@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using FluentValidation;
+using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUploads;
@@ -23,6 +24,8 @@ public static class Extensions
 
 		// Validators
 		services.AddScoped<IValidator<InitializeUploadRequest>, InitializeUploadRequestValidator>();
+		services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
+		services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)
