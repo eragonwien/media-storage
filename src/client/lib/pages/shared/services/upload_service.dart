@@ -22,7 +22,7 @@ class UploadService {
       // Upload not required due to duplication.
       if (upload.state == UploadState.duplication) {
         logger.i('Upload ${upload.id} is marked as duplication');
-        return false;
+        return true;
       }
 
       await setContent(upload.id, file, client);
