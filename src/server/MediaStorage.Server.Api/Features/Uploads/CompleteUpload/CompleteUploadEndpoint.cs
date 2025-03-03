@@ -41,31 +41,35 @@ public static class CompleteUploadEndpoint
 						detail: $"Upload '{id}' currently has state '{upload.State}' and cannot be marked as completed.");
 				}
 
-				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
-
-				var mediaFile = new MediaFile
+				// If the uploaded already exists, mark upload as a duplication & not creating new media file.
+				if (await db.MediaFiles.AnyAsync(x => x.Hash == upload.Hash))
 				{
-					Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName),
-					Hash = upload.Hash,
-					FileName = upload.FileName,
-					Extension = upload.Extension,
-					ContentType = upload.ContentType ?? "application/octet-stream",
-					Size = upload.Size,
-					Category = upload.Category,
-					Created = timeProvider.GetUtcNow().UtcDateTime,
-				};
+					upload.State = UploadState.Duplication;
+				}
+				else
+				{
+					await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
 
+					var mediaFile = new MediaFile
+					{
+						Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName),
+						Hash = upload.Hash,
+						FileName = upload.FileName,
+						Extension = upload.Extension,
+						ContentType = upload.ContentType ?? "application/octet-stream",
+						Size = upload.Size,
+						Category = upload.Category,
+						Created = timeProvider.GetUtcNow().UtcDateTime,
+					};
 
-				upload.State = UploadState.Completed;
-				upload.MediaFile = mediaFile;
+					upload.State = UploadState.Completed;
+					upload.MediaFile = mediaFile;
+
+					// Copy the upload file.
+					await upload.Path.CopyFileAsync(mediaFile.Path);
+				}
 
 				await db.SaveChangesAsync(cancellationToken);
-
-				// Move the upload directory to the media file directory.
-				await upload.Path.CopyFileAsync(mediaFile.Path);
-
-				// Notify worker for upload cleanup.
-				await channel.Writer.WriteAsync(new CleanupUploadMessage(upload.Id), cancellationToken);
 
 				return Results.Ok();
 			})
