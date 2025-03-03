@@ -66,8 +66,11 @@ public static class InitializeUploadEndpoint
 
 				await db.SaveChangesAsync(cancellationToken);
 
-				// Notify the worker to remove the upload directory if the upload is a duplication.
-				await channel.Writer.WriteAsync(new RemoveCompletedUploadFileMessage(upload.Id), cancellationToken);
+				if (upload.State == UploadState.Duplication)
+				{
+					// Notify the worker to remove the upload directory if the upload is a duplication.
+					await channel.Writer.WriteAsync(new RemoveCompletedUploadFileMessage(upload.Id), cancellationToken);
+				}
 
 				var response = new InitializeUploadResponse(upload);
 
