@@ -30,7 +30,7 @@ public static class UploadContentEndpoint
 						detail: $"Upload '{id}' not found.");
 				}
 
-				if (upload.IsCompleted())
+				if (upload.IsCompleted)
 				{
 					return Results.Problem(
 						statusCode: StatusCodes.Status409Conflict,
