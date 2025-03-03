@@ -12,6 +12,7 @@ import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/crypto_service.dart';
 
 class UploadService {
+  static final timeoutDuration = Duration(seconds: 2);
   static Future<bool> process(XFile file) async {
     final client = Client();
 
@@ -61,7 +62,7 @@ class UploadService {
       ).toMap(),
     );
 
-    final response = await client.send(request).timeout(Duration(seconds: 2));
+    final response = await client.send(request).timeout(timeoutDuration);
     final content = await response.stream.bytesToString();
     response.ensureSuccess(content: content);
 
@@ -80,7 +81,7 @@ class UploadService {
     request.headers.addAll(headers);
     request.files.add(await MultipartFile.fromPath('file', file.path));
 
-    final response = await client.send(request).timeout(Duration(seconds: 2));
+    final response = await client.send(request).timeout(timeoutDuration);
     final content = await response.stream.bytesToString();
     response.ensureSuccess(content: content);
   }
@@ -94,7 +95,7 @@ class UploadService {
 
     request.headers.addAll(headers);
 
-    final response = await client.send(request).timeout(Duration(seconds: 2));
+    final response = await client.send(request).timeout(timeoutDuration);
     final content = await response.stream.bytesToString();
     response.ensureSuccess(content: content);
   }

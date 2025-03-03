@@ -67,12 +67,12 @@ public static class CompleteUploadEndpoint
 
 					// Copy the upload file.
 					await upload.Path.CopyFileAsync(mediaFile.Path);
-
-					// Notify the worker to remove the upload directory.
-					await channel.Writer.WriteAsync(new RemoveCompletedUploadFileMessage(upload.Id), cancellationToken);
 				}
 
 				await db.SaveChangesAsync(cancellationToken);
+
+				// Notify the worker to remove the upload directory.
+				await channel.Writer.WriteAsync(new RemoveCompletedUploadFileMessage(upload.Id), cancellationToken);
 
 				return Results.Ok();
 			})
