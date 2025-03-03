@@ -1,15 +1,16 @@
 ﻿using Asp.Versioning;
 using FluentValidation;
 using MediaStorage.Server.Api.Features.Shared;
+using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUploads;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
-using MediaStorage.Server.Api.Features.Uploads.UploadContent;
-using MediaStorage.Server.Api.Workers;
+using MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
 using MediaStorage.Server.Data;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api;
 
@@ -17,6 +18,9 @@ public static class Extensions
 {
 	public static void AddServices(this IServiceCollection services, IConfiguration configuration)
 	{
+		// Channels
+		services.AddSingleton(Channel.CreateUnbounded<CleanupUploadMessage>());
+
 		// Database
 		services.AddMediaStorageDbContext(configuration.GetConnectionString("DefaultConnection")!);
 
@@ -50,7 +54,7 @@ public static class Extensions
 		builder.MapGetUploadEndpoint();
 		builder.MapGetUploadsEndpoint();
 		builder.MapInitializeUploadEndpoint();
-		builder.MapUploadContentEndpoint();
+		builder.SetUploadContentEndpoint();
 	}
 
 	public static string UploadBaseDirectory(this IConfiguration configuration)

@@ -1,8 +1,10 @@
-﻿using MediaStorage.Server.Data;
+﻿using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
+using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 
@@ -17,6 +19,7 @@ public static class CompleteUploadEndpoint
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
 				[FromServices] TimeProvider timeProvider,
+				[FromServices] Channel<CleanupUploadMessage> channel,
 				HttpContext context,
 				CancellationToken cancellationToken = default) =>
 			{
@@ -61,7 +64,8 @@ public static class CompleteUploadEndpoint
 				// Move the upload directory to the media file directory.
 				await upload.Path.CopyFileAsync(mediaFile.Path);
 
-				// TODO: notify worker for upload cleanup.
+				// Notify worker for upload cleanup.
+				await channel.Writer.WriteAsync(new CleanupUploadMessage(upload.Id), cancellationToken);
 
 				return Results.Ok();
 			})
