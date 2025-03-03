@@ -66,6 +66,12 @@ public sealed class Upload
 				.WithMany()
 				.HasForeignKey(x => x.MediaFileId)
 				.OnDelete(DeleteBehavior.Restrict);
+
+			builder.Property(x => x.Created)
+				.HasConversion(x => x.ToUniversalTime(), x => DateTime.SpecifyKind(x, DateTimeKind.Utc));
+
+			builder.Property(x => x.Modified)
+				.HasConversion(x => x.HasValue ? x.Value.ToUniversalTime() : (DateTime?)null, x => x.HasValue ? DateTime.SpecifyKind(x.Value, DateTimeKind.Utc) : null);
 		}
 	}
 }

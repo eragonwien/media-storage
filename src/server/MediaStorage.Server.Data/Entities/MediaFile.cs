@@ -44,6 +44,9 @@ public sealed class MediaFile
 				.WithMany(x => x.MediaFiles!)
 				.HasForeignKey(x => x.CategoryId)
 				.OnDelete(DeleteBehavior.Restrict);
+
+			builder.Property(x => x.Created)
+				.HasConversion(x => x.ToUniversalTime(), x => DateTime.SpecifyKind(x, DateTimeKind.Utc));
 		}
 	}
 }

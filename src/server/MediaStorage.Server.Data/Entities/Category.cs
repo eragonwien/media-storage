@@ -12,8 +12,6 @@ public sealed class Category
 
 	public required DateTime Created { get; set; }
 
-	public DateTime? Modified { get; set; }
-
 	public ICollection<Upload>? Uploads { get; set; }
 
 	public ICollection<MediaFile>? MediaFiles { get; set; }
@@ -27,6 +25,9 @@ public sealed class Category
 
 			builder.Property(x => x.Type).IsRequired();
 			builder.Property(x => x.Created).IsRequired();
+
+			builder.Property(x => x.Created)
+				.HasConversion(x => x.ToUniversalTime(), x => DateTime.SpecifyKind(x, DateTimeKind.Utc));
 		}
 	}
 }
