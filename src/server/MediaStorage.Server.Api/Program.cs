@@ -16,9 +16,6 @@ builder.Services.AddSwaggerGen();
 // Services
 builder.Services.AddServices(builder.Configuration);
 
-// Anti-forgery
-builder.Services.AddAntiforgery();
-
 // API Versioning
 builder.Services.AddVersioning();
 
@@ -42,11 +39,9 @@ app.UseMiddleware<ExceptionHandlerMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseAntiforgery();
 
 app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();
-app.MapSecurityEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
