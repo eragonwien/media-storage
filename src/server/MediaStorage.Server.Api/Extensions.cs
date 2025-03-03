@@ -34,6 +34,7 @@ public static class Extensions
 
 		// Workers
 		services.AddHostedService<MasterWorker>();
+		services.AddHostedService<CleanupUploadWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)

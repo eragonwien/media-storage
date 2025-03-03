@@ -40,6 +40,8 @@ public sealed class CleanupUploadWorker(
 					db.Uploads.Remove(upload);
 					await db.SaveChangesAsync(stoppingToken);
 
+					this.Logger.LogInformation("Upload '{UploadId}' is removed from database.", message.UploadId);
+
 					// Remove the upload directory.
 					var uploadDirectory = Path.GetDirectoryName(upload.Path);
 
@@ -48,7 +50,7 @@ public sealed class CleanupUploadWorker(
 						Directory.Delete(uploadDirectory, true);
 					}
 
-					this.Logger.LogInformation("Upload '{UploadId}' cleaned up.", message.UploadId);
+					this.Logger.LogInformation("Directory of upload '{UploadId}' at '{UploadDirectory}' is removed.", message.UploadId, uploadDirectory);
 				}
 				catch (Exception exception)
 				{
