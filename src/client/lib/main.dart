@@ -4,7 +4,7 @@ import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
 import 'package:media_storage/pages/settings/settings_page.dart';
 import 'package:media_storage/pages/shared/routing.dart';
-import 'package:media_storage/services/upload_service.dart';
+import 'package:media_storage/pages/shared/services/upload_service.dart';
 import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
