@@ -1,6 +1,7 @@
 ﻿using MediaStorage.Server.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MediaStorage.Server.Data.Entities;
 
@@ -38,7 +39,8 @@ public sealed class Upload
 
 	public DateTime? Modified { get; set; }
 
-	public bool IsCompleted() => this.State == UploadState.Completed || this.State == UploadState.Duplication;
+	[NotMapped]
+	public bool IsCompleted => this.State == UploadState.Completed || this.State == UploadState.Duplication;
 
 	internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Upload>
 	{

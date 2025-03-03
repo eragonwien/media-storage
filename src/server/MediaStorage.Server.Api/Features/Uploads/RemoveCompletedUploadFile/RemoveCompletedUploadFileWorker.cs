@@ -1,19 +1,18 @@
 ﻿using MediaStorage.Server.Data;
-using MediaStorage.Server.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 
-public sealed class CleanupUploadWorker(
-	ILogger<CleanupUploadWorker> logger,
-	Channel<CleanupUploadMessage> channel,
+public sealed class RemoveCompletedUploadFileWorker(
+	ILogger<RemoveCompletedUploadFileWorker> logger,
+	Channel<RemoveCompletedUploadFileMessage> channel,
 	IServiceProvider serviceProvider)
 	: BackgroundService
 {
-	public ILogger<CleanupUploadWorker> Logger { get; } = logger;
+	public ILogger<RemoveCompletedUploadFileWorker> Logger { get; } = logger;
 
-	public Channel<CleanupUploadMessage> Channel { get; } = channel;
+	public Channel<RemoveCompletedUploadFileMessage> Channel { get; } = channel;
 
 	public IServiceProvider ServiceProvider { get; } = serviceProvider;
 
@@ -36,11 +35,11 @@ public sealed class CleanupUploadWorker(
 						continue;
 					}
 
-					// Remove the upload from the database.
-					db.Uploads.Remove(upload);
-					await db.SaveChangesAsync(stoppingToken);
-
-					this.Logger.LogInformation("Upload '{UploadId}' is removed from database.", message.UploadId);
+					if (!upload.IsCompleted)
+					{
+						this.Logger.LogWarning("Upload '{UploadId}' has state '{State}' which is not eligible for this cleanup.", upload.Id, upload.State);
+						continue;
+					}
 
 					// Remove the upload directory.
 					var uploadDirectory = Path.GetDirectoryName(upload.Path);
@@ -54,7 +53,7 @@ public sealed class CleanupUploadWorker(
 				}
 				catch (Exception exception)
 				{
-					this.Logger.LogError(exception, "An error occurred while cleaning up upload '{UploadId}'.", message.UploadId);
+					this.Logger.LogError(exception, "An error occurred while cleaning up files of upload '{UploadId}'.", message.UploadId);
 				}
 			}
 		}

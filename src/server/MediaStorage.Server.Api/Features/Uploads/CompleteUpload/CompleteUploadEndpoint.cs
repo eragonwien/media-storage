@@ -19,7 +19,7 @@ public static class CompleteUploadEndpoint
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
 				[FromServices] TimeProvider timeProvider,
-				[FromServices] Channel<CleanupUploadMessage> channel,
+				[FromServices] Channel<RemoveCompletedUploadFileMessage> channel,
 				HttpContext context,
 				CancellationToken cancellationToken = default) =>
 			{

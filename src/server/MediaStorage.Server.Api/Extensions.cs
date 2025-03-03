@@ -19,7 +19,7 @@ public static class Extensions
 	public static void AddServices(this IServiceCollection services, IConfiguration configuration)
 	{
 		// Channels
-		services.AddSingleton(Channel.CreateUnbounded<CleanupUploadMessage>());
+		services.AddSingleton(Channel.CreateUnbounded<RemoveCompletedUploadFileMessage>());
 
 		// Database
 		services.AddMediaStorageDbContext(configuration.GetConnectionString("DefaultConnection")!);
@@ -34,7 +34,7 @@ public static class Extensions
 
 		// Workers
 		services.AddHostedService<MasterWorker>();
-		services.AddHostedService<CleanupUploadWorker>();
+		services.AddHostedService<RemoveCompletedUploadFileWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)
