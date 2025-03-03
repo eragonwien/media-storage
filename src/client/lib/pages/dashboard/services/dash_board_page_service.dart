@@ -1,11 +1,11 @@
 import 'package:media_storage/data/backend/storage_status.dart';
 import 'package:media_storage/data/backend/uploads.dart';
 import 'package:media_storage/models/category_type.dart';
-import 'package:media_storage/models/ui/dashboard_page_data.dart';
-import 'package:media_storage/services/category_service.dart';
+import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
+import 'package:media_storage/pages/shared/services/category_service.dart';
 
-class BackendService {
-  static Future<DashboardPageData> getDashboardData() async {
+class DashboardPageService {
+  static Future<DashboardPageData> get() async {
     final data = storageStatuses.map(
       (e) => (
         category: CategoryService.get(e.categoryType),

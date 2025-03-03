@@ -5,10 +5,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/models/backend/initialize_upload_request.dart';
 import 'package:media_storage/models/backend/upload_response.dart';
 import 'package:media_storage/models/category_type.dart';
-import 'package:media_storage/services/crypto_service.dart';
-import 'package:media_storage/services/logger.dart';
+import 'package:media_storage/pages/shared/logger.dart';
+import 'package:media_storage/pages/shared/services/crypto_service.dart';
 
-import '../data/backend/authentication.dart';
+import '../configuration.dart';
 
 class UploadService {
   static final headers = {

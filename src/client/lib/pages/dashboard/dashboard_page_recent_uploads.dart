@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/models/ui/dashboard_page_data.dart';
+import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/pages/upload/upload_page.dart';
 import 'package:media_storage/pages/upload_history/upload_history_page.dart';

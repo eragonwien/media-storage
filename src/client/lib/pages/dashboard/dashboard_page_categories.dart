@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/models/ui/dashboard_page_data.dart';
 import 'package:media_storage/pages/category/category_page.dart';
+import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 
 class DashboardPageCategories extends StatelessWidget {
