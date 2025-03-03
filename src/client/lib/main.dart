@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
 import 'package:media_storage/pages/settings/settings_page.dart';
+import 'package:media_storage/pages/shared/http_overrides.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/pages/shared/services/upload_service.dart';
 import 'package:media_storage/states/app_state.dart';
@@ -13,6 +16,8 @@ import 'states/bottom_bar_state.dart';
 void main() {
   // Avoid errors caused by flutter upgrade.
   WidgetsFlutterBinding.ensureInitialized();
+
+  HttpOverrides.global = AppHttpOverrides();
 
   runApp(const MediaStorageApp());
 }
