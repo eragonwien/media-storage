@@ -7,9 +7,11 @@ class CategoryService {
     return switch (categoryType) {
       CategoryType.document => documentsCategory,
       CategoryType.image => imagesCategory,
-      CategoryType.music => musicsCategory,
+      CategoryType.audio => musicsCategory,
       CategoryType.video => videosCategory,
       CategoryType.unoccupied => unoccupiedCategory,
+      CategoryType.none => throw UnimplementedError(),
+      CategoryType.other => throw UnimplementedError(),
     };
   }
 }

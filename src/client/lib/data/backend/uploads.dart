@@ -1,5 +1,6 @@
 import 'package:media_storage/models/backend/upload_response.dart';
 import 'package:media_storage/models/category_type.dart';
+import 'package:media_storage/models/upload_state.dart';
 
 final uploads = <UploadBackendResponse>[
   UploadBackendResponse(

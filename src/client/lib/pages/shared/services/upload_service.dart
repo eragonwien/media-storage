@@ -1,21 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/configuration.dart';
 import 'package:media_storage/models/backend/initialize_upload_request.dart';
-import 'package:media_storage/models/backend/upload_response.dart';
-import 'package:media_storage/models/category_type.dart';
+import 'package:media_storage/models/backend/initialize_upload_response.dart';
+import 'package:media_storage/models/upload_state.dart';
+import 'package:media_storage/pages/shared/extensions.dart';
 import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/crypto_service.dart';
 
 class UploadService {
-  static final headers = {
-    'content-type': 'application/json',
-    'X-API-Key': apiKey,
-  };
-
-  static Future<void> process(XFile file) async {
+  static Future<bool> process(XFile file) async {
     final client = Client();
 
     try {
@@ -25,25 +22,36 @@ class UploadService {
       // Upload not required due to duplication.
       if (upload.state == UploadState.duplication) {
         logger.i('Upload ${upload.id} is marked as duplication');
-        return;
+        return false;
       }
 
-      // Uploads the content to the server.
-      await send(upload, file, client);
+      await setContent(upload.id, file, client);
+      await complete(upload.id, client);
 
-      // Completes the upload.
-      upload.state = UploadState.completed;
-      await update(upload, client);
+      return true;
+    } on TimeoutException {
+      logger.e('Timeout on processing file ${file.name}');
+    } catch (exception) {
+      logger.e(
+        'Error occurred on processing file ${file.name}',
+        error: exception,
+      );
     } finally {
       client.close();
     }
+
+    return false;
   }
 
-  static Future<UploadBackendResponse> initialize(
+  static Future<InitializeUploadResponse> initialize(
     XFile file,
     Client client,
   ) async {
-    final request = Request('POST', Uri.parse('/uploads'));
+    final request = Request(
+      'POST',
+      Uri.parse('$server/api/v1/uploads/initialize'),
+    );
+    final headers = {'content-type': 'application/json', 'X-API-KEY': apiKey};
 
     request.headers.addAll(headers);
     request.body = jsonEncode(
@@ -53,46 +61,41 @@ class UploadService {
       ).toMap(),
     );
 
-    // final response = await client.send(request);
+    final response = await client.send(request).timeout(Duration(seconds: 2));
+    final content = await response.stream.bytesToString();
+    response.ensureSuccess(content: content);
 
-    await Future.delayed(Duration(milliseconds: 500));
-
-    return UploadBackendResponse(
-      id: 0,
-      name: 'TEST_UPLOAD',
-      size: 0,
-      categoryType: CategoryType.document,
-      state: UploadState.initialized,
+    return InitializeUploadResponse.fromMap(
+      jsonDecode(content) as Map<String, dynamic>,
     );
   }
 
-  static send(UploadBackendResponse upload, XFile file, Client client) async {
+  static setContent(int uploadId, XFile file, Client client) async {
     final request = MultipartRequest(
       'POST',
-      Uri.parse('/uploads/${upload.id}/content'),
+      Uri.parse('$server/api/v1/uploads/$uploadId/content'),
     );
+    final headers = {'X-API-KEY': apiKey};
 
     request.headers.addAll(headers);
     request.files.add(await MultipartFile.fromPath('file', file.path));
 
-    // final response = await client.send(request);
-
-    await Future.delayed(Duration(milliseconds: 500));
+    final response = await client.send(request).timeout(Duration(seconds: 2));
+    final content = await response.stream.bytesToString();
+    response.ensureSuccess(content: content);
   }
 
-  static Future<UploadBackendResponse> update(
-    UploadBackendResponse upload,
-    Client client,
-  ) async {
-    final request = Request('PUT', Uri.parse('/uploads/${upload.id}'));
+  static Future<void> complete(int uploadId, Client client) async {
+    final request = Request(
+      'POST',
+      Uri.parse('$server/api/v1/uploads/$uploadId/complete'),
+    );
+    final headers = {'content-type': 'application/json', 'X-API-KEY': apiKey};
 
     request.headers.addAll(headers);
-    request.body = jsonEncode(upload.toMap());
 
-    // final response = await client.send(request);
-
-    await Future.delayed(Duration(milliseconds: 500));
-
-    return upload;
+    final response = await client.send(request).timeout(Duration(seconds: 2));
+    final content = await response.stream.bytesToString();
+    response.ensureSuccess(content: content);
   }
 }

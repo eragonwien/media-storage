@@ -121,8 +121,8 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
 
               // Uploads media to backend.
               for (var file in files) {
-                await UploadService.process(file);
-                state.increment();
+                final success = await UploadService.process(file);
+                state.increment(success: success);
               }
 
               state.done();
@@ -133,7 +133,11 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
               state.stop();
               KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
               messenger.showSnackBar(
-                SnackBar(content: Text('${files.length} file(s) uploaded')),
+                SnackBar(
+                  content: Text(
+                    '${state.successCount} uploaded, ${state.failCount} error(s)',
+                  ),
+                ),
               );
             },
             shape: CircleBorder(),

@@ -4,6 +4,8 @@ class BottomBarState extends ChangeNotifier {
   var total = 0;
   var progressed = 0;
   var percentage = 0.0;
+  var successCount = 0;
+  var failCount = 0;
   var state = UploadProgressState.stopped;
 
   double getPercentage() => total > 0 ? progressed.toDouble() / total : 0;
@@ -12,6 +14,8 @@ class BottomBarState extends ChangeNotifier {
     total = 0;
     progressed = 0;
     percentage = 0.0;
+    successCount = 0;
+    failCount = 0;
     state = UploadProgressState.started;
     notifyListeners();
   }
@@ -23,8 +27,10 @@ class BottomBarState extends ChangeNotifier {
     notifyListeners();
   }
 
-  increment() {
+  increment({required bool success}) {
     progressed += 1;
+    successCount = success ? successCount + 1 : successCount;
+    failCount = !success ? failCount + 1 : failCount;
     percentage = getPercentage();
     state = UploadProgressState.uploading;
     notifyListeners();

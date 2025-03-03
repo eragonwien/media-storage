@@ -13,7 +13,7 @@ final documentsCategory = Category(
 final musicsCategory = Category(
   id: 2,
   name: 'Musics',
-  type: CategoryType.music,
+  type: CategoryType.audio,
   icon: Icons.music_note,
   color: Colors.blue,
 );
