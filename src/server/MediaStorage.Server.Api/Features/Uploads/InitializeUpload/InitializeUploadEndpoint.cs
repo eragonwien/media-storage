@@ -18,6 +18,7 @@ public static class InitializeUploadEndpoint
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IValidator<InitializeUploadRequest> validator,
 				[FromServices] IConfiguration configuration,
+				[FromServices] TimeProvider timeProvider,
 				CancellationToken cancellationToken = default) =>
 			{
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
@@ -47,7 +48,7 @@ public static class InitializeUploadEndpoint
 					Extension = Path.GetExtension(path),
 					State = UploadState.Initialized,
 					Category = category,
-					Created = DateTime.UtcNow,
+					Created = timeProvider.GetUtcNow().UtcDateTime,
 				};
 
 				db.Uploads.Add(upload);

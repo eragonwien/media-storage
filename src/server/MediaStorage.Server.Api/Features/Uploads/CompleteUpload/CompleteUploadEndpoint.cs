@@ -3,8 +3,6 @@ using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using System.IO;
 
 namespace MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 
@@ -18,6 +16,7 @@ public static class CompleteUploadEndpoint
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
+				[FromServices] TimeProvider timeProvider,
 				HttpContext context,
 				CancellationToken cancellationToken = default) =>
 			{
@@ -50,7 +49,7 @@ public static class CompleteUploadEndpoint
 					ContentType = upload.ContentType ?? "application/octet-stream",
 					Size = upload.Size,
 					Category = upload.Category,
-					Created = DateTime.UtcNow,
+					Created = timeProvider.GetUtcNow().UtcDateTime,
 				};
 
 

@@ -8,7 +8,6 @@ using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.UploadContent;
 using MediaStorage.Server.Api.Workers;
 using MediaStorage.Server.Data;
-using System.IO;
 using System.Security.Claims;
 using System.Security.Cryptography;
 
@@ -18,14 +17,19 @@ public static class Extensions
 {
 	public static void AddServices(this IServiceCollection services, IConfiguration configuration)
 	{
-		// Services
+		// Database
 		services.AddMediaStorageDbContext(configuration.GetConnectionString("DefaultConnection")!);
-		services.AddHostedService<MasterWorker>();
+
+		// Time provider
+		services.AddSingleton(TimeProvider.System);
 
 		// Validators
 		services.AddScoped<IValidator<InitializeUploadRequest>, InitializeUploadRequestValidator>();
 		services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
 		services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
+
+		// Workers
+		services.AddHostedService<MasterWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)
