@@ -3,11 +3,11 @@ using MediaStorage.Server.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Uploads.UploadContent;
+namespace MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
 
 public static class UploadContentEndpoint
 {
-	public static void MapUploadContentEndpoint(this IEndpointRouteBuilder builder)
+	public static void SetUploadContentEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapPost(
 			"/api/v1/uploads/{id:int}/content",
