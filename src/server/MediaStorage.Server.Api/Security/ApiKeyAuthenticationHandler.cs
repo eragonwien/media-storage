@@ -14,7 +14,7 @@ public sealed class ApiKeyAuthenticationHandler(
 	{
 		if (!this.Request.Headers.TryGetValue(Const.Security.Headers.ApiKey, out var apiKey))
 		{
-			return Task.FromResult(AuthenticateResult.Fail("API key not found."));
+			return Task.FromResult(AuthenticateResult.NoResult());
 		}
 
 		var configuration = this.Context.RequestServices.GetRequiredService<IConfiguration>();
