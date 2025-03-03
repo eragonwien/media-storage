@@ -32,7 +32,7 @@ public static class GetUploadsEndpoint
 
 				return Results.Ok(new GetUploadsResponse(uploads));
 			})
-			.Produces(StatusCodes.Status200OK)
+			.Produces<GetUploadsResponse>(StatusCodes.Status200OK)
 			.ProducesValidationProblem()
 			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
