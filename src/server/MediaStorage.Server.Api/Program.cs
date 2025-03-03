@@ -11,7 +11,19 @@ builder.AddServiceDefaults();
 
 // Swagger.
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+	c.AddSecurityDefinition(
+		"API key",
+		new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+		{
+			Name = Const.Security.Headers.ApiKey,
+			Description = "API key authentication",
+			In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+			Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+			Scheme = Const.Security.AuthenticationScheme.ApiKey,
+		});
+});
 
 // Services
 builder.Services.AddServices(builder.Configuration);

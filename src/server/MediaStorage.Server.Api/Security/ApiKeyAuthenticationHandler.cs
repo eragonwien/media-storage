@@ -12,7 +12,7 @@ public sealed class ApiKeyAuthenticationHandler(
 {
 	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
 	{
-		if (!this.Request.Headers.TryGetValue("X-Api-Key", out var apiKey))
+		if (!this.Request.Headers.TryGetValue(Const.Security.Headers.ApiKey, out var apiKey))
 		{
 			return Task.FromResult(AuthenticateResult.Fail("API key not found."));
 		}
