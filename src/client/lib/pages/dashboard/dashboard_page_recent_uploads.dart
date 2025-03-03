@@ -36,7 +36,7 @@ class DashboardPageRecentUploadsTitle extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Recently uploaded', style: textTheme.headlineMedium),
+          Text('Uploads', style: textTheme.headlineMedium),
           TextButton(
             onPressed:
                 () => Routing.push(context, (context) => UploadHistoryPage()),
