@@ -1,4 +1,5 @@
 import 'package:media_storage/models/category_type.dart';
+import 'package:media_storage/models/upload_state.dart';
 
 class UploadBackendResponse {
   final int id;
@@ -32,5 +33,3 @@ class UploadBackendResponse {
         state: value['state'] as UploadState,
       );
 }
-
-enum UploadState { initialized, pending, completed, duplication }
