@@ -19,7 +19,7 @@ public static class GetUploadsEndpoint
 			{
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-				var query = db.Uploads.OrderBy(x => x.Id)
+				var query = db.Uploads.OrderByDescending(x => x.Id)
 					.Include(x => x.Category)
 					.AsQueryable();
 
