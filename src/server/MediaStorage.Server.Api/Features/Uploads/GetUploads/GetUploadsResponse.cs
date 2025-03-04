@@ -1,7 +1,6 @@
 ﻿using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using static MediaStorage.Server.Api.Features.Uploads.GetUploads.GetUploadsResponse;
-using static MediaStorage.Server.Api.Features.Uploads.GetUploads.GetUploadsResponse.GetUploadsResponseItem;
 
 namespace MediaStorage.Server.Api.Features.Uploads.GetUploads;
 
