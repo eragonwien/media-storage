@@ -6,9 +6,9 @@ namespace MediaStorage.Server.Api.Features.Uploads.GetUploads;
 
 public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 {
-	public GetUploadsResponse(List<Upload> uploads)
+	public GetUploadsResponse(IEnumerable<GetUploadsResponseItem> items)
 	{
-		this.AddRange(uploads.Select(upload => new GetUploadsResponseItem(upload)));
+		this.AddRange(items);
 	}
 
 	public sealed class GetUploadsResponseItem(Upload upload)

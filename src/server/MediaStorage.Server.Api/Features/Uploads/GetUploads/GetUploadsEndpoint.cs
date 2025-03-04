@@ -19,7 +19,8 @@ public static class GetUploadsEndpoint
 			{
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-				var query = db.Uploads.OrderByDescending(x => x.Id)
+				var query = db.Uploads
+					.OrderByDescending(x => x.Id)
 					.Include(x => x.Category)
 					.AsQueryable();
 
@@ -28,7 +29,9 @@ public static class GetUploadsEndpoint
 					query = query.Take(request.Limit.Value);
 				}
 
-				var uploads = await query.ToListAsync(cancellationToken);
+				var uploads = await query
+					.Select(x => new GetUploadsResponse.GetUploadsResponseItem(x))
+					.ToListAsync(cancellationToken);
 
 				return Results.Ok(new GetUploadsResponse(uploads));
 			})
