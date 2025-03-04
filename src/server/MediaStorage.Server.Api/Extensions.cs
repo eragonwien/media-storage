@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using FluentValidation;
+using MediaStorage.Server.Api.Features.Categories.GetCategories;
 using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
@@ -56,6 +57,11 @@ public static class Extensions
 		builder.MapGetUploadsEndpoint();
 		builder.MapInitializeUploadEndpoint();
 		builder.SetUploadContentEndpoint();
+	}
+
+	public static void MapCategoriesEndpoints(this IEndpointRouteBuilder builder)
+	{
+		builder.MapGetCategoriesEndpoint();
 	}
 
 	public static string UploadBaseDirectory(this IConfiguration configuration)

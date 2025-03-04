@@ -54,6 +54,7 @@ app.UseAuthorization();
 
 app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();
+app.MapCategoriesEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
