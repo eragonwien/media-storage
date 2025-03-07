@@ -36,6 +36,7 @@ public static class Extensions
 		".mp3" => CategoryType.Audio,
 		".wav" => CategoryType.Audio,
 		".wma" => CategoryType.Audio,
+		".m4a" => CategoryType.Audio,
 		".avi" => CategoryType.Video,
 		".mp4" => CategoryType.Video,
 		".wmv" => CategoryType.Video,
