@@ -7,12 +7,12 @@ class FutureErrorPlaceholder extends StatelessWidget {
     super.key,
     required this.message,
     this.error,
-    this.tryAgain,
+    this.action,
   });
 
   final String message;
   final Object? error;
-  final Function()? tryAgain;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -21,17 +21,11 @@ class FutureErrorPlaceholder extends StatelessWidget {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 8.0,
         children: [
           Icon(Icons.error_outline, size: 100, color: Colors.red),
           Text(message),
-          Visibility(
-            visible: tryAgain != null,
-            maintainSize: true,
-            child: ElevatedButton(
-              onPressed: tryAgain,
-              child: Text('Try again'),
-            ),
-          ),
+          Container(child: action),
         ],
       ),
     );

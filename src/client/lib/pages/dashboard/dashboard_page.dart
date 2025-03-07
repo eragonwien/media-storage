@@ -55,7 +55,10 @@ class _DashboardPageState extends State<DashboardPage> {
           return FutureErrorPlaceholder(
             message: 'Unable to load dashboard data',
             error: snapshot.error,
-            tryAgain: () => refreshData(),
+            action: ElevatedButton(
+              onPressed: () => refreshData(),
+              child: Text('Try again'),
+            ),
           );
         }
 
