@@ -52,7 +52,7 @@ public static class CompleteUploadEndpoint
 
 					var mediaFile = new MediaFile
 					{
-						Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName),
+						Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName).ToUniqueFilePath(),
 						Hash = upload.Hash,
 						FileName = upload.FileName,
 						Extension = upload.Extension,

@@ -117,4 +117,21 @@ public static class Extensions
 
 		await sourceStream.CopyToAsync(destinationStream);
 	}
+
+	public static string ToUniqueFilePath(this string path)
+	{
+		var directory = Path.GetDirectoryName(path);
+		var fileName = Path.GetFileNameWithoutExtension(path);
+		var extension = Path.GetExtension(path);
+		var uniquePath = path;
+		var counter = 1;
+
+		while (File.Exists(uniquePath))
+		{
+			uniquePath = Path.Combine(directory ?? string.Empty, $"{fileName}_{counter}{extension}");
+			counter++;
+		}
+
+		return uniquePath;
+	}
 }
