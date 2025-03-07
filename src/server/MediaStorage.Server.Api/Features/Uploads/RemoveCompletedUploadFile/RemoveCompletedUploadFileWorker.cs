@@ -1,4 +1,5 @@
-﻿using MediaStorage.Server.Data;
+﻿using MediaStorage.Server.Api.Features.Shared;
+using MediaStorage.Server.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Channels;
 
@@ -18,6 +19,8 @@ public sealed class RemoveCompletedUploadFileWorker(
 
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
+		MasterWorker.DatabaseMigrationEvent.WaitOne();
+
 		while (await this.Channel.Reader.WaitToReadAsync(stoppingToken))
 		{
 			while (this.Channel.Reader.TryRead(out var message))

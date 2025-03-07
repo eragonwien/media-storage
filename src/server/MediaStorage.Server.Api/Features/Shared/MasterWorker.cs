@@ -9,6 +9,8 @@ public sealed class MasterWorker(
 	IHostApplicationLifetime hostApplicationLifetime)
 	: BackgroundService
 {
+	public static readonly ManualResetEvent DatabaseMigrationEvent = new(false);
+
 	public ILogger<MasterWorker> Logger { get; } = logger;
 
 	public IServiceProvider ServiceProvider { get; } = serviceProvider;
@@ -20,6 +22,7 @@ public sealed class MasterWorker(
 		try
 		{
 			await this.MigrateDatabaseAsync(stoppingToken);
+			DatabaseMigrationEvent.Set();
 		}
 		catch (Exception exception)
 		{

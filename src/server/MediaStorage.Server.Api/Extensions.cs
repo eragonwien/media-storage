@@ -7,6 +7,7 @@ using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUploads;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
+using MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
 using MediaStorage.Server.Data;
 using System.Security.Claims;
@@ -36,6 +37,7 @@ public static class Extensions
 		// Workers
 		services.AddHostedService<MasterWorker>();
 		services.AddHostedService<RemoveCompletedUploadFileWorker>();
+		services.AddHostedService<RemoveIdleUploadsWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)
@@ -69,6 +71,10 @@ public static class Extensions
 
 	public static string MediaFileBaseDirectory(this IConfiguration configuration)
 		=> configuration.GetValue<string>("MediaFileBaseDirectory") ?? throw new InvalidOperationException("MediaFileBaseDirectory is not configured");
+
+	public static int UploadIdleMinutes(this IConfiguration configuration) => configuration.GetValue("UploadIdleMinutes", 5);
+
+	public static int UploadIdleCheckIntervalMinutes(this IConfiguration configuration) => configuration.GetValue("UploadIdleCheckIntervalMinutes", 5);
 
 	public static string? GetApiKeyName(this IConfiguration configuration, string? value) => configuration.GetValue<string>($"ApiKeys:{value}");
 
