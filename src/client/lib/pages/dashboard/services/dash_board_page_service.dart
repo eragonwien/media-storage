@@ -1,32 +1,19 @@
-import 'package:media_storage/data/backend/storage_status.dart';
-import 'package:media_storage/data/backend/uploads.dart';
-import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
+import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/services/category_service.dart';
 
 class DashboardPageService {
   static Future<DashboardPageData> get() async {
-    final data = storageStatuses.map(
-      (e) => (
-        category: CategoryService.get(e.categoryType),
-        fileCount: e.fileCount,
-        size: e.size,
-      ),
-    );
-
-    final storageChartMap = Map.fromEntries(
-      data.map((e) => MapEntry(e.category.name, e.size)),
-    );
+    final backendCategories = await BackendService.getCategories();
+    final backendUploads = await BackendService.getUploads(5);
 
     final categories =
-        data
-            .where((e) => e.category.type != CategoryType.unoccupied)
+        backendCategories
             .map(
               (e) => DashboardPageCategory(
-                name: e.category.name,
-                type: e.category.type,
-                icon: e.category.icon,
-                color: e.category.color,
+                name: CategoryService.getName(e.type),
+                type: e.type,
+                icon: CategoryService.getIcon(e.type),
                 fileCount: e.fileCount,
                 size: e.size,
               ),
@@ -34,26 +21,21 @@ class DashboardPageService {
             .toList();
 
     final recentUploads =
-        uploads
-            .take(10)
-            .map(
-              (e) => (upload: e, category: CategoryService.get(e.categoryType)),
-            )
+        backendUploads
             .map(
               (e) => DashboardPageUpload(
-                id: e.upload.id,
-                name: e.upload.name,
-                size: e.upload.size,
+                id: e.id,
+                name: e.name,
+                size: e.size,
                 category: DashboardPageUploadCategory(
-                  name: e.category.name,
-                  icon: e.category.icon,
+                  name: CategoryService.getName(e.category.type),
+                  icon: CategoryService.getIcon(e.category.type),
                 ),
               ),
             )
             .toList();
 
     return DashboardPageData(
-      storageChartMap: storageChartMap,
       categories: categories,
       recentUploads: recentUploads,
     );

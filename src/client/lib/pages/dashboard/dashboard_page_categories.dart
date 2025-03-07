@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/pages/category/category_page.dart';
 import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
+import 'package:media_storage/pages/shared/extensions.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 
 class DashboardPageCategories extends StatelessWidget {
@@ -13,7 +15,11 @@ class DashboardPageCategories extends StatelessWidget {
     return Column(
       children: [
         DashboardPageCategoriesTitle(),
-        DashboardPageCategoriesBody(categories: categories),
+        DashboardPageCategoriesBody(
+          categories: categories.where(
+            (e) => e.type != CategoryType.unoccupied,
+          ),
+        ),
       ],
     );
   }
@@ -41,7 +47,7 @@ class DashboardPageCategoriesTitle extends StatelessWidget {
 class DashboardPageCategoriesBody extends StatelessWidget {
   const DashboardPageCategoriesBody({super.key, required this.categories});
 
-  final List<DashboardPageCategory> categories;
+  final Iterable<DashboardPageCategory> categories;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +85,7 @@ class DashboardPageCategoriesBody extends StatelessWidget {
                       ),
                     ),
                     Text(category.name),
-                    Text('${category.fileCount} files - ${category.size} GB'),
+                    Text(category.size.toDisplaySize()),
                   ],
                 ),
               ],

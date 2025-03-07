@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/data/ui/categories.dart';
+import 'package:media_storage/models/category_type.dart';
+import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
+import 'package:media_storage/pages/shared/extensions.dart';
+import 'package:media_storage/pages/shared/services/category_service.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 class DashboardPageStorageChart extends StatelessWidget {
-  const DashboardPageStorageChart({super.key, required this.chartData});
+  const DashboardPageStorageChart({super.key, required this.categories});
 
-  final Map<String, double> chartData;
+  final List<DashboardPageCategory> categories;
 
   @override
   Widget build(BuildContext context) {
-    final totalSpace = chartData.values.reduce(
-      (value, element) => value + element,
+    final totalSpace = categories
+        .map((e) => e.size)
+        .reduce((value, element) => value + element);
+    final chartData = Map.fromEntries(
+      categories.map((e) => MapEntry(e.name, e.size / totalSpace)),
     );
-    final occupiedSpace = totalSpace - chartData[unoccupiedCategory.name]!;
+    final occupiedSpace =
+        totalSpace -
+        chartData[CategoryService.getName(CategoryType.unoccupied)]!;
 
     return SafeArea(
       child: Card(
@@ -25,7 +33,9 @@ class DashboardPageStorageChart extends StatelessWidget {
                 'Server Storage',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              Text('$occupiedSpace GB used from $totalSpace GB'),
+              Text(
+                '${occupiedSpace.toDisplaySize()} used from ${totalSpace.toDisplaySize()}',
+              ),
               SizedBox(height: 20.0),
               Padding(
                 padding: const EdgeInsets.all(10.0),

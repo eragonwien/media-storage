@@ -25,11 +25,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: () async {
-      setState(() {
-        dataFuture = loadData();
-      });
-    },
+    onRefresh: () => refreshData(),
     child: FutureBuilder(
       future: dataFuture,
       builder: (context, snapshot) {
@@ -41,7 +37,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 spacing: 8.0,
                 children: [
                   DashboardPageStorageChart(
-                    chartData: snapshot.data!.storageChartMap,
+                    categories: snapshot.data!.categories,
                   ),
                   DashboardPageRecentUploads(
                     uploads: snapshot.data!.recentUploads,
@@ -58,6 +54,8 @@ class _DashboardPageState extends State<DashboardPage> {
         if (snapshot.hasError) {
           return FutureErrorPlaceholder(
             message: 'Unable to load dashboard data',
+            error: snapshot.error,
+            tryAgain: () => refreshData(),
           );
         }
 
@@ -65,6 +63,14 @@ class _DashboardPageState extends State<DashboardPage> {
       },
     ),
   );
+
+  Future<void> refreshData() async {
+    {
+      setState(() {
+        dataFuture = loadData();
+      });
+    }
+  }
 
   Future<DashboardPageData> loadData() => DashboardPageService.get();
 }

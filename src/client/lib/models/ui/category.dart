@@ -6,13 +6,11 @@ class Category {
   final String name;
   final CategoryType type;
   final IconData icon;
-  final Color color;
 
   Category({
     required this.id,
     required this.name,
     required this.type,
     required this.icon,
-    required this.color,
   });
 }

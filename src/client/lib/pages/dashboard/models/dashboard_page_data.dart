@@ -3,21 +3,15 @@ import 'package:media_storage/models/category_type.dart';
 
 class DashboardPageData {
   final List<DashboardPageCategory> categories;
-  final Map<String, double> storageChartMap;
   final List<DashboardPageUpload> recentUploads;
 
-  DashboardPageData({
-    required this.categories,
-    required this.storageChartMap,
-    required this.recentUploads,
-  });
+  DashboardPageData({required this.categories, required this.recentUploads});
 }
 
 class DashboardPageCategory {
   final String name;
   final CategoryType type;
   final IconData icon;
-  final Color color;
   final int fileCount;
   final double size;
 
@@ -25,7 +19,6 @@ class DashboardPageCategory {
     required this.name,
     required this.type,
     required this.icon,
-    required this.color,
     required this.fileCount,
     required this.size,
   });
