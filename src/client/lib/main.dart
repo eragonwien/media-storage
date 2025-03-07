@@ -6,6 +6,7 @@ import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:media_storage/pages/dashboard/dashboard_page.dart';
 import 'package:media_storage/pages/settings/settings_page.dart';
 import 'package:media_storage/pages/shared/http_overrides.dart';
+import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/pages/shared/services/upload_service.dart';
 import 'package:media_storage/states/app_state.dart';
@@ -105,40 +106,46 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
                 return;
               }
 
-              state.start();
-              KeepScreenOn.turnOn(withAllowLockWhileScreenOn: true);
+              try {
+                state.start();
+                KeepScreenOn.turnOn(withAllowLockWhileScreenOn: true);
 
-              final files = await imagePicker.pickMultipleMedia();
-              state.uploading(files.length);
+                final files = await imagePicker.pickMultipleMedia();
+                state.uploading(files.length);
 
-              if (files.isEmpty) {
-                messenger.showSnackBar(
-                  SnackBar(content: Text('no media selected')),
-                );
+                if (files.isEmpty) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('no media selected')),
+                  );
+                  state.stop();
+                  return;
+                }
+
+                // Uploads media to backend.
+                for (var file in files) {
+                  final success = await UploadService.process(file);
+                  state.increment(success: success);
+                }
+
+                state.done();
+
+                // Wait a second to display the 100%.
+                await Future.delayed(Duration(seconds: 1));
+
                 state.stop();
-                return;
-              }
-
-              // Uploads media to backend.
-              for (var file in files) {
-                final success = await UploadService.process(file);
-                state.increment(success: success);
-              }
-
-              state.done();
-
-              // Wait a second to display the 100%.
-              await Future.delayed(Duration(seconds: 1));
-
-              state.stop();
-              KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
-              messenger.showSnackBar(
-                SnackBar(
-                  content: Text(
-                    '${state.successCount} uploaded, ${state.failCount} error(s)',
+                KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '${state.successCount} uploaded, ${state.failCount} error(s)',
+                    ),
                   ),
-                ),
-              );
+                );
+              } catch (e) {
+                logger.e('Error occurred on processing upload files', error: e);
+              } finally {
+                state.stop();
+              }
             },
             shape: CircleBorder(),
             child: Consumer<BottomBarState>(
