@@ -13,7 +13,9 @@ import 'package:media_storage/pages/shared/services/mapping.dart';
 
 class BackendService {
   static final client = Client();
-  static final timeoutDuration = Duration(seconds: 30);
+  static final timeoutDuration = Duration(
+    seconds: backendRequestTimeoutSeconds,
+  );
 
   static Future<List<GetUploadsResponseItem>> getUploads(int limit) async {
     final request = Request(
