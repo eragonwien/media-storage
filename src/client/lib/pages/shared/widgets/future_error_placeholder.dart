@@ -24,7 +24,14 @@ class FutureErrorPlaceholder extends StatelessWidget {
         children: [
           Icon(Icons.error_outline, size: 100, color: Colors.red),
           Text(message),
-          ElevatedButton(onPressed: tryAgain, child: Text('Try again')),
+          Visibility(
+            visible: tryAgain != null,
+            maintainSize: true,
+            child: ElevatedButton(
+              onPressed: tryAgain,
+              child: Text('Try again'),
+            ),
+          ),
         ],
       ),
     );
