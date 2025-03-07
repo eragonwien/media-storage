@@ -62,6 +62,7 @@ public static class InitializeUploadEndpoint
 				{
 					upload.State = UploadState.Duplication;
 					upload.MediaFile = duplicateMediaFile;
+					upload.Size = duplicateMediaFile.Size;
 				}
 
 				await db.SaveChangesAsync(cancellationToken);
