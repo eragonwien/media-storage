@@ -28,20 +28,25 @@ public static class Extensions
 		".pptx" => CategoryType.Document,
 		".txt" => CategoryType.Document,
 		".rtf" => CategoryType.Document,
+		".xml" => CategoryType.Document,
+
 		".jpg" => CategoryType.Image,
 		".jpeg" => CategoryType.Image,
 		".png" => CategoryType.Image,
 		".gif" => CategoryType.Image,
 		".bmp" => CategoryType.Image,
+
 		".mp3" => CategoryType.Audio,
 		".wav" => CategoryType.Audio,
 		".wma" => CategoryType.Audio,
 		".m4a" => CategoryType.Audio,
+
 		".avi" => CategoryType.Video,
 		".mp4" => CategoryType.Video,
 		".wmv" => CategoryType.Video,
 		".flv" => CategoryType.Video,
 		".mkv" => CategoryType.Video,
+
 		_ => CategoryType.Other,
 	};
 
