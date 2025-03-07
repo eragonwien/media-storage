@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
 import 'package:media_storage/pages/shared/extensions.dart';
-import 'package:media_storage/pages/shared/services/category_service.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 class DashboardPageStorageChart extends StatelessWidget {
@@ -18,9 +17,12 @@ class DashboardPageStorageChart extends StatelessWidget {
     final chartData = Map.fromEntries(
       categories.map((e) => MapEntry(e.name, e.size / totalSpace)),
     );
-    final occupiedSpace =
-        totalSpace -
-        chartData[CategoryService.getName(CategoryType.unoccupied)]!;
+    final unoccupiedSpace =
+        categories
+            .where((element) => element.type == CategoryType.unoccupied)
+            .single
+            .size;
+    final occupiedSpace = totalSpace - unoccupiedSpace;
 
     return SafeArea(
       child: Card(
