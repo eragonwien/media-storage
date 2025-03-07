@@ -19,35 +19,68 @@ public static class Extensions
 
 	public static CategoryType GetCategoryType(this string path) => Path.GetExtension(path) switch
 	{
-		".doc" => CategoryType.Document,
-		".docx" => CategoryType.Document,
-		".pdf" => CategoryType.Document,
-		".xls" => CategoryType.Document,
-		".xlsx" => CategoryType.Document,
-		".ppt" => CategoryType.Document,
-		".pptx" => CategoryType.Document,
-		".txt" => CategoryType.Document,
-		".rtf" => CategoryType.Document,
-		".xml" => CategoryType.Document,
+		// Document Types
+		".doc" => CategoryType.Document,  // Microsoft Word Document
+		".docx" => CategoryType.Document, // Microsoft Word Open XML Document
+		".pdf" => CategoryType.Document, // Portable Document Format
+		".xls" => CategoryType.Document, // Microsoft Excel Spreadsheet
+		".xlsx" => CategoryType.Document, // Microsoft Excel Open XML Spreadsheet
+		".ppt" => CategoryType.Document, // Microsoft PowerPoint Presentation
+		".pptx" => CategoryType.Document, // Microsoft PowerPoint Open XML Presentation
+		".txt" => CategoryType.Document, // Plain Text File
+		".rtf" => CategoryType.Document, // Rich Text Format
+		".xml" => CategoryType.Document, // XML File
+		".csv" => CategoryType.Document, // Comma-Separated Values
+		".odt" => CategoryType.Document, // OpenDocument Text Document
+		".ods" => CategoryType.Document, // OpenDocument Spreadsheet
+		".odp" => CategoryType.Document, // OpenDocument Presentation
+		".pages" => CategoryType.Document, // Apple Pages Document
+		".numbers" => CategoryType.Document, // Apple Numbers Spreadsheet
+		".key" => CategoryType.Document, // Apple Keynote Presentation
 
-		".jpg" => CategoryType.Image,
-		".jpeg" => CategoryType.Image,
-		".png" => CategoryType.Image,
-		".gif" => CategoryType.Image,
-		".bmp" => CategoryType.Image,
+		// Image Types
+		".jpg" => CategoryType.Image,    // JPEG Image
+		".jpeg" => CategoryType.Image,   // JPEG Image
+		".png" => CategoryType.Image,    // Portable Network Graphics
+		".gif" => CategoryType.Image,    // Graphics Interchange Format
+		".bmp" => CategoryType.Image,    // Bitmap Image
+		".tiff" => CategoryType.Image,   // Tagged Image File Format
+		".tif" => CategoryType.Image,    // Tagged Image File Format
+		".svg" => CategoryType.Image,    // Scalable Vector Graphics
+		".webp" => CategoryType.Image,   // WebP Image
+		".ico" => CategoryType.Image,    // Icon File
+		".psd" => CategoryType.Image,    // Adobe Photoshop Document
+		".ai" => CategoryType.Image,     // Adobe Illustrator Artwork
+		".eps" => CategoryType.Image,    // Encapsulated PostScript
 
-		".mp3" => CategoryType.Audio,
-		".wav" => CategoryType.Audio,
-		".wma" => CategoryType.Audio,
-		".m4a" => CategoryType.Audio,
+		// Audio Types
+		".mp3" => CategoryType.Audio,    // MP3 Audio
+		".wav" => CategoryType.Audio,    // Waveform Audio File Format
+		".wma" => CategoryType.Audio,    // Windows Media Audio
+		".m4a" => CategoryType.Audio,    // MPEG-4 Audio
+		".aac" => CategoryType.Audio,    // Advanced Audio Coding
+		".flac" => CategoryType.Audio,   // Free Lossless Audio Codec
+		".ogg" => CategoryType.Audio,   // Ogg Vorbis Audio
+		".aiff" => CategoryType.Audio,  // Audio Interchange File Format
+		".mid" => CategoryType.Audio,   // MIDI File
+		".midi" => CategoryType.Audio,  // MIDI File
 
-		".avi" => CategoryType.Video,
-		".mp4" => CategoryType.Video,
-		".wmv" => CategoryType.Video,
-		".flv" => CategoryType.Video,
-		".mkv" => CategoryType.Video,
+		// Video Types
+		".avi" => CategoryType.Video,   // Audio Video Interleave
+		".mp4" => CategoryType.Video,   // MPEG-4 Video
+		".wmv" => CategoryType.Video,   // Windows Media Video
+		".flv" => CategoryType.Video,   // Flash Video
+		".mkv" => CategoryType.Video,   // Matroska Video
+		".mov" => CategoryType.Video,   // Apple QuickTime Movie
+		".mpeg" => CategoryType.Video,  // MPEG Video
+		".mpg" => CategoryType.Video,   // MPEG Video
+		".3gp" => CategoryType.Video,   // 3GPP Multimedia File
+		".webm" => CategoryType.Video,  // WebM Video
+		".vob" => CategoryType.Video,   // DVD Video Object
+		".m4v" => CategoryType.Video,   // iTunes Video File
 
-		_ => CategoryType.Other,
+		// Other Types
+		_ => CategoryType.Other,        // Default for unknown file types
 	};
 
 	private static void SeedData(
