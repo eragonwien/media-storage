@@ -12,13 +12,16 @@ public static class GetCategoriesEndpoint
 			"/api/v1/categories",
 			async (
 				[FromServices] MediaStorageDbContext db,
+				[FromServices] IConfiguration configuration,
 				CancellationToken cancellationToken = default) =>
 			{
+				var driveInfo = new DriveInfo(Path.GetPathRoot(configuration.MediaFileBaseDirectory())!);
 				var categories = await db.Categories
 					.OrderBy(x => x.Type)
 					.Include(x => x.MediaFiles)
-					.Select(x => new GetCategoriesResponse.GetCategoriesResponseItem(x))
+					.Select(x => new GetCategoriesResponse.GetCategoriesResponseItem(x, driveInfo))
 					.ToListAsync(cancellationToken);
+
 
 				return Results.Ok(new GetCategoriesResponse(categories));
 			})

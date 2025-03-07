@@ -10,14 +10,14 @@ public sealed class GetCategoriesResponse : List<GetCategoriesResponse.GetCatego
 		this.AddRange(items);
 	}
 
-	public sealed class GetCategoriesResponseItem(Category category)
+	public sealed class GetCategoriesResponseItem(Category category, DriveInfo driveInfo)
 	{
 		public int Id { get; } = category.Id;
 
 		public CategoryType Type { get; } = category.Type;
 
-		public int FileCount { get; } = category.MediaFiles!.Count;
+		public int FileCount { get; } = category.Type != CategoryType.Unoccupied ? category.MediaFiles!.Count : 0;
 
-		public double Size { get; } = category.MediaFiles.Sum(x => x.Size);
+		public double Size { get; } = category.Type != CategoryType.Unoccupied ? category.MediaFiles!.Sum(x => x.Size) : driveInfo.AvailableFreeSpace;
 	}
 }
