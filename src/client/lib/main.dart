@@ -9,7 +9,6 @@ import 'package:media_storage/pages/shared/http_overrides.dart';
 import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/pages/shared/services/upload_service.dart';
-import 'package:media_storage/states/app_state.dart';
 import 'package:provider/provider.dart';
 
 import 'states/bottom_bar_state.dart';
@@ -36,7 +35,6 @@ class _MediaStorageAppState extends State<MediaStorageApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => AppState()),
         ChangeNotifierProvider(create: (context) => BottomBarState()),
       ],
       child: MaterialApp(
