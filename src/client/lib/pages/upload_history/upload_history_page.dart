@@ -10,7 +10,7 @@ class UploadHistoryPage extends StatefulWidget {
 }
 
 class _UploadHistoryPageState extends State<UploadHistoryPage> {
-  static const limit = 50;
+  static const limit = 20;
   late Future<List<UploadHistoryPageItem>> dataFuture;
   List<UploadHistoryPageItem> items = [];
   int? startId;
