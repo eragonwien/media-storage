@@ -24,6 +24,11 @@ public static class GetUploadsEndpoint
 					.Include(x => x.Category)
 					.AsQueryable();
 
+				if (request.StartId.HasValue)
+				{
+					query = query.Where(x => x.Id < request.StartId.Value);
+				}
+
 				if (request.Limit.HasValue)
 				{
 					query = query.Take(request.Limit.Value);

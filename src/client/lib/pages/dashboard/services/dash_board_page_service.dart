@@ -5,7 +5,7 @@ import 'package:media_storage/pages/shared/services/category_service.dart';
 class DashboardPageService {
   static Future<DashboardPageData> get() async {
     final backendCategories = await BackendService.getCategories();
-    final backendUploads = await BackendService.getUploads(5);
+    final backendUploads = await BackendService.getUploads(limit: 5);
 
     final categories =
         backendCategories

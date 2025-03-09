@@ -1,5 +1,4 @@
 import 'package:media_storage/models/category_type.dart';
-import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/mapping.dart';
 
 class GetCategoriesResponseItem {

@@ -21,12 +21,12 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   void initState() {
     super.initState();
-    dataFuture = loadData();
+    dataFuture = onLoad();
   }
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: () => refreshData(),
+    onRefresh: () => onRefresh(),
     child: FutureBuilder(
       future: dataFuture,
       builder: (context, snapshot) {
@@ -57,7 +57,7 @@ class _DashboardPageState extends State<DashboardPage> {
             message: 'Unable to load dashboard data',
             error: snapshot.error,
             action: LoadingButton(
-              onPressed: () => refreshData(),
+              onPressed: () => onRefresh(),
               icon: Icon(Icons.refresh),
               label: Text('Try again'),
             ),
@@ -69,13 +69,11 @@ class _DashboardPageState extends State<DashboardPage> {
     ),
   );
 
-  Future<void> refreshData() async {
-    {
-      setState(() {
-        dataFuture = loadData();
-      });
-    }
+  Future<void> onRefresh() async {
+    setState(() {
+      dataFuture = onLoad();
+    });
   }
 
-  Future<DashboardPageData> loadData() => DashboardPageService.get();
+  Future<DashboardPageData> onLoad() => DashboardPageService.get();
 }

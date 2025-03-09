@@ -126,7 +126,6 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
                 }
 
                 state.done();
-
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
