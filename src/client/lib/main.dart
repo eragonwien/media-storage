@@ -22,14 +22,9 @@ void main() {
   runApp(const MediaStorageApp());
 }
 
-class MediaStorageApp extends StatefulWidget {
+class MediaStorageApp extends StatelessWidget {
   const MediaStorageApp({super.key});
 
-  @override
-  State<MediaStorageApp> createState() => _MediaStorageAppState();
-}
-
-class _MediaStorageAppState extends State<MediaStorageApp> {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
