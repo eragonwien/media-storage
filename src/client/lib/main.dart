@@ -127,11 +127,6 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
 
                 state.done();
 
-                // Wait a second to display the 100%.
-                await Future.delayed(Duration(seconds: 1));
-
-                state.stop();
-                KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
@@ -141,8 +136,16 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
                 );
               } catch (e) {
                 logger.e('Error occurred on processing upload files', error: e);
+                state.fail(e);
+                messenger.showSnackBar(
+                  SnackBar(content: Text('Error during upload')),
+                );
               } finally {
+                // Wait a second to display the status.
+                await Future.delayed(Duration(seconds: 1));
+
                 state.stop();
+                KeepScreenOn.turnOff(withAllowLockWhileScreenOn: true);
               }
             },
             shape: CircleBorder(),
@@ -162,6 +165,10 @@ class MediaStoreAppFloatingActionButton extends StatelessWidget {
 
                 if (value.state == UploadProgressState.done) {
                   return Icon(Icons.check);
+                }
+
+                if (value.state == UploadProgressState.error) {
+                  return Icon(Icons.error);
                 }
 
                 return Icon(Icons.add);
