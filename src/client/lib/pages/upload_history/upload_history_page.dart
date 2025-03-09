@@ -93,11 +93,11 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
     if (loading) return;
 
     // Reset state.
-    setState(() => items = []);
+    setState(() => items.clear());
     setState(() => startId = null);
     setState(() => hasMore = true);
-    setState(() => loading = true);
 
-    await loadData();
+    // Wait at least 1s.
+    await Future.wait([loadData(), Future.delayed(Duration(seconds: 1))]);
   }
 }
