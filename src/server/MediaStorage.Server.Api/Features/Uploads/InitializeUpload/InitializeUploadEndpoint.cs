@@ -21,7 +21,7 @@ public static class InitializeUploadEndpoint
 				[FromServices] IValidator<InitializeUploadRequest> validator,
 				[FromServices] IConfiguration configuration,
 				[FromServices] TimeProvider timeProvider,
-				[FromServices] Channel<RemoveCompletedUploadFileMessage> channel,
+				[FromServices] Channel<PostUploadCompletionMessage> channel,
 				CancellationToken cancellationToken = default) =>
 			{
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
@@ -70,7 +70,7 @@ public static class InitializeUploadEndpoint
 				if (upload.State == UploadState.Duplication)
 				{
 					// Notify the worker to remove the upload directory if the upload is a duplication.
-					await channel.Writer.WriteAsync(new RemoveCompletedUploadFileMessage(upload.Id), cancellationToken);
+					await channel.Writer.WriteAsync(new PostUploadCompletionMessage(upload.Id), cancellationToken);
 				}
 
 				var response = new InitializeUploadResponse(upload);

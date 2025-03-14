@@ -9,6 +9,7 @@ using MediaStorage.Server.Api.Features.Uploads.GetUploads;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
+using MediaStorage.Server.Api.Features.Uploads.SetUploadThumnail;
 using MediaStorage.Server.Data;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -21,7 +22,7 @@ public static class Extensions
 	public static void AddServices(this IServiceCollection services, IConfiguration configuration)
 	{
 		// Channels
-		services.AddSingleton(Channel.CreateUnbounded<RemoveCompletedUploadFileMessage>());
+		services.AddSingleton(Channel.CreateUnbounded<PostUploadCompletionMessage>());
 
 		// Database
 		services.AddMediaStorageDbContext(configuration.GetConnectionString("DefaultConnection")!);
@@ -36,8 +37,9 @@ public static class Extensions
 
 		// Workers
 		services.AddHostedService<MasterWorker>();
-		services.AddHostedService<RemoveCompletedUploadFileWorker>();
+		services.AddHostedService<PostUploadCompletionMessageWorker>();
 		services.AddHostedService<RemoveIdleUploadsWorker>();
+		services.AddHostedService<SetUploadThumnailWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)
@@ -71,6 +73,9 @@ public static class Extensions
 
 	public static string MediaFileBaseDirectory(this IConfiguration configuration)
 		=> configuration.GetValue<string>("MediaFileBaseDirectory") ?? throw new InvalidOperationException("MediaFileBaseDirectory is not configured");
+
+	public static string ThumbnailBaseDirectory(this IConfiguration configuration)
+		=> configuration.GetValue<string>("ThumbnailBaseDirectory") ?? throw new InvalidOperationException("ThumbnailBaseDirectory is not configured");
 
 	public static int UploadIdleMinutes(this IConfiguration configuration) => configuration.GetValue("UploadIdleMinutes", 5);
 

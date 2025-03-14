@@ -19,7 +19,7 @@ public static class CompleteUploadEndpoint
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
 				[FromServices] TimeProvider timeProvider,
-				[FromServices] Channel<RemoveCompletedUploadFileMessage> channel,
+				[FromServices] Channel<PostUploadCompletionMessage> channel,
 				HttpContext context,
 				CancellationToken cancellationToken = default) =>
 			{
@@ -71,8 +71,8 @@ public static class CompleteUploadEndpoint
 
 				await db.SaveChangesAsync(cancellationToken);
 
-				// Notify the worker to remove the upload directory.
-				await channel.Writer.WriteAsync(new RemoveCompletedUploadFileMessage(upload.Id), cancellationToken);
+				// Notify the worker.
+				await channel.Writer.WriteAsync(new PostUploadCompletionMessage(upload.Id), cancellationToken);
 
 				return Results.Ok();
 			})
