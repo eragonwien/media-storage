@@ -8,7 +8,6 @@ import 'package:media_storage/models/backend/get_uploads_response.dart';
 import 'package:media_storage/models/backend/initialize_upload_request.dart';
 import 'package:media_storage/models/backend/initialize_upload_response.dart';
 import 'package:media_storage/pages/shared/extensions.dart';
-import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/crypto_service.dart';
 import 'package:media_storage/pages/shared/services/mapping.dart';
 
