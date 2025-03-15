@@ -77,7 +77,7 @@ public sealed class GenerateMediaThunmbnailWorker(
 					break;
 			}
 
-			this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}' is removed.", message.MediaFileId, thumbnailPath);
+			this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
 		}
 		catch (Exception exception)
 		{

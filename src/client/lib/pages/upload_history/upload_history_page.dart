@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
@@ -51,6 +52,7 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
             ),
+            itemCount: items.length,
             itemBuilder: (context, index) {
               if (index < items.length) {
                 final item = items.elementAt(index);
@@ -115,6 +117,7 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
 
   void onScroll() {
     if (!hasMore) return;
+    if (loading) return;
 
     if (scrollController.position.pixels ==
         scrollController.position.maxScrollExtent) {
