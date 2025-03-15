@@ -50,6 +50,7 @@ public static class InitializeUploadEndpoint
 					FileName = filename,
 					Extension = Path.GetExtension(path),
 					State = UploadState.Initialized,
+					ContentType = filename.GetContentType(),
 					Category = category,
 					Created = timeProvider.GetUtcNow().UtcDateTime,
 				};

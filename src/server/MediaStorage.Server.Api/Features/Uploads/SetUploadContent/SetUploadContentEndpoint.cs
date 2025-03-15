@@ -63,7 +63,6 @@ public static class UploadContentEndpoint
 
 				// Update the upload.
 				upload.Size = file.Length;
-				upload.ContentType = file.ContentType;
 				upload.State = Data.Enums.UploadState.ContentReady;
 
 				await db.SaveChangesAsync(cancellationToken);
