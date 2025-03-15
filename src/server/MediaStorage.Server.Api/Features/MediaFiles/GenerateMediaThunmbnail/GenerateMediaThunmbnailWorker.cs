@@ -52,6 +52,14 @@ public sealed class GenerateMediaThunmbnailWorker(
 				return;
 			}
 
+			await db.Entry(mediaFile).Reference(x => x.Category).LoadAsync(cancellationToken);
+
+			if (!mediaFile.Category!.HasThumbnailSupport())
+			{
+				this.Logger.LogInformation("Category of media file '{MediaFileId}' does not support thumbnail.", message.MediaFileId);
+				return;
+			}
+
 			var thumbnailPath = this.Configuration.ThumbnailPath(mediaFile);
 
 			if (File.Exists(thumbnailPath))
@@ -60,24 +68,20 @@ public sealed class GenerateMediaThunmbnailWorker(
 				return;
 			}
 
-			await db.Entry(mediaFile).Reference(x => x.Category).LoadAsync(cancellationToken);
 
 			switch (mediaFile.Category!.Type)
 			{
-				case Data.Enums.CategoryType.Document:
-					await this.GenerateDocumentThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
-					break;
 				case Data.Enums.CategoryType.Image:
 					await this.GenerateImageThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
+					this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
 					break;
 				case Data.Enums.CategoryType.Video:
 					await this.GenerateVideoThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
+					this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
 					break;
 				default:
 					break;
 			}
-
-			this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
 		}
 		catch (Exception exception)
 		{
@@ -108,11 +112,6 @@ public sealed class GenerateMediaThunmbnailWorker(
 		{
 			this.Logger.LogError(exception, "An error occurred while generating thumbnail for image media file '{MediaFileId}'.", mediaFile.Id);
 		}
-	}
-
-	private Task GenerateDocumentThumbnailAsync(MediaFile mediaFile, string thumbnailPath, CancellationToken cancellationToken = default)
-	{
-		throw new NotImplementedException();
 	}
 
 	private Task GenerateVideoThumbnailAsync(MediaFile mediaFile, string thumbnailPath, CancellationToken cancellationToken = default)

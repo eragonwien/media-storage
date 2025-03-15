@@ -16,6 +16,8 @@ public sealed class Category
 
 	public ICollection<MediaFile>? MediaFiles { get; set; }
 
+	public bool HasThumbnailSupport() => this.Type == CategoryType.Image || this.Type == CategoryType.Video;
+
 	internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Category>
 	{
 		public void Configure(EntityTypeBuilder<Category> builder)	
