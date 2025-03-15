@@ -1,4 +1,6 @@
-﻿using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
+﻿using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+using MediaStorage.Server.Api.Features.Shared;
+using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
@@ -19,7 +21,7 @@ public static class CompleteUploadEndpoint
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
 				[FromServices] TimeProvider timeProvider,
-				[FromServices] Channel<PostUploadCompletionMessage> channel,
+				[FromServices] MasterChannel channel,
 				HttpContext context,
 				CancellationToken cancellationToken = default) =>
 			{
@@ -71,8 +73,14 @@ public static class CompleteUploadEndpoint
 
 				await db.SaveChangesAsync(cancellationToken);
 
-				// Notify the worker.
-				await channel.Writer.WriteAsync(new PostUploadCompletionMessage(upload.Id), cancellationToken);
+				// Trigger removal of upload directory.
+				await channel.RemoveUploadDirectoryChannel.Writer.WriteAsync(new RemoveUploadDirectoryMessage(upload.Id), cancellationToken);
+
+				// Trigger thumbnail generation.
+				if (upload.MediaFileId.HasValue)
+				{
+					await channel.GenerateMediaThunmbnailChannel.Writer.WriteAsync(new GenerateMediaThunmbnailMessage(upload.MediaFileId.Value), cancellationToken);
+				}
 
 				return Results.Ok();
 			})

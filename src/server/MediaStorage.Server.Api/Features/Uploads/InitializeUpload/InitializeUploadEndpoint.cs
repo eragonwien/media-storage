@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
@@ -21,7 +22,7 @@ public static class InitializeUploadEndpoint
 				[FromServices] IValidator<InitializeUploadRequest> validator,
 				[FromServices] IConfiguration configuration,
 				[FromServices] TimeProvider timeProvider,
-				[FromServices] Channel<PostUploadCompletionMessage> channel,
+				[FromServices] MasterChannel channel,
 				CancellationToken cancellationToken = default) =>
 			{
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
@@ -70,7 +71,7 @@ public static class InitializeUploadEndpoint
 				if (upload.State == UploadState.Duplication)
 				{
 					// Notify the worker to remove the upload directory if the upload is a duplication.
-					await channel.Writer.WriteAsync(new PostUploadCompletionMessage(upload.Id), cancellationToken);
+					await channel.RemoveUploadDirectoryChannel.Writer.WriteAsync(new RemoveUploadDirectoryMessage(upload.Id), cancellationToken);
 				}
 
 				var response = new InitializeUploadResponse(upload);

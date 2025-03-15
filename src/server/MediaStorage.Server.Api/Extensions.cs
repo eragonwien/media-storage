@@ -1,6 +1,7 @@
 ﻿using Asp.Versioning;
 using FluentValidation;
 using MediaStorage.Server.Api.Features.Categories.GetCategories;
+using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
@@ -9,7 +10,6 @@ using MediaStorage.Server.Api.Features.Uploads.GetUploads;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
-using MediaStorage.Server.Api.Features.Uploads.SetUploadThumnail;
 using MediaStorage.Server.Data;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -22,7 +22,9 @@ public static class Extensions
 	public static void AddServices(this IServiceCollection services, IConfiguration configuration)
 	{
 		// Channels
-		services.AddSingleton(Channel.CreateUnbounded<PostUploadCompletionMessage>());
+		services.AddSingleton<MasterChannel>();
+		services.AddSingleton(Channel.CreateUnbounded<RemoveUploadDirectoryMessage>());
+		services.AddSingleton(Channel.CreateUnbounded<GenerateMediaThunmbnailMessage>());
 
 		// Database
 		services.AddMediaStorageDbContext(configuration.GetConnectionString("DefaultConnection")!);
@@ -37,9 +39,9 @@ public static class Extensions
 
 		// Workers
 		services.AddHostedService<MasterWorker>();
-		services.AddHostedService<PostUploadCompletionMessageWorker>();
+		services.AddHostedService<RemoveUploadDirectoryWorker>();
 		services.AddHostedService<RemoveIdleUploadsWorker>();
-		services.AddHostedService<SetUploadThumnailWorker>();
+		services.AddHostedService<GenerateMediaThunmbnailWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)

@@ -1,3 +1,3 @@
 ﻿namespace MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 
-public sealed record PostUploadCompletionMessage(int UploadId);
+public sealed record RemoveUploadDirectoryMessage(int UploadId);
