@@ -115,4 +115,8 @@ class BackendService {
 
     return Mapping.toGetCategoriesResponseItems(content);
   }
+
+  static String getMediaThumbnailUrl(int id) {
+    return '$server/api/v1/mediaFiles/$id';
+  }
 }

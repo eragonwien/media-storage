@@ -23,6 +23,14 @@ class UploadHistoryPageService {
                   name: CategoryService.getName(e.category.type),
                   icon: CategoryService.getIcon(e.category.type),
                 ),
+                mediaFile:
+                    e.mediaFile != null
+                        ? UploadHistoryPageItemMediaFile(
+                          id: e.mediaFile!.id,
+                          filename: e.mediaFile!.filename,
+                          contentType: e.mediaFile!.contentType,
+                        )
+                        : null,
               ),
             )
             .toList();

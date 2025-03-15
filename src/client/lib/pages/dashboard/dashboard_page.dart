@@ -5,7 +5,7 @@ import 'package:media_storage/pages/dashboard/dashboard_page_storage_chart.dart'
 import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
 import 'package:media_storage/pages/dashboard/services/dash_board_page_service.dart';
 import 'package:media_storage/pages/shared/widgets/centered_circular_progress_indicator.dart';
-import 'package:media_storage/pages/shared/widgets/future_error_placeholder.dart';
+import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/shared/widgets/loading_button.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -53,7 +53,7 @@ class _DashboardPageState extends State<DashboardPage> {
         }
 
         if (snapshot.hasError) {
-          return FutureErrorPlaceholder(
+          return ErrorPlaceholder(
             message: 'Unable to load dashboard data',
             error: snapshot.error,
             action: LoadingButton(

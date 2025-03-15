@@ -5,12 +5,14 @@ class UploadHistoryPageItem {
   final String name;
   final double size;
   final UploadHistoryPageItemCategory category;
+  final UploadHistoryPageItemMediaFile? mediaFile;
 
   UploadHistoryPageItem({
     required this.id,
     required this.name,
     required this.size,
     required this.category,
+    required this.mediaFile,
   });
 }
 
@@ -19,4 +21,16 @@ class UploadHistoryPageItemCategory {
   final IconData icon;
 
   UploadHistoryPageItemCategory({required this.name, required this.icon});
+}
+
+class UploadHistoryPageItemMediaFile {
+  final int id;
+  final String filename;
+  final String contentType;
+
+  UploadHistoryPageItemMediaFile({
+    required this.id,
+    required this.filename,
+    required this.contentType,
+  });
 }

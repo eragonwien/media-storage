@@ -9,6 +9,7 @@ class GetUploadsResponseItem {
   final double size;
   final UploadState state;
   final GetUploadsResponseItemCategory category;
+  final GetUploadsResponseItemMediaFile? mediaFile;
 
   GetUploadsResponseItem({
     required this.id,
@@ -17,6 +18,7 @@ class GetUploadsResponseItem {
     required this.size,
     required this.state,
     required this.category,
+    required this.mediaFile,
   });
 
   static GetUploadsResponseItem fromMap(Map<String, dynamic> map) {
@@ -30,6 +32,14 @@ class GetUploadsResponseItem {
         id: map['category']['id'].toInt(),
         type: Mapping.toCategoryType(map['category']['type']),
       ),
+      mediaFile:
+          map['mediaFile'] != null
+              ? GetUploadsResponseItemMediaFile(
+                id: map['mediaFile']['id'].toInt(),
+                filename: map['mediaFile']['filename'].toString(),
+                contentType: map['mediaFile']['contentType'].toString(),
+              )
+              : null,
     );
   }
 }
@@ -39,4 +49,16 @@ class GetUploadsResponseItemCategory {
   final CategoryType type;
 
   GetUploadsResponseItemCategory({required this.id, required this.type});
+}
+
+class GetUploadsResponseItemMediaFile {
+  final int id;
+  final String filename;
+  final String contentType;
+
+  GetUploadsResponseItemMediaFile({
+    required this.id,
+    required this.filename,
+    required this.contentType,
+  });
 }

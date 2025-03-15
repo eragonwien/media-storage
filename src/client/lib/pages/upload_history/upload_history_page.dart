@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/pages/shared/services/backend_service.dart';
+import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
 import 'package:media_storage/pages/upload_history/services/upload_history_page_service.dart';
 
@@ -73,9 +75,7 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
                           icon: Icon(Icons.more_vert),
                         ),
                       ),
-                      Image.network(
-                        'https://play-lh.googleusercontent.com/5LIMaa7WTNy34bzdFhBETa2MRj7mFJZWb8gCn_uyxQkUvFx_uOFCeQjcK16c6WpBA3E=w240-h480-rw',
-                      ),
+                      UploadHistoryPageThumbnail(mediaFile: item.mediaFile),
                     ],
                   ),
                 );
@@ -148,9 +148,7 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: Image.network(
-                  'https://play-lh.googleusercontent.com/5LIMaa7WTNy34bzdFhBETa2MRj7mFJZWb8gCn_uyxQkUvFx_uOFCeQjcK16c6WpBA3E=w240-h480-rw',
-                ),
+                leading: UploadHistoryPageThumbnail(mediaFile: item.mediaFile),
                 title: Text(
                   item.name,
                   overflow: TextOverflow.ellipsis,
@@ -168,6 +166,28 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
           ),
         );
       },
+    );
+  }
+}
+
+class UploadHistoryPageThumbnail extends StatelessWidget {
+  const UploadHistoryPageThumbnail({super.key, required this.mediaFile});
+  final UploadHistoryPageItemMediaFile? mediaFile;
+
+  @override
+  Widget build(BuildContext context) {
+    if (mediaFile == null) return Placeholder();
+
+    return Expanded(
+      child: Image.network(
+        BackendService.getMediaThumbnailUrl(mediaFile!.id),
+        fit: BoxFit.cover,
+        errorBuilder:
+            (context, error, stackTrace) => ErrorPlaceholder(
+              message: 'Unable to load thumbnail',
+              error: error,
+            ),
+      ),
     );
   }
 }
