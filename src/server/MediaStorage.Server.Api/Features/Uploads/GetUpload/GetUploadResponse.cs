@@ -17,10 +17,19 @@ public sealed class GetUploadResponse(Upload upload)
 
 	public GetUploadResponseCategory Category { get; } = new GetUploadResponseCategory(upload.Category!);
 
+	public GetUploadResponseMediaFile MediaFile { get; } = new GetUploadResponseMediaFile(upload.MediaFile!);
+
 	public sealed class GetUploadResponseCategory(Category category)
 	{
 		public int Id { get; } = category.Id;
 
 		public CategoryType Type { get; } = category.Type;
+	}
+
+	public sealed class GetUploadResponseMediaFile(MediaFile mediaFile)
+	{
+		public int Id { get; } = mediaFile.Id;
+		public string FileName { get; } = mediaFile.FileName;
+		public string ContentType { get; } = mediaFile.ContentType;
 	}
 }

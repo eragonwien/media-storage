@@ -1,10 +1,9 @@
-﻿using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
-using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Channels;
 
-namespace MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
+namespace MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
 
 public sealed class RemoveUploadDirectoryWorker(
 	ILogger<RemoveUploadDirectoryWorker> logger,
@@ -15,7 +14,7 @@ public sealed class RemoveUploadDirectoryWorker(
 {
 	public ILogger<RemoveUploadDirectoryWorker> Logger { get; } = logger;
 
-	public Channel<RemoveUploadDirectoryMessage> PostUploadCompletionChannel { get; } = channel;
+	public Channel<RemoveUploadDirectoryMessage> Channel { get; } = channel;
 
 	public IServiceProvider ServiceProvider { get; } = serviceProvider;
 
@@ -25,51 +24,50 @@ public sealed class RemoveUploadDirectoryWorker(
 	{
 		MasterWorker.DatabaseMigrationEvent.WaitOne();
 
-		while (await this.PostUploadCompletionChannel.Reader.WaitToReadAsync(stoppingToken))
+		while (await this.Channel.Reader.WaitToReadAsync(stoppingToken))
 		{
-			while (this.PostUploadCompletionChannel.Reader.TryRead(out var message))
+			while (this.Channel.Reader.TryRead(out var message))
 			{
-				try
-				{
-					using var scope = this.ServiceProvider.CreateScope();
-					var db = scope.ServiceProvider.GetRequiredService<MediaStorageDbContext>();
-
-					var upload = await db.Uploads.SingleOrDefaultAsync(x => x.Id == message.UploadId, stoppingToken);
-
-					if (upload == null)
-					{
-						this.Logger.LogWarning("Upload '{UploadId}' not found.", message.UploadId);
-						continue;
-					}
-
-					if (!upload.IsCompleted)
-					{
-						this.Logger.LogWarning("Upload '{UploadId}' has state '{State}' which is not eligible for this cleanup.", upload.Id, upload.State);
-						continue;
-					}
-
-					await db.Entry(upload).Reference(x => x.MediaFile).LoadAsync(stoppingToken);
-
-					this.RemoveUploadDirectory(message, upload);
-				}
-				catch (Exception exception)
-				{
-					this.Logger.LogError(exception, "An error occurred while cleaning up files of upload '{UploadId}'.", message.UploadId);
-				}
+				await this.RemoveUploadDirectoryAsync(message, stoppingToken);
 			}
 		}
 	}
 
-	private void RemoveUploadDirectory(RemoveUploadDirectoryMessage message, Data.Entities.Upload upload)
+	private async Task RemoveUploadDirectoryAsync(RemoveUploadDirectoryMessage message, CancellationToken stoppingToken)
 	{
-		// Remove the upload directory.
-		var uploadDirectory = Path.GetDirectoryName(upload.Path);
-
-		if (Directory.Exists(uploadDirectory))
+		try
 		{
-			Directory.Delete(uploadDirectory, true);
-		}
+			using var scope = this.ServiceProvider.CreateScope();
+			var db = scope.ServiceProvider.GetRequiredService<MediaStorageDbContext>();
 
-		this.Logger.LogInformation("Directory of upload '{UploadId}' at '{UploadDirectory}' is removed.", message.UploadId, uploadDirectory);
+			var upload = await db.Uploads.SingleOrDefaultAsync(x => x.Id == message.UploadId, stoppingToken);
+
+			if (upload == null)
+			{
+				this.Logger.LogWarning("Upload '{UploadId}' not found.", message.UploadId);
+				return;
+			}
+
+			if (!upload.IsCompleted)
+			{
+				this.Logger.LogWarning("Upload '{UploadId}' has state '{State}' which is not eligible for this cleanup.", upload.Id, upload.State);
+				return;
+			}
+
+			await db.Entry(upload).Reference(x => x.MediaFile).LoadAsync(stoppingToken);
+
+			var uploadDirectory = Path.GetDirectoryName(upload.Path);
+
+			if (Directory.Exists(uploadDirectory))
+			{
+				Directory.Delete(uploadDirectory, true);
+			}
+
+			this.Logger.LogInformation("Directory of upload '{UploadId}' at '{UploadDirectory}' is removed.", message.UploadId, uploadDirectory);
+		}
+		catch (Exception exception)
+		{
+			this.Logger.LogError(exception, "An error occurred while cleaning up files of upload '{UploadId}'.", message.UploadId);
+		}
 	}
 }

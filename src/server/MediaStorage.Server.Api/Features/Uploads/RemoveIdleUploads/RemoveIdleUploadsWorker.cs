@@ -1,11 +1,8 @@
 ﻿
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-using System.Threading;
-using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
 

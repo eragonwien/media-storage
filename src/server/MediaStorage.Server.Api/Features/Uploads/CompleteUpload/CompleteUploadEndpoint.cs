@@ -1,12 +1,11 @@
 ﻿using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
+using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 
@@ -44,9 +43,12 @@ public static class CompleteUploadEndpoint
 				}
 
 				// If the uploaded already exists, mark upload as a duplication & not creating new media file.
-				if (await db.MediaFiles.AnyAsync(x => x.Hash == upload.Hash))
+				var duplicateMediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Hash == upload.Hash, cancellationToken);
+
+				if (duplicateMediaFile != null)
 				{
 					upload.State = UploadState.Duplication;
+					upload.MediaFile = duplicateMediaFile;
 				}
 				else
 				{
@@ -73,14 +75,9 @@ public static class CompleteUploadEndpoint
 
 				await db.SaveChangesAsync(cancellationToken);
 
-				// Trigger removal of upload directory.
-				await channel.RemoveUploadDirectoryChannel.Writer.WriteAsync(new RemoveUploadDirectoryMessage(upload.Id), cancellationToken);
-
-				// Trigger thumbnail generation.
-				if (upload.MediaFileId.HasValue)
-				{
-					await channel.GenerateMediaThunmbnailChannel.Writer.WriteAsync(new GenerateMediaThunmbnailMessage(upload.MediaFileId.Value), cancellationToken);
-				}
+				// Schedule the upload directory removal & thumbnail generation.
+				await channel.ScheduleUploadDirectoryRemovalAsync(upload, cancellationToken);
+				await channel.ScheduleGenerateMediaThunmbnailAsync(upload.MediaFile, cancellationToken);
 
 				return Results.Ok();
 			})

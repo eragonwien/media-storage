@@ -25,11 +25,20 @@ public sealed class GetUploadsResponse : List<GetUploadsResponseItem>
 
 		public GetUploadsResponseItemCategory Category { get; } = new GetUploadsResponseItemCategory(upload.Category!);
 
+		public GetUploadsResponseItemMediaFile MediaFile { get; } = new GetUploadsResponseItemMediaFile(upload.MediaFile!);
+
 		public sealed class GetUploadsResponseItemCategory(Category category)
 		{
 			public int Id { get; } = category.Id;
 
 			public CategoryType Type { get; } = category.Type;
+		}
+
+		public sealed class GetUploadsResponseItemMediaFile(MediaFile mediaFile)
+		{
+			public int Id { get; } = mediaFile.Id;
+			public string FileName { get; } = mediaFile.FileName;
+			public string ContentType { get; } = mediaFile.ContentType;
 		}
 	}
 }

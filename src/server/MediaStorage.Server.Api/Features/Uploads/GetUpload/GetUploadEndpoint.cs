@@ -1,12 +1,10 @@
-﻿using FluentValidation;
-using MediaStorage.Server.Api.Features.Uploads.GetUploads;
-using MediaStorage.Server.Data;
+﻿using MediaStorage.Server.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediaStorage.Server.Api.Features.Uploads.GetUpload;
 
-public static class GetUploadEndpoint
+public static class GetUploadThumbnailEndpoint
 {
 	public static void MapGetUploadEndpoint(this IEndpointRouteBuilder builder)
 	{
@@ -28,6 +26,7 @@ public static class GetUploadEndpoint
 				}
 
 				await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
+				await db.Entry(upload).Reference(x => x.MediaFile).LoadAsync(cancellationToken);
 
 				var response = new GetUploadResponse(upload);
 

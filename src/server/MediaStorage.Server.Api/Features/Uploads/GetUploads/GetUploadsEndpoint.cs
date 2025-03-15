@@ -22,6 +22,7 @@ public static class GetUploadsEndpoint
 				var query = db.Uploads
 					.OrderByDescending(x => x.Id)
 					.Include(x => x.Category)
+					.Include(x => x.MediaFile)
 					.AsQueryable();
 
 				if (request.StartId.HasValue)

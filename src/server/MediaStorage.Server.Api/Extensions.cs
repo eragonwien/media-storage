@@ -2,15 +2,17 @@
 using FluentValidation;
 using MediaStorage.Server.Api.Features.Categories.GetCategories;
 using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFile;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUploads;
 using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
+using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
 using MediaStorage.Server.Data;
+using MediaStorage.Server.Data.Entities;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Threading.Channels;
@@ -70,14 +72,23 @@ public static class Extensions
 		builder.MapGetCategoriesEndpoint();
 	}
 
+	public static void MapMediaFilesEndpoints(this IEndpointRouteBuilder builder)
+	{
+		builder.MapGetMediaFileEndpoint();
+	}
+
 	public static string UploadBaseDirectory(this IConfiguration configuration)
 		=> configuration.GetValue<string>("UploadBaseDirectory") ?? throw new InvalidOperationException("UploadBaseDirectory is not configured");
 
 	public static string MediaFileBaseDirectory(this IConfiguration configuration)
 		=> configuration.GetValue<string>("MediaFileBaseDirectory") ?? throw new InvalidOperationException("MediaFileBaseDirectory is not configured");
 
-	public static string ThumbnailBaseDirectory(this IConfiguration configuration)
-		=> configuration.GetValue<string>("ThumbnailBaseDirectory") ?? throw new InvalidOperationException("ThumbnailBaseDirectory is not configured");
+	public static string ThumbnailPath(this IConfiguration configuration, MediaFile mediaFile)
+	{
+		var directory = configuration.GetValue<string>("ThumbnailBaseDirectory") ?? throw new InvalidOperationException("ThumbnailBaseDirectory is not configured");
+
+		return Path.Combine(directory, $"{mediaFile.Id}.jpg");
+	}
 
 	public static int UploadIdleMinutes(this IConfiguration configuration) => configuration.GetValue("UploadIdleMinutes", 5);
 

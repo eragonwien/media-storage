@@ -1,12 +1,11 @@
 ﻿using FluentValidation;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.CleanupUpload;
+using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
 
@@ -71,7 +70,7 @@ public static class InitializeUploadEndpoint
 				if (upload.State == UploadState.Duplication)
 				{
 					// Notify the worker to remove the upload directory if the upload is a duplication.
-					await channel.RemoveUploadDirectoryChannel.Writer.WriteAsync(new RemoveUploadDirectoryMessage(upload.Id), cancellationToken);
+					await channel.ScheduleUploadDirectoryRemovalAsync(upload, cancellationToken);
 				}
 
 				var response = new InitializeUploadResponse(upload);
