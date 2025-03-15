@@ -1,5 +1,4 @@
 ﻿using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.GetUpload;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -41,7 +40,7 @@ public static class GetMediaFileEndpoint
 			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status404NotFound)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
-			.RequireAuthorization()
+			.AllowAnonymous()
 			.WithOpenApi();
 	}
 
