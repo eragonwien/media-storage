@@ -17,7 +17,7 @@ public sealed class GetUploadResponse(Upload upload)
 
 	public GetUploadResponseCategory Category { get; } = new GetUploadResponseCategory(upload.Category!);
 
-	public GetUploadResponseMediaFile MediaFile { get; } = new GetUploadResponseMediaFile(upload.MediaFile!);
+	public GetUploadResponseMediaFile? MediaFile { get; } = upload.MediaFile != null ? new GetUploadResponseMediaFile(upload.MediaFile) : null;
 
 	public sealed class GetUploadResponseCategory(Category category)
 	{

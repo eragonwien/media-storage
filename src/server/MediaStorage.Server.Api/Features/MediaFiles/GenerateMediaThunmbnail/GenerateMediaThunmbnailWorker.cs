@@ -1,4 +1,5 @@
-﻿using MediaStorage.Server.Api.Features.Shared;
+﻿using Google.Protobuf;
+using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -88,11 +89,20 @@ public sealed class GenerateMediaThunmbnailWorker(
 	{
 		try
 		{
-			using var inputImage = await Image.LoadAsync(mediaFile.Path, cancellationToken);
+			thumbnailPath.CreateDirectory();
 
-			inputImage.Mutate(x => x.Resize(256, 256));
+			using var inputStream = File.OpenRead(mediaFile.Path);
+			using var outputStream = File.Open(thumbnailPath, FileMode.Create);
+			using var inputImage = await Image.LoadAsync(inputStream, cancellationToken);
 
-			await inputImage.SaveAsJpegAsync(thumbnailPath, cancellationToken);
+			inputImage.Mutate(x => x.Resize(new ResizeOptions
+			{
+				Size = new Size(256, 256),
+				Mode = ResizeMode.Crop,
+				Position = AnchorPositionMode.Center,
+			}));
+
+			await inputImage.SaveAsJpegAsync(outputStream, cancellationToken);
 		}
 		catch (Exception exception)
 		{
