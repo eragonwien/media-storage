@@ -1,4 +1,3 @@
-import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/services/category_service.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
@@ -31,6 +30,7 @@ class UploadHistoryPageService {
                           id: e.mediaFile!.id,
                           filename: e.mediaFile!.filename,
                           contentType: e.mediaFile!.contentType,
+                          categoryType: e.category.type,
                         )
                         : null,
               ),

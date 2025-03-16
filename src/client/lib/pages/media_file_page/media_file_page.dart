@@ -5,14 +5,9 @@ import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
 
 class MediaFilePage extends StatelessWidget {
-  const MediaFilePage({
-    super.key,
-    required this.mediaFile,
-    required this.categoryType,
-  });
+  const MediaFilePage({super.key, required this.mediaFile});
 
   final UploadHistoryPageItemMediaFile mediaFile;
-  final CategoryType categoryType;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -21,7 +16,7 @@ class MediaFilePage extends StatelessWidget {
       actions: [IconButton(onPressed: () {}, icon: Icon(Icons.cast))],
       actionsPadding: EdgeInsets.only(right: 8.0),
     ),
-    body: MediaFilePageBody(mediaFile: mediaFile, categoryType: categoryType),
+    body: MediaFilePageBody(mediaFile: mediaFile),
     bottomNavigationBar: BottomAppBar(
       child: Row(
         mainAxisSize: MainAxisSize.max,
@@ -38,18 +33,12 @@ class MediaFilePage extends StatelessWidget {
 }
 
 class MediaFilePageBody extends StatelessWidget {
-  const MediaFilePageBody({
-    super.key,
-    required this.mediaFile,
-    required this.categoryType,
-  });
+  const MediaFilePageBody({super.key, required this.mediaFile});
 
   final UploadHistoryPageItemMediaFile mediaFile;
-  final CategoryType categoryType;
-
   @override
   Widget build(BuildContext context) {
-    switch (categoryType) {
+    switch (mediaFile.categoryType) {
       case CategoryType.image:
         return MediaFilePageBodyImage(mediaFile: mediaFile);
       case CategoryType.none:

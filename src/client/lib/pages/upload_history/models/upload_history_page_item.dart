@@ -33,10 +33,12 @@ class UploadHistoryPageItemMediaFile {
   final int id;
   final String filename;
   final String contentType;
+  final CategoryType categoryType;
 
   UploadHistoryPageItemMediaFile({
     required this.id,
     required this.filename,
     required this.contentType,
+    required this.categoryType,
   });
 }
