@@ -29,6 +29,16 @@ public static class GetMediaFileThumbnailEndpoint
 						detail: $"Media file '{id}' not found.");
 				}
 
+				await db.Entry(mediaFile).Reference(x => x.Category).LoadAsync(cancellationToken);
+
+				if (!mediaFile.Category!.HasThumbnailSupport())
+				{
+					return Results.Problem(
+						statusCode: StatusCodes.Status409Conflict,
+						title: "Conflict",
+						detail: $"Category '{mediaFile.Category.Type}' of media file '{id}' does not support thumbnail.");
+				}
+
 				var thumbnailFile = await GetMediaFilePath(mediaFile, channel, configuration, cancellationToken);
 
 				if (!thumbnailFile.Exists)
@@ -48,8 +58,9 @@ public static class GetMediaFileThumbnailEndpoint
 			.Produces(StatusCodes.Status200OK)
 			.Produces(StatusCodes.Status401Unauthorized)
 			.ProducesProblem(StatusCodes.Status404NotFound)
+			.ProducesProblem(StatusCodes.Status409Conflict)
 			.ProducesProblem(StatusCodes.Status500InternalServerError)
-			.AllowAnonymous()
+			.RequireAuthorization()
 			.WithOpenApi();
 	}
 
