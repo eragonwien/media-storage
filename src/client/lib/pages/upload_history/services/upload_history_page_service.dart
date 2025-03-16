@@ -1,3 +1,4 @@
+import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/services/category_service.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
@@ -21,6 +22,7 @@ class UploadHistoryPageService {
                 size: e.size,
                 category: UploadHistoryPageItemCategory(
                   name: CategoryService.getName(e.category.type),
+                  type: e.category.type,
                   icon: CategoryService.getIcon(e.category.type),
                 ),
                 mediaFile:

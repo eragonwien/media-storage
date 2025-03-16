@@ -116,7 +116,13 @@ class BackendService {
     return Mapping.toGetCategoriesResponseItems(content);
   }
 
-  static String getMediaThumbnailUrl(int id) {
+  static String getMediaFileThumbnailUrl(int id) {
     return '$server/api/v1/mediaFiles/$id/thumbnails';
   }
+
+  static String getMediaFileUrl(int id) {
+    return '$server/api/v1/mediaFiles/$id';
+  }
+
+  static Map<String, String> getHeaders() => {'X-API-KEY': apiKey};
 }

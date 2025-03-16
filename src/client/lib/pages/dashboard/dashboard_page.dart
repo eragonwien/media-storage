@@ -70,9 +70,7 @@ class _DashboardPageState extends State<DashboardPage> {
   );
 
   Future<void> onRefresh() async {
-    setState(() {
-      dataFuture = onLoad();
-    });
+    setState(() => dataFuture = onLoad());
   }
 
   Future<DashboardPageData> onLoad() => DashboardPageService.get();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/models/category_type.dart';
 
 class UploadHistoryPageItem {
   final int id;
@@ -18,9 +19,14 @@ class UploadHistoryPageItem {
 
 class UploadHistoryPageItemCategory {
   final String name;
+  final CategoryType type;
   final IconData icon;
 
-  UploadHistoryPageItemCategory({required this.name, required this.icon});
+  UploadHistoryPageItemCategory({
+    required this.name,
+    required this.type,
+    required this.icon,
+  });
 }
 
 class UploadHistoryPageItemMediaFile {

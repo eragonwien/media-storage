@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/models/category_type.dart';
+import 'package:media_storage/pages/media_file_page/media_file_page.dart';
+import 'package:media_storage/pages/shared/routing.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
-import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
 import 'package:media_storage/pages/upload_history/services/upload_history_page_service.dart';
 
@@ -40,54 +42,28 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
         title: Text('Upload history'),
         automaticallyImplyLeading: Navigator.canPop(context),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: RefreshIndicator(
-          onRefresh: onRefresh,
-          child: GridView.builder(
-            controller: scrollController,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 1,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              if (index < items.length) {
-                final item = items.elementAt(index);
-
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ListTile(
-                          leading: Icon(item.category.icon),
-                          title: Text(
-                            item.name,
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                          ),
-                          trailing: IconButton(
-                            onPressed:
-                                () => onItemMoreButtonPressed(
-                                  context: context,
-                                  item: item,
-                                ),
-                            icon: Icon(Icons.more_vert),
-                          ),
-                        ),
-                        UploadHistoryPageThumbnail(mediaFile: item.mediaFile),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              return Center(child: CircularProgressIndicator());
-            },
+      body: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: GridView.builder(
+          controller: scrollController,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
           ),
+          padding: const EdgeInsets.all(20),
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            if (index < items.length) {
+              final item = items.elementAt(index);
+              return UploadHistoryPageBodyGridTile(
+                mediaFile: item.mediaFile,
+                categoryType: item.category.type,
+              );
+            }
+
+            return Center(child: CircularProgressIndicator());
+          },
         ),
       ),
     );
@@ -138,60 +114,41 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
     // Wait at least 1s.
     await Future.wait([loadData(), Future.delayed(Duration(seconds: 1))]);
   }
-
-  void onItemMoreButtonPressed({
-    required BuildContext context,
-    required UploadHistoryPageItem item,
-  }) {
-    showBottomSheet(
-      context: context,
-      builder: (BuildContext context) {
-        return Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: UploadHistoryPageThumbnail(mediaFile: item.mediaFile),
-                title: Text(
-                  item.name,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                trailing: IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Icon(Icons.close),
-                ),
-              ),
-              Divider(),
-              ListTile(leading: Icon(Icons.download), title: Text('Download')),
-              ListTile(leading: Icon(Icons.delete), title: Text('Delete')),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }
 
-class UploadHistoryPageThumbnail extends StatelessWidget {
-  const UploadHistoryPageThumbnail({super.key, required this.mediaFile});
+class UploadHistoryPageBodyGridTile extends StatelessWidget {
+  const UploadHistoryPageBodyGridTile({
+    super.key,
+    required this.mediaFile,
+    required this.categoryType,
+  });
   final UploadHistoryPageItemMediaFile? mediaFile;
+  final CategoryType categoryType;
 
   @override
   Widget build(BuildContext context) {
     if (mediaFile == null) return Placeholder();
 
-    return Expanded(
-      child: Image.network(
-        BackendService.getMediaThumbnailUrl(mediaFile!.id),
-        fit: BoxFit.cover,
-        errorBuilder:
-            (context, error, stackTrace) => ErrorPlaceholder(
-              message: 'Unable to load thumbnail',
-              error: error,
+    return GestureDetector(
+      onTap:
+          () => Routing.push(
+            context,
+            (context) => MediaFilePage(
+              mediaFile: mediaFile!,
+              categoryType: categoryType,
             ),
+          ),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            fit: BoxFit.cover,
+            image: NetworkImage(
+              BackendService.getMediaFileThumbnailUrl(mediaFile!.id),
+              headers: BackendService.getHeaders(),
+            ),
+          ),
+        ),
       ),
     );
   }

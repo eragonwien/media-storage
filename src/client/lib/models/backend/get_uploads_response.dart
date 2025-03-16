@@ -36,7 +36,7 @@ class GetUploadsResponseItem {
           map['mediaFile'] != null
               ? GetUploadsResponseItemMediaFile(
                 id: map['mediaFile']['id'].toInt(),
-                filename: map['mediaFile']['filename'].toString(),
+                filename: map['mediaFile']['fileName'].toString(),
                 contentType: map['mediaFile']['contentType'].toString(),
               )
               : null,
