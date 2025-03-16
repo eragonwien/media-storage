@@ -17,11 +17,6 @@ class MediaFilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(
-        mediaFile.filename,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
       automaticallyImplyLeading: Navigator.canPop(context),
       actions: [IconButton(onPressed: () {}, icon: Icon(Icons.cast))],
       actionsPadding: EdgeInsets.only(right: 8.0),
@@ -63,7 +58,7 @@ class MediaFilePageBody extends StatelessWidget {
       case CategoryType.video:
       case CategoryType.other:
       case CategoryType.unoccupied:
-        return Placeholder();
+        return MediaFilePageBodyNotSupportedPlaceholder();
     }
   }
 }
@@ -89,5 +84,14 @@ class MediaFilePageBodyImage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class MediaFilePageBodyNotSupportedPlaceholder extends StatelessWidget {
+  const MediaFilePageBodyNotSupportedPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: Text('No preview available'));
   }
 }
