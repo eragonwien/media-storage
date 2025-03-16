@@ -3,6 +3,7 @@ using FluentValidation;
 using MediaStorage.Server.Api.Features.Categories.GetCategories;
 using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFile;
+using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFileThumbnail;
 using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
@@ -75,20 +76,18 @@ public static class Extensions
 	public static void MapMediaFilesEndpoints(this IEndpointRouteBuilder builder)
 	{
 		builder.MapGetMediaFileEndpoint();
+		builder.MapGetMediaFileThumbnailEndpoint();
 	}
 
-	public static string UploadBaseDirectory(this IConfiguration configuration)
-		=> configuration.GetValue<string>("UploadBaseDirectory") ?? throw new InvalidOperationException("UploadBaseDirectory is not configured");
+	public static string UploadBaseDirectory(this IConfiguration configuration) => Path.Combine(configuration.BaseDirectory(), "uploads");
 
-	public static string MediaFileBaseDirectory(this IConfiguration configuration)
-		=> configuration.GetValue<string>("MediaFileBaseDirectory") ?? throw new InvalidOperationException("MediaFileBaseDirectory is not configured");
+	public static string MediaFileBaseDirectory(this IConfiguration configuration) => Path.Combine(configuration.BaseDirectory(), "mediafiles");
 
-	public static string ThumbnailPath(this IConfiguration configuration, MediaFile mediaFile)
-	{
-		var directory = configuration.GetValue<string>("ThumbnailBaseDirectory") ?? throw new InvalidOperationException("ThumbnailBaseDirectory is not configured");
+	public static string WorkingBaseDirectory(this IConfiguration configuration) => Path.Combine(configuration.BaseDirectory(), "working");
 
-		return Path.Combine(directory, $"{mediaFile.Id}.jpg");
-	}
+	public static string ThumbnailPath(this IConfiguration configuration, MediaFile mediaFile) => Path.Combine(configuration.BaseDirectory(), "thumbnails", $"{mediaFile.Id}.jpg");
+
+	public static string BaseDirectory(this IConfiguration configuration) => configuration.GetValue<string>("BaseDirectory") ?? throw new InvalidOperationException("BaseDirectory is not configured");
 
 	public static int UploadIdleMinutes(this IConfiguration configuration) => configuration.GetValue("UploadIdleMinutes", 5);
 
@@ -157,5 +156,16 @@ public static class Extensions
 		}
 
 		return uniquePath;
+	}
+
+	public static async Task CopyToAsync(this string sourcePath, string destinationPath, CancellationToken cancellationToken = default)
+	{
+		sourcePath.CreateDirectory();
+		destinationPath.CreateDirectory();
+
+		using var sourceStream = File.OpenRead(sourcePath);
+		using var destinationStream = File.Open(destinationPath, FileMode.Create);
+
+		await sourceStream.CopyToAsync(destinationStream, cancellationToken);
 	}
 }

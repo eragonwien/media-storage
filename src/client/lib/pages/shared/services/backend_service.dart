@@ -117,6 +117,6 @@ class BackendService {
   }
 
   static String getMediaThumbnailUrl(int id) {
-    return '$server/api/v1/mediaFiles/$id';
+    return '$server/api/v1/mediaFiles/$id/thumbnails';
   }
 }

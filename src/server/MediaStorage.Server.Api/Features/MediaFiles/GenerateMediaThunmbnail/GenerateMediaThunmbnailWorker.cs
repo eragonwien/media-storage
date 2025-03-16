@@ -1,10 +1,12 @@
 ﻿using Google.Protobuf;
+using MediaStorage.Server.Api.Exceptions;
 using MediaStorage.Server.Api.Features.Shared;
 using MediaStorage.Server.Data;
 using MediaStorage.Server.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
+using System.Diagnostics;
 using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
@@ -114,8 +116,64 @@ public sealed class GenerateMediaThunmbnailWorker(
 		}
 	}
 
-	private Task GenerateVideoThumbnailAsync(MediaFile mediaFile, string thumbnailPath, CancellationToken cancellationToken = default)
+	private async Task GenerateVideoThumbnailAsync(MediaFile mediaFile, string thumbnailPath, CancellationToken cancellationToken = default)
 	{
-		throw new NotImplementedException();
+		var workingDirectoryPath = Path.Combine(this.Configuration.WorkingBaseDirectory(), Guid.NewGuid().ToString("D"));
+		var workingMediaPath = Path.Combine(workingDirectoryPath, mediaFile.FileName);
+		var workingThumbnailPath = Path.Combine(workingDirectoryPath, Path.GetFileName(thumbnailPath));
+
+		try
+		{
+			// Copy the media file to the working directory.
+			await mediaFile.Path.CopyToAsync(workingMediaPath, cancellationToken);
+
+			// Generate thumbnail using ffmpeg.
+			await GenerateVideoThumbnailAsync(workingDirectoryPath, Path.GetFileName(workingMediaPath), Path.GetFileName(workingThumbnailPath), cancellationToken);
+
+			// Copy the generated thumbnail to the final destination.
+			await workingThumbnailPath.CopyToAsync(thumbnailPath, cancellationToken);
+		}
+		catch (FfmpegCommandException exception)
+		{
+			this.Logger.LogError(exception, "The FFMPEG client exited with error on generating thumbnail for media file '{MediaFileId}'.", mediaFile.Id);
+		}
+		catch (Exception exception)
+		{
+			this.Logger.LogError(exception, "An error occurred while generating thumbnail for media file '{MediaFileId}'.", mediaFile.Id);
+		}
+		finally
+		{
+			// Clean up the working directory.
+			Directory.Delete(workingDirectoryPath, true);
+		}
+	}
+
+	private static async Task GenerateVideoThumbnailAsync(string workingDirectoryPath, string workingMediaFileName, string workingThumbnailFileName, CancellationToken cancellationToken = default)
+	{
+		var processStartInfo = new ProcessStartInfo
+		{
+			FileName = "docker",
+			Arguments = $"run --rm -it -v {workingDirectoryPath}:/config linuxserver/ffmpeg -y -i /config/{workingMediaFileName} -ss 00:00:01 -vframes 1 /config/{workingThumbnailFileName}",
+			UseShellExecute = false,
+			CreateNoWindow = true,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+		};
+
+		using var process = Process.Start(processStartInfo);
+
+		if (process == null)
+		{
+			throw new InvalidOperationException("The FFMPEG client could not be started.");
+		}
+
+		await process.WaitForExitAsync(cancellationToken);
+
+		if (process.ExitCode != 0)
+		{
+			var errorMessage = await process.StandardError.ReadToEndAsync(cancellationToken);
+
+			throw new FfmpegCommandException(process.ExitCode, errorMessage, processStartInfo);
+		}
 	}
 }

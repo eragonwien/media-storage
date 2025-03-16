@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/pages/shared/logger.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
@@ -58,27 +57,30 @@ class _UploadHistoryPageState extends State<UploadHistoryPage> {
                 final item = items.elementAt(index);
 
                 return Card(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ListTile(
-                        leading: Icon(item.category.icon),
-                        title: Text(
-                          item.name,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          leading: Icon(item.category.icon),
+                          title: Text(
+                            item.name,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                          trailing: IconButton(
+                            onPressed:
+                                () => onItemMoreButtonPressed(
+                                  context: context,
+                                  item: item,
+                                ),
+                            icon: Icon(Icons.more_vert),
+                          ),
                         ),
-                        trailing: IconButton(
-                          onPressed:
-                              () => onItemMoreButtonPressed(
-                                context: context,
-                                item: item,
-                              ),
-                          icon: Icon(Icons.more_vert),
-                        ),
-                      ),
-                      UploadHistoryPageThumbnail(mediaFile: item.mediaFile),
-                    ],
+                        UploadHistoryPageThumbnail(mediaFile: item.mediaFile),
+                      ],
+                    ),
                   ),
                 );
               }

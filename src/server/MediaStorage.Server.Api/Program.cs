@@ -43,6 +43,7 @@ builder.Services.ConfigureHttpJsonOptions(x =>
 {
 	x.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
 	x.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+	x.SerializerOptions.PropertyNameCaseInsensitive = true;
 });
 
 var app = builder.Build();
