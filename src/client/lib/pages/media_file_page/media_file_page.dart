@@ -1,8 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
-import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
 import 'package:video_player/video_player.dart';
 
 class MediaFilePage extends StatelessWidget {
@@ -46,6 +47,7 @@ class MediaFilePageBody extends StatelessWidget {
       case CategoryType.document:
       case CategoryType.audio:
       case CategoryType.video:
+        return MediaFilePageBodyVideo(mediaFile: mediaFile);
       case CategoryType.other:
       case CategoryType.unoccupied:
         return MediaFilePageBodyNotSupportedPlaceholder();
@@ -80,7 +82,7 @@ class MediaFilePageBodyImage extends StatelessWidget {
 class MediaFilePageBodyVideo extends StatefulWidget {
   const MediaFilePageBodyVideo({super.key, required this.mediaFile});
 
-  final UploadHistoryPageItemMediaFile mediaFile;
+  final MediaFilePageModel mediaFile;
 
   @override
   State<MediaFilePageBodyVideo> createState() => _MediaFilePageBodyVideoState();
@@ -88,7 +90,7 @@ class MediaFilePageBodyVideo extends StatefulWidget {
 
 class _MediaFilePageBodyVideoState extends State<MediaFilePageBodyVideo> {
   late VideoPlayerController videoController;
-  bool initialized = false;
+  late Future<void> _initializeVideoPlayerFuture;
 
   @override
   void initState() {
@@ -97,13 +99,33 @@ class _MediaFilePageBodyVideoState extends State<MediaFilePageBodyVideo> {
       Uri.parse(BackendService.getMediaFileUrl(widget.mediaFile.id)),
       httpHeaders: BackendService.getHeaders(),
     );
-    videoController.initialize();
-    setState(() => initialized = true);
+    _initializeVideoPlayerFuture = videoController.initialize();
+    videoController.play();
+  }
+
+  @override
+  void dispose() {
+    videoController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: VideoPlayer(videoController));
+    return FutureBuilder(
+      future: _initializeVideoPlayerFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.done) {
+          return Center(
+            child: AspectRatio(
+              aspectRatio: videoController.value.aspectRatio,
+              child: VideoPlayer(videoController),
+            ),
+          );
+        }
+
+        return Center(child: CircularProgressIndicator());
+      },
+    );
   }
 }
 
