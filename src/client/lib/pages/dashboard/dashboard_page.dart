@@ -4,9 +4,6 @@ import 'package:media_storage/pages/dashboard/dashboard_page_recent_uploads.dart
 import 'package:media_storage/pages/dashboard/dashboard_page_storage_chart.dart';
 import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
 import 'package:media_storage/pages/dashboard/services/dash_board_page_service.dart';
-import 'package:media_storage/pages/shared/widgets/centered_circular_progress_indicator.dart';
-import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
-import 'package:media_storage/pages/shared/widgets/loading_button.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -16,62 +13,59 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  late Future<DashboardPageData> dataFuture;
+  DashboardPageData? data;
+  bool loading = false;
 
   @override
   void initState() {
     super.initState();
-    dataFuture = onLoad();
+    loadData();
   }
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: () => onRefresh(),
-    child: FutureBuilder(
-      future: dataFuture,
-      builder: (context, snapshot) {
-        if (snapshot.hasData) {
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                spacing: 8.0,
-                children: [
-                  DashboardPageStorageChart(
-                    categories: snapshot.data!.categories,
-                  ),
-                  DashboardPageRecentUploads(
-                    uploads: snapshot.data!.recentUploads,
-                  ),
-                  DashboardPageCategories(
-                    categories: snapshot.data!.categories,
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return ErrorPlaceholder(
-            message: 'Unable to load dashboard data',
-            error: snapshot.error,
-            action: LoadingButton(
-              onPressed: () => onRefresh(),
-              icon: Icon(Icons.refresh),
-              label: Text('Try again'),
-            ),
-          );
-        }
-
-        return CenteredCircularProgressIndicator();
-      },
-    ),
+    onRefresh: onRefresh,
+    child: DashboardPageBody(data: data),
   );
 
   Future<void> onRefresh() async {
-    setState(() => dataFuture = onLoad());
+    // Wait at least 1s.
+    await Future.wait([loadData(), Future.delayed(Duration(seconds: 1))]);
   }
 
-  Future<DashboardPageData> onLoad() => DashboardPageService.get();
+  Future<void> loadData() async {
+    if (loading) return;
+
+    setState(() => loading = true);
+
+    final data = await DashboardPageService.get();
+
+    setState(() => this.data = data);
+    setState(() => loading = true);
+  }
+}
+
+class DashboardPageBody extends StatelessWidget {
+  const DashboardPageBody({super.key, required this.data});
+
+  final DashboardPageData? data;
+
+  @override
+  Widget build(BuildContext context) {
+    if (data == null) return Center(child: CircularProgressIndicator());
+
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          spacing: 8.0,
+          children: [
+            DashboardPageStorageChart(categories: data!.categories),
+            DashboardPageRecentUploads(uploads: data!.recentUploads),
+            DashboardPageCategories(categories: data!.categories),
+          ],
+        ),
+      ),
+    );
+  }
 }

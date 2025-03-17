@@ -3,11 +3,12 @@ import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';
 import 'package:media_storage/pages/shared/widgets/error_placeholder.dart';
 import 'package:media_storage/pages/upload_history/models/upload_history_page_item.dart';
+import 'package:video_player/video_player.dart';
 
 class MediaFilePage extends StatelessWidget {
   const MediaFilePage({super.key, required this.mediaFile});
 
-  final UploadHistoryPageItemMediaFile mediaFile;
+  final MediaFilePageModel mediaFile;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -35,7 +36,7 @@ class MediaFilePage extends StatelessWidget {
 class MediaFilePageBody extends StatelessWidget {
   const MediaFilePageBody({super.key, required this.mediaFile});
 
-  final UploadHistoryPageItemMediaFile mediaFile;
+  final MediaFilePageModel mediaFile;
   @override
   Widget build(BuildContext context) {
     switch (mediaFile.categoryType) {
@@ -55,7 +56,7 @@ class MediaFilePageBody extends StatelessWidget {
 class MediaFilePageBodyImage extends StatelessWidget {
   const MediaFilePageBodyImage({super.key, required this.mediaFile});
 
-  final UploadHistoryPageItemMediaFile mediaFile;
+  final MediaFilePageModel mediaFile;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +77,36 @@ class MediaFilePageBodyImage extends StatelessWidget {
   }
 }
 
+class MediaFilePageBodyVideo extends StatefulWidget {
+  const MediaFilePageBodyVideo({super.key, required this.mediaFile});
+
+  final UploadHistoryPageItemMediaFile mediaFile;
+
+  @override
+  State<MediaFilePageBodyVideo> createState() => _MediaFilePageBodyVideoState();
+}
+
+class _MediaFilePageBodyVideoState extends State<MediaFilePageBodyVideo> {
+  late VideoPlayerController videoController;
+  bool initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    videoController = VideoPlayerController.networkUrl(
+      Uri.parse(BackendService.getMediaFileUrl(widget.mediaFile.id)),
+      httpHeaders: BackendService.getHeaders(),
+    );
+    videoController.initialize();
+    setState(() => initialized = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(child: VideoPlayer(videoController));
+  }
+}
+
 class MediaFilePageBodyNotSupportedPlaceholder extends StatelessWidget {
   const MediaFilePageBodyNotSupportedPlaceholder({super.key});
 
@@ -83,4 +114,11 @@ class MediaFilePageBodyNotSupportedPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Center(child: Text('No preview available'));
   }
+}
+
+class MediaFilePageModel {
+  final int id;
+  final CategoryType categoryType;
+
+  MediaFilePageModel({required this.id, required this.categoryType});
 }

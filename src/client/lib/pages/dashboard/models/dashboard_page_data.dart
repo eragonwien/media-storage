@@ -29,18 +29,37 @@ class DashboardPageUpload {
   final String name;
   final double size;
   final DashboardPageUploadCategory category;
+  final DashboardPageUploadMediaFile mediaFile;
 
   DashboardPageUpload({
     required this.id,
     required this.name,
     required this.size,
     required this.category,
+    required this.mediaFile,
   });
 }
 
 class DashboardPageUploadCategory {
   final String name;
   final IconData icon;
+  final CategoryType type;
 
-  DashboardPageUploadCategory({required this.name, required this.icon});
+  DashboardPageUploadCategory({
+    required this.name,
+    required this.icon,
+    required this.type,
+  });
+}
+
+class DashboardPageUploadMediaFile {
+  final int id;
+  final String fileName;
+  final String contentType;
+
+  DashboardPageUploadMediaFile({
+    required this.id,
+    required this.fileName,
+    required this.contentType,
+  });
 }

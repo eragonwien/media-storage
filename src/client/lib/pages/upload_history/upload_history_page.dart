@@ -17,7 +17,6 @@ class UploadHistoryPage extends StatefulWidget {
 
 class _UploadHistoryPageState extends State<UploadHistoryPage> {
   static const limit = 20;
-  late Future<List<UploadHistoryPageItem>> dataFuture;
   List<UploadHistoryPageItem> items = [];
   int? startId;
   bool loading = false;
@@ -133,7 +132,15 @@ class UploadHistoryPageBodyGridTile extends StatelessWidget {
   }) {
     if (mediaFile == null) return;
 
-    Routing.push(context, (context) => MediaFilePage(mediaFile: mediaFile));
+    Routing.push(
+      context,
+      (context) => MediaFilePage(
+        mediaFile: MediaFilePageModel(
+          id: mediaFile.id,
+          categoryType: mediaFile.categoryType,
+        ),
+      ),
+    );
   }
 }
 

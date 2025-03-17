@@ -30,6 +30,12 @@ class DashboardPageService {
                 category: DashboardPageUploadCategory(
                   name: CategoryService.getName(e.category.type),
                   icon: CategoryService.getIcon(e.category.type),
+                  type: e.category.type,
+                ),
+                mediaFile: DashboardPageUploadMediaFile(
+                  id: e.mediaFile!.id,
+                  fileName: e.mediaFile!.filename,
+                  contentType: e.mediaFile!.contentType,
                 ),
               ),
             )

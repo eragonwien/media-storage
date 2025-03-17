@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:media_storage/pages/dashboard/models/dashboard_page_data.dart';
+import 'package:media_storage/pages/media_file_page/media_file_page.dart';
 import 'package:media_storage/pages/shared/extensions.dart';
 import 'package:media_storage/pages/shared/routing.dart';
-import 'package:media_storage/pages/upload/upload_page.dart';
 import 'package:media_storage/pages/upload_history/upload_history_page.dart';
 
 class DashboardPageRecentUploads extends StatelessWidget {
@@ -95,7 +95,15 @@ class DashboardPageRecentUploadsBodyItem extends StatelessWidget {
       width: 300,
       child: GestureDetector(
         onTap:
-            () => Routing.push(context, (context) => UploadPage(id: upload.id)),
+            () => Routing.push(
+              context,
+              (context) => MediaFilePage(
+                mediaFile: MediaFilePageModel(
+                  id: upload.mediaFile.id,
+                  categoryType: upload.category.type,
+                ),
+              ),
+            ),
         child: Card(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10.0, 5.0, 0.0, 5.0),
