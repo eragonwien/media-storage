@@ -194,7 +194,7 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.folder_open_outlined, size: 28),
-                label: 'Files',
+                label: 'My Files',
               ),
             ],
           ),
