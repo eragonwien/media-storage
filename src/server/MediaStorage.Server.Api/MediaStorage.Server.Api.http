@@ -1,0 +1,24 @@
+@host = https://192.168.1.8:7000
+
+# @name Initialize
+
+POST {{host}}/api/uploads/initialize
+Content-Type: application/json; charset=utf-8
+X-API-KEY: xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ
+
+{
+    "Path": "bunNem.jpg",
+    "Hash": "665542ef93a12201639fe1aa039ecd289cb83fbd5748b2a3f19b7bcdded845f5"
+}
+
+###
+
+@id = {{Initialize.response.body.id}}
+
+# @name Get
+
+GET {{host}}/api/uploads/{{id}}
+Content-Type: application/json; charset=utf-8
+X-API-KEY: xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ
+
+###

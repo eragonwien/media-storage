@@ -10,7 +10,7 @@ public static class GetMediaFileThumbnailEndpoint
 	public static void MapGetMediaFileThumbnailEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapGet(
-			"/api/v1/mediafiles/{id:int}/thumbnails",
+			"/api/mediafiles/{id:int}/thumbnails",
 			async (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,

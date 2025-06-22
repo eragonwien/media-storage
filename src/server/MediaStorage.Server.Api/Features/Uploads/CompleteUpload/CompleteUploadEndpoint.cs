@@ -12,7 +12,7 @@ public static class CompleteUploadEndpoint
 	public static void MapCompleteUploadEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapPost(
-			"/api/v1/uploads/{id:int}/complete",
+			"/api/uploads/{id:int}/complete",
 			async (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,

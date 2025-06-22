@@ -12,7 +12,7 @@ public static class InitializeUploadEndpoint
 	public static void MapInitializeUploadEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapPost(
-			"/api/v1/uploads/initialize",
+			"/api/uploads/initialize",
 			async (
 				[FromBody] InitializeUploadRequest request,
 				[FromServices] MediaStorageDbContext db,

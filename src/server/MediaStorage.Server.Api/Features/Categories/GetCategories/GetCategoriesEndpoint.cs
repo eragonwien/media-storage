@@ -8,7 +8,7 @@ public static class GetCategoriesEndpoint
 	public static void MapGetCategoriesEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapGet(
-			"/api/v1/categories",
+			"/api/categories",
 			async (
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,

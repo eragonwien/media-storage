@@ -46,12 +46,24 @@ builder.Services.ConfigureHttpJsonOptions(x =>
 	x.SerializerOptions.PropertyNameCaseInsensitive = true;
 });
 
+// CORS
+builder.Services.AddCors(options =>
+{
+	options.AddDefaultPolicy(policy =>
+	{
+		policy.AllowAnyOrigin()
+			.AllowAnyMethod()
+			.AllowAnyHeader();
+	});
+});
+
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlerMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseCors();
 
 app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();

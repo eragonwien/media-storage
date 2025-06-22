@@ -9,7 +9,7 @@ public static class GetUploadsEndpoint
 	public static void MapGetUploadsEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapGet(
-			"/api/v1/uploads",
+			"/api/uploads",
 			async (
 				[AsParameters] GetUploadsRequest request,
 				[FromServices] MediaStorageDbContext db,

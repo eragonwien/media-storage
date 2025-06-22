@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace MediaStorage.Server.Api;
 
-internal sealed class MediaStorageDbContextDesignTimeDbContextFactory : IDesignTimeDbContextFactory<MediaStorageDbContext>
+internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<MediaStorageDbContext>
 {
 	public MediaStorageDbContext CreateDbContext(string[] args)
 	{

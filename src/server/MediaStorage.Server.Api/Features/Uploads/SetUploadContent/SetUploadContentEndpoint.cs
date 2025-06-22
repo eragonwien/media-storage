@@ -10,7 +10,7 @@ public static class UploadContentEndpoint
 	public static void SetUploadContentEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapPost(
-			"/api/v1/uploads/{id:int}/content",
+			"/api/uploads/{id:int}/content",
 			async (
 				[FromRoute] int id,
 				[FromForm] IFormFile file,

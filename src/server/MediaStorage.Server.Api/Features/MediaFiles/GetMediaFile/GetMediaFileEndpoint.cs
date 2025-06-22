@@ -9,7 +9,7 @@ public static class GetMediaFileEndpoint
 	public static void MapGetMediaFileEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapGet(
-			"/api/v1/mediafiles/{id:int}",
+			"/api/mediafiles/{id:int}",
 			async (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,

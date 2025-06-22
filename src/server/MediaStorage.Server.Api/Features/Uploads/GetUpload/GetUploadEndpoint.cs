@@ -8,7 +8,7 @@ public static class GetUploadThumbnailEndpoint
 	public static void MapGetUploadEndpoint(this IEndpointRouteBuilder builder)
 	{
 		builder.MapGet(
-			"/api/v1/uploads/{id:int}",
+			"/api/uploads/{id:int}",
 			async (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
