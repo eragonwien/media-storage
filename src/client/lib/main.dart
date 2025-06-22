@@ -8,7 +8,9 @@ import 'package:media_storage/api/models/get_uploads_response.dart';
 import 'package:media_storage/api/models/upload_state.dart';
 import 'package:media_storage/core/http_overrides.dart';
 import 'package:media_storage/core/services/logger.dart';
+import 'package:media_storage/features/files/files_page.dart';
 import 'package:media_storage/features/media/media_repository.dart';
+import 'package:media_storage/features/upload/upload_page.dart';
 import 'package:media_storage/features/upload/upload_repository.dart';
 
 void main() {
@@ -28,6 +30,16 @@ class MediaStorageApp extends StatelessWidget {
         fontFamily:
             'Inter', // Assuming Inter font is available or custom loaded
         visualDensity: VisualDensity.adaptivePlatformDensity,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          foregroundColor: Color(0xFF374151), // gray-800
+          elevation: 0,
+          titleTextStyle: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF374151),
+          ),
+        ),
       ),
       home: const MediaStorageHomePage(),
     );
@@ -43,10 +55,28 @@ class MediaStorageHomePage extends StatefulWidget {
 
 class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
   int _selectedIndex = 0; // For bottom navigation bar
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _selectedIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.ease,
+      );
     });
   }
 
@@ -98,7 +128,21 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
               // Header
               MediaStorageHomePageHeader(),
               // Main Content Area
-              MediaStorageHomePageMainContentArea(),
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: (index) {
+                    setState(() {
+                      _selectedIndex = index;
+                    });
+                  },
+                  children: const [
+                    MediaStorageHomePageContent(), // The original home content
+                    UploadPage(), // New Upload page
+                    FilesPage(), // New My Files page (using existing GridView)
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -150,7 +194,7 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.folder_open_outlined, size: 28),
-                label: 'My Files',
+                label: 'Files',
               ),
             ],
           ),
@@ -160,16 +204,16 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
   }
 }
 
-class MediaStorageHomePageMainContentArea extends StatefulWidget {
-  const MediaStorageHomePageMainContentArea({super.key});
+class MediaStorageHomePageContent extends StatefulWidget {
+  const MediaStorageHomePageContent({super.key});
 
   @override
-  State<MediaStorageHomePageMainContentArea> createState() =>
-      _MediaStorageHomePageMainContentAreaState();
+  State<MediaStorageHomePageContent> createState() =>
+      _MediaStorageHomePageContentState();
 }
 
-class _MediaStorageHomePageMainContentAreaState
-    extends State<MediaStorageHomePageMainContentArea> {
+class _MediaStorageHomePageContentState
+    extends State<MediaStorageHomePageContent> {
   late Future<List<GetUploadsResponseItem>> recentUploadsFuture;
 
   @override
@@ -180,228 +224,225 @@ class _MediaStorageHomePageMainContentAreaState
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Upload Section
-            MediaStorageHomePageMainContentAreaUploadSection(),
-            const SizedBox(height: 32),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Upload Section
+          MediaStorageHomePageMainContentAreaUploadSection(),
+          const SizedBox(height: 32),
 
-            // Recently Uploaded Section
-            const Text(
-              'Recently Uploaded',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF374151), // gray-800
-              ),
+          // Recently Uploaded Section
+          const Text(
+            'Recently Uploaded',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF374151), // gray-800
             ),
-            const SizedBox(height: 16),
-            FutureBuilder<List<GetUploadsResponseItem>>(
-              future: recentUploadsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  // Show a loading indicator while data is being fetched
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  // Show an error message if something went wrong
-                  return Center(
-                    child: Column(
-                      children: [
-                        const Icon(Icons.error, color: Colors.red, size: 48),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Error: ${snapshot.error}',
-                          textAlign: TextAlign.center,
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              recentUploadsFuture =
-                                  loadRecentUploads(); // Retry fetching
-                            });
-                          },
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  );
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  // Show a message if no data is available
-                  return const Center(child: Text('No media items found.'));
-                } else {
-                  // Data has been successfully fetched, display the GridView
-                  final List<GetUploadsResponseItem> recentUploads =
-                      snapshot.data!;
-                  // Limit to a maximum of 5 items
-                  final int itemCount = min(recentUploads.length, 5);
-
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics:
-                        const NeverScrollableScrollPhysics(), // Disable scrolling for inner GridView
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2, // 2 columns for mobile
-                          crossAxisSpacing: 16.0,
-                          mainAxisSpacing: 16.0,
-                          childAspectRatio: 1.0, // Square items
-                        ),
-                    itemCount: itemCount, // Number of placeholder items
-                    itemBuilder: (context, index) {
-                      final item = recentUploads[index];
-
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE5E7EB), // gray-200
-                          borderRadius: BorderRadius.circular(8.0),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8.0),
-                              child: Image.network(
-                                MediaRepository.getMediaFileThumbnailUrl(
-                                  item.mediaFile!.id,
-                                ),
-                                headers: MediaRepository.getHeaders(),
-                                fit: BoxFit.cover,
-                                errorBuilder:
-                                    (context, error, stackTrace) => Center(
-                                      child: Icon(Icons.broken_image),
-                                    ), // Fallback for image loading errors
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 8,
-                              left: 8,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.5),
-                                  borderRadius: BorderRadius.circular(99.0),
-                                ),
-                                child: Text(
-                                  item.name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  // Handle view all files action
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE5E7EB), // gray-200
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'View All Files',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF4B5563), // gray-700
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // Storage Usage Section
-            const Text(
-              'Storage Usage',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF374151), // gray-800
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(24.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
+          ),
+          const SizedBox(height: 16),
+          FutureBuilder<List<GetUploadsResponseItem>>(
+            future: recentUploadsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                // Show a loading indicator while data is being fetched
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                // Show an error message if something went wrong
+                return Center(
+                  child: Column(
+                    children: [
+                      const Icon(Icons.error, color: Colors.red, size: 48),
+                      const SizedBox(height: 8),
                       Text(
-                        '1.5 GB used of 5 GB',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF374151), // gray-700
-                        ),
+                        'Error: ${snapshot.error}',
+                        textAlign: TextAlign.center,
                       ),
-                      Text(
-                        '30%',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF4F46E5), // indigo-600
-                        ),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            recentUploadsFuture =
+                                loadRecentUploads(); // Retry fetching
+                          });
+                        },
+                        child: const Text('Retry'),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  LinearProgressIndicator(
-                    value: 0.3, // 30%
-                    backgroundColor: const Color(0xFFE5E7EB), // gray-200
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      Color(0xFF6366F1),
-                    ), // indigo-500
-                    minHeight: 12,
-                    borderRadius: BorderRadius.circular(99.0), // rounded-full
+                );
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                // Show a message if no data is available
+                return const Center(child: Text('No media items found.'));
+              } else {
+                // Data has been successfully fetched, display the GridView
+                final List<GetUploadsResponseItem> recentUploads =
+                    snapshot.data!;
+                // Limit to a maximum of 5 items
+                final int itemCount = min(recentUploads.length, 5);
+
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics:
+                      const NeverScrollableScrollPhysics(), // Disable scrolling for inner GridView
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2, // 2 columns for mobile
+                    crossAxisSpacing: 16.0,
+                    mainAxisSpacing: 16.0,
+                    childAspectRatio: 1.0, // Square items
                   ),
-                  const SizedBox(height: 12),
-                ],
+                  itemCount: itemCount, // Number of placeholder items
+                  itemBuilder: (context, index) {
+                    final item = recentUploads[index];
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5E7EB), // gray-200
+                        borderRadius: BorderRadius.circular(8.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8.0),
+                            child: Image.network(
+                              MediaRepository.getMediaFileThumbnailUrl(
+                                item.mediaFile!.id,
+                              ),
+                              headers: MediaRepository.getHeaders(),
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (context, error, stackTrace) => Center(
+                                    child: Icon(Icons.broken_image),
+                                  ), // Fallback for image loading errors
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 8,
+                            left: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(99.0),
+                              ),
+                              child: Text(
+                                item.name,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              }
+            },
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                // Handle view all files action
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE5E7EB), // gray-200
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                'View All Files',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF4B5563), // gray-700
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 32),
+
+          // Storage Usage Section
+          const Text(
+            'Storage Usage',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF374151), // gray-800
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(24.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: const [
+                    Text(
+                      '1.5 GB used of 5 GB',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF374151), // gray-700
+                      ),
+                    ),
+                    Text(
+                      '30%',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF4F46E5), // indigo-600
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                LinearProgressIndicator(
+                  value: 0.3, // 30%
+                  backgroundColor: const Color(0xFFE5E7EB), // gray-200
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFF6366F1),
+                  ), // indigo-500
+                  minHeight: 12,
+                  borderRadius: BorderRadius.circular(99.0), // rounded-full
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
