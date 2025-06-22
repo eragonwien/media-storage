@@ -1,9 +1,8 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace MediaStorage.Server.Data.Migrations
+namespace MediaStorage.Server.Api.Migrations
 {
     /// <inheritdoc />
     public partial class Initial : Migration

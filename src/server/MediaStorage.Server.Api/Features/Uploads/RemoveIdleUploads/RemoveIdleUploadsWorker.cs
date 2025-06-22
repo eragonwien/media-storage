@@ -1,7 +1,6 @@
-﻿
+﻿using MediaStorage.Server.Api.Common.Entities;
+using MediaStorage.Server.Api.Common.Enums;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Data;
-using MediaStorage.Server.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
@@ -78,7 +77,7 @@ public sealed class RemoveIdleUploadsWorker(
 	{
 		var expirationDate = DateTime.UtcNow.AddMinutes(Configuration.UploadIdleMinutes() * -1);
 		return db.Uploads
-			.Where(x => x.State == Data.Enums.UploadState.Initialized || x.State == Data.Enums.UploadState.ContentReady)
+			.Where(x => x.State == UploadState.Initialized || x.State == UploadState.ContentReady)
 			.Where(x => x.Created < expirationDate);
 	}
 }

@@ -1,8 +1,7 @@
-﻿using MediaStorage.Server.Data.Enums;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace MediaStorage.Server.Data.Entities;
+namespace MediaStorage.Server.Api.Common.Entities;
 public sealed class MediaFile
 {
 	public int Id { get; set; }

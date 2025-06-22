@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace MediaStorage.Server.Data;
+namespace MediaStorage.Server.Api;
 
 internal sealed class MediaStorageDbContextDesignTimeDbContextFactory : IDesignTimeDbContextFactory<MediaStorageDbContext>
 {

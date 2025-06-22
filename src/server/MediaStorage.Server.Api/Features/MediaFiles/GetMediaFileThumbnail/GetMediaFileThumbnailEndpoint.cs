@@ -1,6 +1,5 @@
-﻿using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Data;
-using MediaStorage.Server.Data.Entities;
+﻿using MediaStorage.Server.Api.Common.Entities;
+using MediaStorage.Server.Api.Features.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

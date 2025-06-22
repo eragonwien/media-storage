@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using MediaStorage.Server.Data;
+using MediaStorage.Server.Api.Common.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -63,7 +63,7 @@ public static class UploadContentEndpoint
 
 				// Update the upload.
 				upload.Size = file.Length;
-				upload.State = Data.Enums.UploadState.ContentReady;
+				upload.State = UploadState.ContentReady;
 
 				await db.SaveChangesAsync(cancellationToken);
 

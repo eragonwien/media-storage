@@ -1,8 +1,7 @@
-﻿using Google.Protobuf;
+﻿using MediaStorage.Server.Api.Common.Entities;
+using MediaStorage.Server.Api.Common.Enums;
 using MediaStorage.Server.Api.Exceptions;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Data;
-using MediaStorage.Server.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
@@ -73,11 +72,11 @@ public sealed class GenerateMediaThunmbnailWorker(
 
 			switch (mediaFile.Category!.Type)
 			{
-				case Data.Enums.CategoryType.Image:
+				case CategoryType.Image:
 					await this.GenerateImageThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
 					this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
 					break;
-				case Data.Enums.CategoryType.Video:
+				case CategoryType.Video:
 					await this.GenerateVideoThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
 					this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
 					break;

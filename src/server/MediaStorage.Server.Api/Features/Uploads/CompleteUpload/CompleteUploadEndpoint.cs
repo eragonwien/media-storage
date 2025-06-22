@@ -1,9 +1,7 @@
-﻿using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+﻿using MediaStorage.Server.Api;
+using MediaStorage.Server.Api.Common.Entities;
+using MediaStorage.Server.Api.Common.Enums;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
-using MediaStorage.Server.Data;
-using MediaStorage.Server.Data.Entities;
-using MediaStorage.Server.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

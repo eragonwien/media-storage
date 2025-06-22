@@ -1,5 +1,4 @@
-﻿using MediaStorage.Server.Data;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace MediaStorage.Server.Api.Features.Shared;
 

@@ -1,5 +1,4 @@
-﻿using MediaStorage.Server.Data;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediaStorage.Server.Api.Features.Uploads.GetUpload;

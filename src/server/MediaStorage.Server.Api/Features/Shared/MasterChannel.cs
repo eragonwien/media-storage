@@ -1,6 +1,6 @@
-﻿using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+﻿using MediaStorage.Server.Api.Common.Entities;
+using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
-using MediaStorage.Server.Data.Entities;
 using System.Threading.Channels;
 
 namespace MediaStorage.Server.Api.Features.Shared;
