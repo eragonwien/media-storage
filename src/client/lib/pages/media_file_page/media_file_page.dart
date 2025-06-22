@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:media_storage/models/category_type.dart';
 import 'package:media_storage/pages/shared/services/backend_service.dart';

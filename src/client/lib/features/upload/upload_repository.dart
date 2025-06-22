@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/api/models/initialize_upload_request.dart';
 import 'package:media_storage/api/models/initialize_upload_response.dart';
 import 'package:media_storage/core/services/crypto_service.dart';
+import 'package:media_storage/core/services/logger.dart';
 
 import '../../core/constants.dart';
 
@@ -17,7 +18,7 @@ class UploadRepository {
   static Future<InitializeUploadResponse> initialize(XFile file) async {
     final request = Request(
       'POST',
-      Uri.parse('$server/api/v1/uploads/initialize'),
+      Uri.parse('$server/api/uploads/initialize'),
     );
 
     request.headers['content-type'] = 'application/json';
@@ -30,6 +31,11 @@ class UploadRepository {
       ).toMap(),
     );
 
+    logger.i(file.name);
+    logger.i(file.path);
+    logger.i(file.mimeType);
+    logger.i(await CryptoService.hashFileContent(file));
+
     final response = await client.send(request).timeout(timeoutDuration);
     final content = await response.stream.bytesToString();
 
@@ -41,7 +47,7 @@ class UploadRepository {
   static Future<void> setContent(int uploadId, XFile file) async {
     final request = MultipartRequest(
       'POST',
-      Uri.parse('$server/api/v1/uploads/$uploadId/content'),
+      Uri.parse('$server/api/uploads/$uploadId/content'),
     );
 
     request.headers['X-API-KEY'] = apiKey;
@@ -54,7 +60,7 @@ class UploadRepository {
   static Future<void> complete(int uploadId) async {
     final request = Request(
       'POST',
-      Uri.parse('$server/api/v1/uploads/$uploadId/complete'),
+      Uri.parse('$server/api/uploads/$uploadId/complete'),
     );
 
     request.headers['content-type'] = 'application/json';
