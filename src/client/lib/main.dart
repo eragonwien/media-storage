@@ -69,7 +69,7 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
     super.dispose();
   }
 
-  void _onItemTapped(int index) {
+  void onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
       _pageController.animateToPage(
@@ -136,10 +136,12 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
                       _selectedIndex = index;
                     });
                   },
-                  children: const [
-                    MediaStorageHomePageContent(), // The original home content
-                    UploadPage(), // New Upload page
-                    FilesPage(), // New My Files page (using existing GridView)
+                  children: [
+                    MediaStorageHomePageContent(
+                      navigateToMyFilesPage: () => onItemTapped(2),
+                    ), // The original home content
+                    const UploadPage(), // New Upload page
+                    const FilesPage(), // New My Files page (using existing GridView)
                   ],
                 ),
               ),
@@ -172,7 +174,7 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
           ),
           child: BottomNavigationBar(
             currentIndex: _selectedIndex,
-            onTap: _onItemTapped,
+            onTap: onItemTapped,
             backgroundColor: Colors.white,
             selectedItemColor: const Color(0xFF4F46E5), // indigo-600
             unselectedItemColor: const Color(0xFF6B7280), // gray-500
@@ -205,7 +207,12 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
 }
 
 class MediaStorageHomePageContent extends StatefulWidget {
-  const MediaStorageHomePageContent({super.key});
+  const MediaStorageHomePageContent({
+    super.key,
+    required this.navigateToMyFilesPage,
+  });
+
+  final void Function() navigateToMyFilesPage;
 
   @override
   State<MediaStorageHomePageContent> createState() =>
@@ -358,9 +365,7 @@ class _MediaStorageHomePageContentState
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                // Handle view all files action
-              },
+              onPressed: () => widget.navigateToMyFilesPage(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE5E7EB), // gray-200
                 padding: const EdgeInsets.symmetric(vertical: 16),

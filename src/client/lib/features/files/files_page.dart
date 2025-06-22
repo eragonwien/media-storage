@@ -81,7 +81,7 @@ class _MyFilesPageState extends State<FilesPage> {
       });
     } catch (e) {
       // Handle error during data fetching
-      logger.e('Error loading more items: $e');
+      logger.e(error: e, 'Error loading more items: $e');
       setState(() {
         isLoadingMore = false; // Reset loading flag even on error
       });
@@ -191,14 +191,17 @@ class _MyFilesPageState extends State<FilesPage> {
                         MediaRepository.getMediaFileThumbnailUrl(
                           item.mediaFile!.id,
                         ),
+                        headers: MediaRepository.getHeaders(),
                         fit: BoxFit.cover,
-                        errorBuilder:
-                            (context, error, stackTrace) => const Center(
-                              child: Icon(
-                                Icons.broken_image,
-                                color: Colors.grey,
-                              ),
-                            ),
+                        errorBuilder: (context, error, stackTrace) {
+                          logger.e(
+                            error: error,
+                            'Error loading thumbnail of media file ${item.mediaFile!.id}: $stackTrace',
+                          );
+                          return const Center(
+                            child: Icon(Icons.broken_image, color: Colors.grey),
+                          );
+                        },
                         loadingBuilder: (context, child, loadingProgress) {
                           if (loadingProgress == null) return child;
                           return Center(
@@ -250,39 +253,6 @@ class _MyFilesPageState extends State<FilesPage> {
                 ),
               ),
             ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                // Clear existing items and reset pagination for a full refresh
-                setState(() {
-                  uploads.clear();
-                  startId = null;
-                  hasMoreData = true;
-                  isLoadingMore =
-                      false; // Ensure this is false before reloading
-                });
-                loadMoreItems(); // Re-fetch data from the beginning
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE5E7EB),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
-                ),
-                elevation: 0,
-              ),
-              child: const Text(
-                'Refresh Files',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF4B5563),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
