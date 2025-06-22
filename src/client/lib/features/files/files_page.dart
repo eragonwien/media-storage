@@ -25,7 +25,7 @@ class _MyFilesPageState extends State<FilesPage> {
   bool hasMoreData = true;
 
   // Number of items to fetch per request
-  final int itemsPerPage = 10;
+  final int itemsPerRequest = 50;
 
   int? startId;
 
@@ -68,7 +68,10 @@ class _MyFilesPageState extends State<FilesPage> {
 
     try {
       // Simulate API call with pagination
-      final newItems = await loadUploads(startId: startId, limit: itemsPerPage);
+      final newItems = await loadUploads(
+        startId: startId,
+        limit: itemsPerRequest,
+      );
 
       if (newItems.isEmpty) {
         hasMoreData = false; // No more data to load

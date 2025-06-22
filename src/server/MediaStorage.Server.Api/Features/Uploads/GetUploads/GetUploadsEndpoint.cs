@@ -19,6 +19,7 @@ public static class GetUploadsEndpoint
 				await validator.ValidateAndThrowAsync(request, cancellationToken);
 
 				var query = db.Uploads
+					.Where(x => x.State == Common.Enums.UploadState.Completed)
 					.OrderByDescending(x => x.Id)
 					.Include(x => x.Category)
 					.Include(x => x.MediaFile)
