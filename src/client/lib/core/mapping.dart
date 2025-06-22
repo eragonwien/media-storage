@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:media_storage/api/models/category_type.dart';
+import 'package:media_storage/api/models/get_uploads_response.dart';
 import 'package:media_storage/api/models/upload_state.dart';
 
 class Mapping {
@@ -17,10 +20,10 @@ class Mapping {
   //       .toList();
   // }
 
-  // static List<GetUploadsResponseItem> toGetUploadResponseItem(String content) {
-  //   return (jsonDecode(content) as List<dynamic>)
-  //       .cast<Map<String, dynamic>>()
-  //       .map((e) => GetUploadsResponseItem.fromMap(e))
-  //       .toList();
-  // }
+  static List<GetUploadsResponseItem> toGetUploadResponseItem(String content) {
+    return (jsonDecode(content) as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .map((e) => GetUploadsResponseItem.fromMap(e))
+        .toList();
+  }
 }

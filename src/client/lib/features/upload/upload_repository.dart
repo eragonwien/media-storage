@@ -2,9 +2,12 @@ import 'dart:convert';
 
 import 'package:http/http.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:media_storage/api/models/get_uploads_response.dart';
 import 'package:media_storage/api/models/initialize_upload_request.dart';
 import 'package:media_storage/api/models/initialize_upload_response.dart';
+import 'package:media_storage/core/mapping.dart';
 import 'package:media_storage/core/services/crypto_service.dart';
+import 'package:media_storage/core/services/logger.dart';
 
 import '../../core/constants.dart';
 
@@ -61,5 +64,29 @@ class UploadRepository {
     request.headers['X-API-KEY'] = apiKey;
 
     await client.send(request).timeout(timeoutDuration);
+  }
+
+  static Future<List<GetUploadsResponseItem>> getUploads({
+    int? startId,
+    required int limit,
+  }) async {
+    Map<String, String> queryParameters = {'limit': limit.toString()};
+
+    if (startId != null) {
+      queryParameters['startId'] = startId.toString();
+    }
+
+    final uri = Uri.parse(
+      '$server/api/uploads',
+    ).replace(queryParameters: queryParameters);
+    final request = Request('GET', uri);
+
+    request.headers['content-type'] = 'application/json';
+    request.headers['X-API-KEY'] = apiKey;
+
+    final response = await client.send(request).timeout(timeoutDuration);
+    final content = await response.stream.bytesToString();
+
+    return Mapping.toGetUploadResponseItem(content);
   }
 }

@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:media_storage/api/models/get_uploads_response.dart';
 import 'package:media_storage/api/models/upload_state.dart';
 import 'package:media_storage/core/http_overrides.dart';
 import 'package:media_storage/core/services/logger.dart';
+import 'package:media_storage/features/media/media_repository.dart';
 import 'package:media_storage/features/upload/upload_repository.dart';
 
 void main() {
@@ -157,8 +160,23 @@ class _MediaStorageHomePageState extends State<MediaStorageHomePage> {
   }
 }
 
-class MediaStorageHomePageMainContentArea extends StatelessWidget {
+class MediaStorageHomePageMainContentArea extends StatefulWidget {
   const MediaStorageHomePageMainContentArea({super.key});
+
+  @override
+  State<MediaStorageHomePageMainContentArea> createState() =>
+      _MediaStorageHomePageMainContentAreaState();
+}
+
+class _MediaStorageHomePageMainContentAreaState
+    extends State<MediaStorageHomePageMainContentArea> {
+  late Future<List<GetUploadsResponseItem>> recentUploadsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    recentUploadsFuture = loadRecentUploads();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,76 +200,116 @@ class MediaStorageHomePageMainContentArea extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            GridView.builder(
-              shrinkWrap: true,
-              physics:
-                  const NeverScrollableScrollPhysics(), // Disable scrolling for inner GridView
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, // 2 columns for mobile
-                crossAxisSpacing: 16.0,
-                mainAxisSpacing: 16.0,
-                childAspectRatio: 1.0, // Square items
-              ),
-              itemCount: 5, // Number of placeholder items
-              itemBuilder: (context, index) {
-                // Simulate different media types
-                bool isVideo = index % 2 != 0;
-                String imageUrl =
-                    isVideo
-                        ? 'https://placehold.co/300x300/d0d0d0/444444?text=Video+${index + 1}'
-                        : 'https://placehold.co/300x300/e0e0e0/555555?text=Image+${index + 1}';
-                String label = isVideo ? 'VID' : 'IMG';
+            FutureBuilder<List<GetUploadsResponseItem>>(
+              future: recentUploadsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  // Show a loading indicator while data is being fetched
+                  return const Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  // Show an error message if something went wrong
+                  return Center(
+                    child: Column(
+                      children: [
+                        const Icon(Icons.error, color: Colors.red, size: 48),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Error: ${snapshot.error}',
+                          textAlign: TextAlign.center,
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            setState(() {
+                              recentUploadsFuture =
+                                  loadRecentUploads(); // Retry fetching
+                            });
+                          },
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  // Show a message if no data is available
+                  return const Center(child: Text('No media items found.'));
+                } else {
+                  // Data has been successfully fetched, display the GridView
+                  final List<GetUploadsResponseItem> recentUploads =
+                      snapshot.data!;
+                  // Limit to a maximum of 5 items
+                  final int itemCount = min(recentUploads.length, 5);
 
-                return Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB), // gray-200
-                    borderRadius: BorderRadius.circular(8.0),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8.0),
-                        child: Image.network(
-                          imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder:
-                              (context, error, stackTrace) => Center(
-                                child: Icon(Icons.broken_image),
-                              ), // Fallback for image loading errors
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics:
+                        const NeverScrollableScrollPhysics(), // Disable scrolling for inner GridView
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2, // 2 columns for mobile
+                          crossAxisSpacing: 16.0,
+                          mainAxisSpacing: 16.0,
+                          childAspectRatio: 1.0, // Square items
                         ),
-                      ),
-                      Positioned(
-                        bottom: 8,
-                        left: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(99.0),
-                          ),
-                          child: Text(
-                            label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
+                    itemCount: itemCount, // Number of placeholder items
+                    itemBuilder: (context, index) {
+                      final item = recentUploads[index];
+
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE5E7EB), // gray-200
+                          borderRadius: BorderRadius.circular(8.0),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
                             ),
-                          ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                );
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8.0),
+                              child: Image.network(
+                                MediaRepository.getMediaFileThumbnailUrl(
+                                  item.mediaFile!.id,
+                                ),
+                                headers: MediaRepository.getHeaders(),
+                                fit: BoxFit.cover,
+                                errorBuilder:
+                                    (context, error, stackTrace) => Center(
+                                      child: Icon(Icons.broken_image),
+                                    ), // Fallback for image loading errors
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 8,
+                              left: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.5),
+                                  borderRadius: BorderRadius.circular(99.0),
+                                ),
+                                child: Text(
+                                  item.name,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                }
               },
             ),
             const SizedBox(height: 24),
@@ -339,13 +397,6 @@ class MediaStorageHomePageMainContentArea extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99.0), // rounded-full
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Upgrade your plan for more storage.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6B7280), // gray-500
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -353,6 +404,10 @@ class MediaStorageHomePageMainContentArea extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<List<GetUploadsResponseItem>> loadRecentUploads() {
+    return UploadRepository.getUploads(limit: 6);
   }
 }
 
