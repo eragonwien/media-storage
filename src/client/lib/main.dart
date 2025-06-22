@@ -13,6 +13,8 @@ import 'package:media_storage/features/media/media_repository.dart';
 import 'package:media_storage/features/upload/upload_page.dart';
 import 'package:media_storage/features/upload/upload_repository.dart';
 
+import 'features/settings/settings_page.dart';
+
 void main() {
   HttpOverrides.global = AppHttpOverrides();
   runApp(const MediaStorageApp());
@@ -596,10 +598,20 @@ class MediaStorageHomePageHeader extends StatelessWidget {
               color: const Color(0xFFF3F4F6), // gray-100
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.settings_outlined,
-              color: Color(0xFF4B5563), // gray-600
-              size: 24,
+            child: IconButton(
+              // Changed to IconButton for better tap area
+              icon: const Icon(
+                Icons.settings_outlined,
+                color: Color(0xFF4B5563), // gray-600
+                size: 24,
+              ),
+              onPressed: () {
+                // Navigate to the SettingsPage
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SettingsPage()),
+                );
+              },
             ),
           ),
         ],
