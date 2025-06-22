@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/api/models/upload_state.dart';
+import 'package:media_storage/core/http_overrides.dart';
 import 'package:media_storage/core/services/logger.dart';
 import 'package:media_storage/features/upload/upload_repository.dart';
 
 void main() {
+  HttpOverrides.global = AppHttpOverrides();
   runApp(const MediaStorageApp());
 }
 

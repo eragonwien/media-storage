@@ -1,4 +1,4 @@
 const server = 'https://192.168.1.8:7000';
 const apiKey =
     'xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ';
-const backendRequestTimeoutSeconds = 3;
+const backendRequestTimeoutSeconds = 600;

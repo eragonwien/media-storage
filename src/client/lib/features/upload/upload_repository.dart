@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/api/models/initialize_upload_request.dart';
 import 'package:media_storage/api/models/initialize_upload_response.dart';
 import 'package:media_storage/core/services/crypto_service.dart';
-import 'package:media_storage/core/services/logger.dart';
 
 import '../../core/constants.dart';
 
@@ -30,11 +29,6 @@ class UploadRepository {
         hash: await CryptoService.hashFileContent(file),
       ).toMap(),
     );
-
-    logger.i(file.name);
-    logger.i(file.path);
-    logger.i(file.mimeType);
-    logger.i(await CryptoService.hashFileContent(file));
 
     final response = await client.send(request).timeout(timeoutDuration);
     final content = await response.stream.bytesToString();
