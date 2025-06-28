@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/features/settings/server/server_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -9,7 +10,7 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Settings'),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF374151), // gray-800
+        foregroundColor: const Color(0xFF374151),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -35,14 +36,17 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   ListTile(
                     leading: const Icon(
-                      Icons.person_outline,
+                      Icons.cloud_outlined,
                       color: Colors.indigo,
                     ),
-                    title: const Text('Profile Information'),
+                    title: const Text('Server'),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Navigate to Profile')),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ServerPage(),
+                        ),
                       );
                     },
                   ),

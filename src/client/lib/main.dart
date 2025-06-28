@@ -599,7 +599,6 @@ class MediaStorageHomePageHeader extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              // Changed to IconButton for better tap area
               icon: const Icon(
                 Icons.settings_outlined,
                 color: Color(0xFF4B5563), // gray-600
