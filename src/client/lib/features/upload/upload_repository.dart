@@ -7,7 +7,6 @@ import 'package:media_storage/api/models/initialize_upload_request.dart';
 import 'package:media_storage/api/models/initialize_upload_response.dart';
 import 'package:media_storage/core/mapping.dart';
 import 'package:media_storage/core/services/crypto_service.dart';
-import 'package:media_storage/core/services/logger.dart';
 
 import '../../core/constants.dart';
 
