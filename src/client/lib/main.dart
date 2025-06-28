@@ -323,9 +323,7 @@ class _MediaStorageHomePageContentState
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.network(
-                              MediaRepository.getMediaFileThumbnailUrl(
-                                item.mediaFile!.id,
-                              ),
+                              item.image!,
                               headers: MediaRepository.getHeaders(),
                               fit: BoxFit.cover,
                               errorBuilder:
@@ -454,8 +452,16 @@ class _MediaStorageHomePageContentState
     );
   }
 
-  Future<List<GetUploadsResponseItem>> loadRecentUploads() {
-    return UploadRepository.getUploads(limit: 6);
+  Future<List<GetUploadsResponseItem>> loadRecentUploads() async {
+    var items = await UploadRepository.getUploads(limit: 6);
+
+    for (var item in items) {
+      item.image = await MediaRepository.getMediaFileThumbnailUrl(
+        item.mediaFile!.id,
+      );
+    }
+
+    return items;
   }
 }
 

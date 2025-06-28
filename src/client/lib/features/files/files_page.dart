@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:media_storage/api/models/get_uploads_response.dart';
 import 'package:media_storage/core/services/logger.dart';
+import 'package:media_storage/core/services/settings_service.dart';
 import 'package:media_storage/features/media/media_repository.dart';
 import 'package:media_storage/features/upload/upload_repository.dart';
 
@@ -67,11 +68,17 @@ class _MyFilesPageState extends State<FilesPage> {
     });
 
     try {
-      // Simulate API call with pagination
       final newItems = await loadUploads(
         startId: startId,
         limit: itemsPerRequest,
       );
+
+      // Load thumbnail URLs
+      for (var item in newItems) {
+        item.image = await MediaRepository.getMediaFileThumbnailUrl(
+          item.mediaFile!.id,
+        );
+      }
 
       if (newItems.isEmpty) {
         hasMoreData = false; // No more data to load
@@ -173,6 +180,7 @@ class _MyFilesPageState extends State<FilesPage> {
 
               // Otherwise, build the media item
               final item = uploads[index];
+
               return Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFE5E7EB), // gray-200
@@ -191,9 +199,7 @@ class _MyFilesPageState extends State<FilesPage> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8.0),
                       child: Image.network(
-                        MediaRepository.getMediaFileThumbnailUrl(
-                          item.mediaFile!.id,
-                        ),
+                        item.image!,
                         headers: MediaRepository.getHeaders(),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {

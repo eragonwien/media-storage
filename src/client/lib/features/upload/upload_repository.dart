@@ -7,6 +7,7 @@ import 'package:media_storage/api/models/initialize_upload_request.dart';
 import 'package:media_storage/api/models/initialize_upload_response.dart';
 import 'package:media_storage/core/mapping.dart';
 import 'package:media_storage/core/services/crypto_service.dart';
+import 'package:media_storage/core/services/settings_service.dart';
 
 import '../../core/constants.dart';
 
@@ -17,9 +18,10 @@ class UploadRepository {
   );
 
   static Future<InitializeUploadResponse> initialize(XFile file) async {
+    final baseUrl = await SettingsService.getServerUrl();
     final request = Request(
       'POST',
-      Uri.parse('$server/api/uploads/initialize'),
+      Uri.parse('$baseUrl/api/uploads/initialize'),
     );
 
     request.headers['content-type'] = 'application/json';
@@ -41,9 +43,10 @@ class UploadRepository {
   }
 
   static Future<void> setContent(int uploadId, XFile file) async {
+    final baseUrl = await SettingsService.getServerUrl();
     final request = MultipartRequest(
       'POST',
-      Uri.parse('$server/api/uploads/$uploadId/content'),
+      Uri.parse('$baseUrl/api/uploads/$uploadId/content'),
     );
 
     request.headers['X-API-KEY'] = apiKey;
@@ -54,9 +57,10 @@ class UploadRepository {
   }
 
   static Future<void> complete(int uploadId) async {
+    final baseUrl = await SettingsService.getServerUrl();
     final request = Request(
       'POST',
-      Uri.parse('$server/api/uploads/$uploadId/complete'),
+      Uri.parse('$baseUrl/api/uploads/$uploadId/complete'),
     );
 
     request.headers['content-type'] = 'application/json';
@@ -75,8 +79,9 @@ class UploadRepository {
       queryParameters['startId'] = startId.toString();
     }
 
+    final baseUrl = await SettingsService.getServerUrl();
     final uri = Uri.parse(
-      '$server/api/uploads',
+      '$baseUrl/api/uploads',
     ).replace(queryParameters: queryParameters);
     final request = Request('GET', uri);
 

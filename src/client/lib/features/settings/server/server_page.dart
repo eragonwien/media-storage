@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:media_storage/core/services/logger.dart';
+import 'package:media_storage/core/constants.dart';
 import 'package:media_storage/features/settings/server/edit_server_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,18 +11,17 @@ class ServerPage extends StatefulWidget {
 }
 
 class _ServerPageState extends State<ServerPage> {
-  String _currentBaseUrl = 'https://api.example.com';
+  String _currentBaseUrl = defaultServerUrl;
 
   @override
   void initState() {
     super.initState();
-    logger.i('LOAD');
     _loadBaseUrl(); // Load the base URL when the page initializes
   }
 
   Future<void> _loadBaseUrl() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedUrl = prefs.getString('baseUrl');
+    final savedUrl = prefs.getString(serverUrlCacheKey);
 
     setState(() => _currentBaseUrl = savedUrl ?? _currentBaseUrl);
   }
@@ -35,7 +34,7 @@ class _ServerPageState extends State<ServerPage> {
       });
 
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('baseUrl', newUrl.trim());
+      await prefs.setString(serverUrlCacheKey, newUrl.trim());
     }
   }
 

@@ -10,6 +10,7 @@ class GetUploadsResponseItem {
   final UploadState state;
   final GetUploadsResponseItemCategory category;
   final GetUploadsResponseItemMediaFile? mediaFile;
+  String? image;
 
   GetUploadsResponseItem({
     required this.id,
