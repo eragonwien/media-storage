@@ -3,3 +3,5 @@ const apiKey =
 const backendRequestTimeoutSeconds = 600;
 const serverUrlCacheKey = 'serverUrl';
 const defaultServerUrl = 'https://api.example.com';
+const appVersion = '1.0.0';
+const serverVersion = '1.0.0';

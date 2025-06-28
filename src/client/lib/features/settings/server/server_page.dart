@@ -79,8 +79,8 @@ class _ServerPageState extends State<ServerPage> {
           ),
           const Divider(), // Separator
           ListTile(
-            title: const Text('App Version'),
-            subtitle: const Text('1.0.0'),
+            title: const Text('Version'),
+            subtitle: const Text(serverVersion),
             onTap: () {
               // Handle tap, maybe show app info
             },

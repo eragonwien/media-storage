@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_storage/core/constants.dart';
 import 'package:media_storage/features/settings/server/server_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -169,7 +170,7 @@ class SettingsPage extends StatelessWidget {
                       color: Colors.indigo,
                     ),
                     title: const Text('Version'),
-                    trailing: const Text('1.0.0'),
+                    trailing: const Text(appVersion),
                     onTap: () {}, // No action needed for version
                   ),
                   const Divider(height: 0, indent: 16, endIndent: 16),
@@ -210,7 +211,7 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 40),
             Center(
               child: Text(
-                '© 2023 Media Cloud App',
+                '© 2025 Media Storage App',
                 style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
               ),
             ),
