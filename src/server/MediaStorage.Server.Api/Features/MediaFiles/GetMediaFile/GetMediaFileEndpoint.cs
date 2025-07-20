@@ -1,4 +1,5 @@
 ﻿using MediaStorage.Server.Api.Features.Shared;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,7 @@ public static class GetMediaFileEndpoint
 	{
 		builder.MapGet(
 			"/api/mediafiles/{id:int}",
-			async (
+			async Task<Results<PhysicalFileHttpResult, ProblemHttpResult>> (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] MasterChannel channel,
@@ -21,7 +22,7 @@ public static class GetMediaFileEndpoint
 
 				if (mediaFile == null)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Media file '{id}' not found.");
@@ -31,13 +32,13 @@ public static class GetMediaFileEndpoint
 
 				if (!file.Exists)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Thumbnail for media file '{id}' not found.");
 				}
 
-				return Results.File(
+				return TypedResults.PhysicalFile(
 					file.FullName,
 					contentType: file.Name.GetContentType(),
 					fileDownloadName: file.Name,

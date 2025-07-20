@@ -1,6 +1,7 @@
 ﻿using MediaStorage.Server.Api.Common.Entities;
 using MediaStorage.Server.Api.Common.Enums;
 using MediaStorage.Server.Api.Features.Shared;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +13,7 @@ public static class CompleteUploadEndpoint
 	{
 		builder.MapPost(
 			"/api/uploads/{id:int}/complete",
-			async (
+			async Task<Results<Ok, ProblemHttpResult>> (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
@@ -25,7 +26,7 @@ public static class CompleteUploadEndpoint
 
 				if (upload == null)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Upload '{id}' not found.");
@@ -33,7 +34,7 @@ public static class CompleteUploadEndpoint
 
 				if (upload.State != UploadState.ContentReady)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
 						detail: $"Upload '{id}' currently has state '{upload.State}' and cannot be marked as completed.");
@@ -76,7 +77,7 @@ public static class CompleteUploadEndpoint
 				await channel.ScheduleUploadDirectoryRemovalAsync(upload, cancellationToken);
 				await channel.ScheduleGenerateMediaThunmbnailAsync(upload.MediaFile, cancellationToken);
 
-				return Results.Ok();
+				return TypedResults.Ok();
 			})
 			.Produces(StatusCodes.Status200OK)
 			.Produces(StatusCodes.Status401Unauthorized)

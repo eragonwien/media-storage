@@ -22,7 +22,7 @@ public static class GetCategoriesEndpoint
 					.ToListAsync(cancellationToken);
 
 
-				return Results.Ok(new GetCategoriesResponse(categories));
+				return TypedResults.Ok(new GetCategoriesResponse(categories));
 			})
 			.Produces<GetCategoriesResponse>(StatusCodes.Status200OK)
 			.Produces(StatusCodes.Status401Unauthorized)

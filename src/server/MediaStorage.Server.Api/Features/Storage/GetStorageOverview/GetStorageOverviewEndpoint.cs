@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MediaStorage.Server.Api.Features.Storage.GetStorageOverview;
 
@@ -8,7 +9,7 @@ public static class GetStorageOverviewEndpoint
 	{
 		builder.MapGet(
 			"/api/storage/overview",
-			(
+			Results<Ok<GetStorageOverviewResponse>, ProblemHttpResult> (
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IConfiguration configuration,
 				CancellationToken cancellationToken = default) =>
@@ -17,12 +18,15 @@ public static class GetStorageOverviewEndpoint
 
 				if (rootPath == null)
 				{
-					return Results.Conflict();
+					return TypedResults.Problem(
+						statusCode: StatusCodes.Status409Conflict,
+						title: "Conflict",
+						detail: $"Unable to determine drive path.");
 				}
 
 				var driveInfo = new DriveInfo(rootPath);
 
-				return Results.Ok(new GetStorageOverviewResponse(driveInfo.TotalSize, driveInfo.AvailableFreeSpace));
+				return TypedResults.Ok(new GetStorageOverviewResponse(driveInfo.TotalSize, driveInfo.AvailableFreeSpace));
 			})
 			.Produces<GetStorageOverviewResponse>(StatusCodes.Status200OK)
 			.Produces(StatusCodes.Status401Unauthorized)

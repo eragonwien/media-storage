@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using MediaStorage.Server.Api.Common.Enums;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +12,7 @@ public static class UploadContentEndpoint
 	{
 		builder.MapPost(
 			"/api/uploads/{id:int}/content",
-			async (
+			async Task<Results<Ok, ProblemHttpResult>> (
 				[FromRoute] int id,
 				[FromForm] IFormFile file,
 				[FromServices] MediaStorageDbContext db,
@@ -24,7 +25,7 @@ public static class UploadContentEndpoint
 
 				if (upload == null)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Upload '{id}' not found.");
@@ -32,7 +33,7 @@ public static class UploadContentEndpoint
 
 				if (upload.IsCompleted)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
 						detail: $"Upload '{id}' is already completed and can no longer be changed.");
@@ -40,7 +41,7 @@ public static class UploadContentEndpoint
 
 				if (upload.FileName != file.FileName)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
 						detail: "File name does not match.");
@@ -50,7 +51,7 @@ public static class UploadContentEndpoint
 
 				if (!await sourceStream.HasEqualSha256HashAsync(upload.Hash))
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
 						detail: "Hash does not match.");
@@ -67,7 +68,7 @@ public static class UploadContentEndpoint
 
 				await db.SaveChangesAsync(cancellationToken);
 
-				return Results.Ok();
+				return TypedResults.Ok();
 			})
 			.Produces(StatusCodes.Status200OK)
 			.ProducesValidationProblem()

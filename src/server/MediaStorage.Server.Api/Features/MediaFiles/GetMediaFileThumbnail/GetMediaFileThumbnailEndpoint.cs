@@ -1,5 +1,6 @@
 ﻿using MediaStorage.Server.Api.Common.Entities;
 using MediaStorage.Server.Api.Features.Shared;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +12,7 @@ public static class GetMediaFileThumbnailEndpoint
 	{
 		builder.MapGet(
 			"/api/mediafiles/{id:int}/thumbnails",
-			async (
+			async Task<Results<PhysicalFileHttpResult, ProblemHttpResult>> (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] MasterChannel channel,
@@ -22,7 +23,7 @@ public static class GetMediaFileThumbnailEndpoint
 
 				if (mediaFile == null)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Media file '{id}' not found.");
@@ -32,7 +33,7 @@ public static class GetMediaFileThumbnailEndpoint
 
 				if (!mediaFile.Category!.HasThumbnailSupport())
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
 						detail: $"Category '{mediaFile.Category.Type}' of media file '{id}' does not support thumbnail.");
@@ -42,13 +43,13 @@ public static class GetMediaFileThumbnailEndpoint
 
 				if (!thumbnailFile.Exists)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Thumbnail for media file '{id}' not found.");
 				}
 
-				return Results.File(
+				return TypedResults.PhysicalFile(
 					thumbnailFile.FullName,
 					contentType: thumbnailFile.Name.GetContentType(),
 					fileDownloadName: thumbnailFile.Name,

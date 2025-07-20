@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediaStorage.Server.Api.Features.Uploads.GetUpload;
@@ -9,7 +10,7 @@ public static class GetUploadThumbnailEndpoint
 	{
 		builder.MapGet(
 			"/api/uploads/{id:int}",
-			async (
+			async Task<Results<Ok<GetUploadResponse>, ProblemHttpResult>> (
 				[FromRoute] int id,
 				[FromServices] MediaStorageDbContext db,
 				CancellationToken cancellationToken = default) =>
@@ -18,7 +19,7 @@ public static class GetUploadThumbnailEndpoint
 
 				if (upload == null)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status404NotFound,
 						title: "Not Found",
 						detail: $"Upload '{id}' not found.");
@@ -29,7 +30,7 @@ public static class GetUploadThumbnailEndpoint
 
 				var response = new GetUploadResponse(upload);
 
-				return Results.Ok(response);
+				return TypedResults.Ok(response);
 			})
 			.Produces<GetUploadResponse>(StatusCodes.Status200OK)
 			.Produces(StatusCodes.Status401Unauthorized)

@@ -2,6 +2,7 @@
 using MediaStorage.Server.Api.Common.Entities;
 using MediaStorage.Server.Api.Common.Enums;
 using MediaStorage.Server.Api.Features.Shared;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ public static class InitializeUploadEndpoint
 	{
 		builder.MapPost(
 			"/api/uploads/initialize",
-			async (
+			async Task<Results<Ok<InitializeUploadResponse>, ProblemHttpResult>> (
 				[FromBody] InitializeUploadRequest request,
 				[FromServices] MediaStorageDbContext db,
 				[FromServices] IValidator<InitializeUploadRequest> validator,
@@ -28,7 +29,7 @@ public static class InitializeUploadEndpoint
 
 				if (category == null)
 				{
-					return Results.Problem(
+					return TypedResults.Problem(
 						statusCode: StatusCodes.Status409Conflict,
 						title: "Conflict",
 						detail: $"Category with type '{request.Path!.GetCategoryType()}' not found.");
@@ -74,7 +75,7 @@ public static class InitializeUploadEndpoint
 
 				var response = new InitializeUploadResponse(upload);
 
-				return Results.Ok(response);
+				return TypedResults.Ok(response);
 			})
 			.Produces<InitializeUploadResponse>(StatusCodes.Status200OK)
 			.ProducesValidationProblem()

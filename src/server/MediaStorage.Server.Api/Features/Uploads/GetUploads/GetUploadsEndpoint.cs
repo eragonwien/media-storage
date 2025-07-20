@@ -39,7 +39,7 @@ public static class GetUploadsEndpoint
 					.Select(x => new GetUploadsResponse.GetUploadsResponseItem(x))
 					.ToListAsync(cancellationToken);
 
-				return Results.Ok(new GetUploadsResponse(uploads));
+				return TypedResults.Ok(new GetUploadsResponse(uploads));
 			})
 			.Produces<GetUploadsResponse>(StatusCodes.Status200OK)
 			.ProducesValidationProblem()
