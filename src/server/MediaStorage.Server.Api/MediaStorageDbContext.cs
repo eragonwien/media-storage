@@ -10,13 +10,10 @@ public class MediaStorageDbContext(DbContextOptions options) : DbContext(options
 
 	public DbSet<MediaFile> MediaFiles { get; set; }
 
-	public DbSet<StorageStatus> StorageStatuses { get; set; }
-
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.ApplyConfiguration(new Category.EntityTypeConfiguration());
 		modelBuilder.ApplyConfiguration(new Upload.EntityTypeConfiguration());
 		modelBuilder.ApplyConfiguration(new MediaFile.EntityTypeConfiguration());
-		modelBuilder.ApplyConfiguration(new StorageStatus.EntityTypeConfiguration());
 	}
 }

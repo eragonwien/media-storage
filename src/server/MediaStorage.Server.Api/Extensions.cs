@@ -7,7 +7,6 @@ using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFile;
 using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFileThumbnail;
 using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Storage.CalculateStorageStatus;
 using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUpload;
 using MediaStorage.Server.Api.Features.Uploads.GetUploads;
@@ -41,14 +40,12 @@ public static class Extensions
 		services.AddScoped<IValidator<InitializeUploadRequest>, InitializeUploadRequestValidator>();
 		services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
 		services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
-		services.AddScoped<ICalculateStorageStatusService, CalculateStorageStatusService>();
 
 		// Workers
 		services.AddHostedService<MasterWorker>();
 		services.AddHostedService<RemoveUploadDirectoryWorker>();
 		services.AddHostedService<RemoveIdleUploadsWorker>();
 		services.AddHostedService<GenerateMediaThunmbnailWorker>();
-		services.AddHostedService<CalculateStorageStatusWorker>();
 	}
 
 	public static void AddVersioning(this IServiceCollection services)

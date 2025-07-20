@@ -1,5 +1,4 @@
-﻿using MediaStorage.Server.Api;
-using MediaStorage.Server.Api.Common.Entities;
+﻿using MediaStorage.Server.Api.Common.Entities;
 using MediaStorage.Server.Api.Common.Enums;
 using MediaStorage.Server.Api.Features.Shared;
 using Microsoft.AspNetCore.Mvc;
