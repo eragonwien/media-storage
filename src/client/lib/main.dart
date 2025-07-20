@@ -5,11 +5,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:media_storage/api/models/get_uploads_response.dart';
+import 'package:media_storage/api/models/storage_usage_response.dart';
 import 'package:media_storage/api/models/upload_state.dart';
 import 'package:media_storage/core/http_overrides.dart';
 import 'package:media_storage/core/services/logger.dart';
 import 'package:media_storage/features/files/files_page.dart';
 import 'package:media_storage/features/media/media_repository.dart';
+import 'package:media_storage/features/storage/storage_repository.dart';
 import 'package:media_storage/features/upload/upload_page.dart';
 import 'package:media_storage/features/upload/upload_repository.dart';
 
@@ -239,7 +241,7 @@ class _MediaStorageHomePageContentState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Upload Section
-          MediaStorageHomePageMainContentAreaUploadSection(),
+          UploadSection(),
           const SizedBox(height: 32),
 
           // Recently Uploaded Section
@@ -396,57 +398,7 @@ class _MediaStorageHomePageContentState
             ),
           ),
           const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(24.0),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.0),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Text(
-                      '1.5 GB used of 5 GB',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF374151), // gray-700
-                      ),
-                    ),
-                    Text(
-                      '30%',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4F46E5), // indigo-600
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                LinearProgressIndicator(
-                  value: 0.3, // 30%
-                  backgroundColor: const Color(0xFFE5E7EB), // gray-200
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF6366F1),
-                  ), // indigo-500
-                  minHeight: 12,
-                  borderRadius: BorderRadius.circular(99.0), // rounded-full
-                ),
-                const SizedBox(height: 12),
-              ],
-            ),
-          ),
+          StorageUsageSection(),
         ],
       ),
     );
@@ -465,8 +417,63 @@ class _MediaStorageHomePageContentState
   }
 }
 
-class MediaStorageHomePageMainContentAreaUploadSection extends StatelessWidget {
-  const MediaStorageHomePageMainContentAreaUploadSection({super.key});
+class MediaStorageHomePageHeader extends StatelessWidget {
+  const MediaStorageHomePageHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
+        ],
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(35.0), // Rounded top corners
+          topRight: Radius.circular(35.0),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            'Media Storage',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF374151), // gray-800
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(8.0),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F4F6), // gray-100
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(
+                Icons.settings_outlined,
+                color: Color(0xFF4B5563), // gray-600
+                size: 24,
+              ),
+              onPressed: () {
+                // Navigate to the SettingsPage
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SettingsPage()),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class UploadSection extends StatelessWidget {
+  const UploadSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -570,57 +577,105 @@ class MediaStorageHomePageMainContentAreaUploadSection extends StatelessWidget {
   }
 }
 
-class MediaStorageHomePageHeader extends StatelessWidget {
-  const MediaStorageHomePageHeader({super.key});
+class StorageUsageSection extends StatefulWidget {
+  const StorageUsageSection({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
-        ],
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(35.0), // Rounded top corners
-          topRight: Radius.circular(35.0),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Text(
-            'Media Storage',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF374151), // gray-800
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(8.0),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6), // gray-100
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.settings_outlined,
-                color: Color(0xFF4B5563), // gray-600
-                size: 24,
-              ),
-              onPressed: () {
-                // Navigate to the SettingsPage
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SettingsPage()),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
+  State<StorageUsageSection> createState() => _StorageUsageSectionState();
+}
+
+class _StorageUsageSectionState extends State<StorageUsageSection> {
+  late Future<GetStorageUsageResponse> storageUsageFuture;
+
+  @override
+  void initState() {
+    storageUsageFuture = StorageRepository.getStorageStatus();
+    super.initState();
   }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<GetStorageUsageResponse>(
+    future: storageUsageFuture,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        // Show a loading indicator while data is being fetched
+        return const Center(child: CircularProgressIndicator());
+      } else if (snapshot.hasError) {
+        // Show an error message if something went wrong
+        return Center(
+          child: Column(
+            children: [
+              const Icon(Icons.error, color: Colors.red, size: 48),
+              const SizedBox(height: 8),
+              Text('Error: ${snapshot.error}', textAlign: TextAlign.center),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    storageUsageFuture =
+                        StorageRepository.getStorageStatus(); // Retry fetching
+                  });
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        );
+      } else if (!snapshot.hasData && snapshot.data == null) {
+        // Show a message if no data is available
+        return const Center(child: Text('No storage data found.'));
+      }
+
+      return Container(
+        padding: const EdgeInsets.all(24.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.0),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${snapshot.data!.occupiedSpaceGb()} GB used of ${snapshot.data!.totalSizeGb()} GB',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF374151), // gray-700
+                  ),
+                ),
+                Text(
+                  '${snapshot.data!.occupiedPercentageText()}%',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF4F46E5), // indigo-600
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: snapshot.data!.occupiedPercentage(), // 30%
+              backgroundColor: const Color(0xFFE5E7EB), // gray-200
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF6366F1),
+              ), // indigo-500
+              minHeight: 12,
+              borderRadius: BorderRadius.circular(99.0), // rounded-full
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      );
+    },
+  );
 }

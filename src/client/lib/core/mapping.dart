@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:media_storage/api/models/category_type.dart';
 import 'package:media_storage/api/models/get_uploads_response.dart';
+import 'package:media_storage/api/models/storage_usage_response.dart';
 import 'package:media_storage/api/models/upload_state.dart';
 
 class Mapping {
@@ -26,4 +27,9 @@ class Mapping {
         .map((e) => GetUploadsResponseItem.fromMap(e))
         .toList();
   }
+
+  static GetStorageUsageResponse toGetStorageUsageResponse(String content) =>
+      GetStorageUsageResponse.fromMap(
+        jsonDecode(content) as Map<String, dynamic>,
+      );
 }

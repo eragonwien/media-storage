@@ -45,6 +45,7 @@ dependencies:
   crypto: ^3.0.6
   video_player: ^2.9.3
   shared_preferences: ^2.5.3
+  intl: ^0.18.1
 
 dev_dependencies:
   flutter_test:
