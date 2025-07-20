@@ -472,8 +472,15 @@ class MediaStorageHomePageHeader extends StatelessWidget {
   }
 }
 
-class UploadSection extends StatelessWidget {
+class UploadSection extends StatefulWidget {
   const UploadSection({super.key});
+
+  @override
+  State<UploadSection> createState() => _UploadSectionState();
+}
+
+class _UploadSectionState extends State<UploadSection> {
+  bool uploading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -528,6 +535,12 @@ class UploadSection extends StatelessWidget {
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () async {
+              if (uploading) {
+                return;
+              }
+
+              setState(() => uploading = true);
+
               final files = await ImagePicker().pickMultipleMedia();
 
               for (var file in files) {
@@ -552,6 +565,8 @@ class UploadSection extends StatelessWidget {
                   );
                 }
               }
+
+              setState(() => uploading = false);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
