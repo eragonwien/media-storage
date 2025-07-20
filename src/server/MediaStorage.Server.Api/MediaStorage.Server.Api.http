@@ -48,3 +48,11 @@ Content-Type: application/json; charset=utf-8
 X-API-KEY: {{apiKey}}
 
 ###
+
+# @name Storage
+
+GET {{host}}/api/storage/overview
+Content-Type: application/json; charset=utf-8
+X-API-KEY: {{apiKey}}
+
+###

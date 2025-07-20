@@ -1,4 +1,5 @@
 using MediaStorage.Server.Api;
+using MediaStorage.Server.Api.Features.Storage.GetStorageOverview;
 using MediaStorage.Server.Api.Middlewares;
 using MediaStorage.Server.Api.Security;
 using Microsoft.AspNetCore.Authentication;
@@ -69,6 +70,7 @@ app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();
 app.MapCategoriesEndpoints();
 app.MapMediaFilesEndpoints();
+app.MapGetStorageOverviewEndpoint();
 
 if (app.Environment.IsDevelopment())
 {

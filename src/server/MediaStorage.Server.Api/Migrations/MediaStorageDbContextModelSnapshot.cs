@@ -78,6 +78,26 @@ namespace MediaStorage.Server.Api.Migrations
                     b.ToTable("MediaFiles", (string)null);
                 });
 
+            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.StorageStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("AvailableFreeSpace")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("TotalSize")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StorageStatuses", (string)null);
+                });
+
             modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.Upload", b =>
                 {
                     b.Property<int>("Id")

@@ -63,14 +63,20 @@ public static class GetMediaFileThumbnailEndpoint
 			.WithOpenApi();
 	}
 
-	private static async Task<FileInfo> GetMediaFilePath(MediaFile mediaFile, MasterChannel channel, IConfiguration configuration, CancellationToken cancellationToken = default)
+	private static async Task<FileInfo> GetMediaFilePath(
+		MediaFile mediaFile,
+		MasterChannel channel,
+		IConfiguration configuration,
+		CancellationToken cancellationToken = default)
 	{
 		var thumbnailFile = new FileInfo(configuration.ThumbnailPath(mediaFile));
 
 		if (!thumbnailFile.Exists)
+		{
 			// Schedule thumbnail generation.
 			await channel.ScheduleGenerateMediaThunmbnailAsync(mediaFile, cancellationToken);
-
+		}
+			
 		return thumbnailFile;
 	}
 }
