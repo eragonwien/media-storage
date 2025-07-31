@@ -6,7 +6,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaStorage.ServiceDefault
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaStorage.Api", "MediaStorage.Api\MediaStorage.Api.csproj", "{6EBBBBEF-25CD-FDC0-60E5-E645858A2A25}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaStorage.Server.AppHost", "MediaStorage.AppHost\MediaStorage.Server.AppHost.csproj", "{EA61FFA9-5FC8-6AAF-47C3-54F3D77C9D46}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaStorage.AppHost", "MediaStorage.AppHost\MediaStorage.AppHost.csproj", "{EA61FFA9-5FC8-6AAF-47C3-54F3D77C9D46}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

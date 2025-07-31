@@ -4,29 +4,13 @@ using MediaStorage.Api.Middlewares;
 using MediaStorage.Api.Security;
 using MediaStorage.ServiceDefaults;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.OpenApi;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-
-// Swagger.
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
-{
-	//c.AddSecurityDefinition(
-	//	"API key",
-	//	new OpenApiSecurityScheme
-	//	{
-	//		Name = Const.Security.Headers.ApiKey,
-	//		Description = "API key authentication",
-	//		In = ParameterLocation.Header,
-	//		Type = SecuritySchemeType.ApiKey,
-	//		Scheme = Const.Security.AuthenticationScheme.ApiKey,
-	//	});
-});
+builder.Services.AddOpenApi();
 
 // Services
 builder.Services.AddServices(builder.Configuration);
@@ -68,17 +52,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors();
 
+app.MapOpenApi();
 app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();
 app.MapCategoriesEndpoints();
 app.MapMediaFilesEndpoints();
 app.MapGetStorageOverviewEndpoint();
-
-if (app.Environment.IsDevelopment())
-{
-	app.UseSwagger();
-	app.UseSwaggerUI();
-}
-
 app.UseHttpsRedirection();
 app.Run();
