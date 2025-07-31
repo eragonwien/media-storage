@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 namespace MediaStorage.Api;
 public class MediaStorageDbContext(DbContextOptions options) : DbContext(options)
 {
-	public DbSet<Category> Categories { get; set; }
+	public DbSet<Category> Categories => this.Set<Category>();
 
-	public DbSet<Upload> Uploads { get; set; }
+	public DbSet<Upload> Uploads => this.Set<Upload>();
 
-	public DbSet<MediaFile> MediaFiles { get; set; }
+	public DbSet<MediaFile> MediaFiles => this.Set<MediaFile>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
