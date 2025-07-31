@@ -1,8 +1,8 @@
-﻿using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Api.Features.Shared;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Channels;
 
-namespace MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
+namespace MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 
 public sealed class RemoveUploadDirectoryWorker(
 	ILogger<RemoveUploadDirectoryWorker> logger,
@@ -58,9 +58,7 @@ public sealed class RemoveUploadDirectoryWorker(
 			var uploadDirectory = Path.GetDirectoryName(upload.Path);
 
 			if (Directory.Exists(uploadDirectory))
-			{
 				Directory.Delete(uploadDirectory, true);
-			}
 
 			this.Logger.LogInformation("Directory of upload '{UploadId}' at '{UploadDirectory}' is removed.", message.UploadId, uploadDirectory);
 		}

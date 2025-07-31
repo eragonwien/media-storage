@@ -1,9 +1,9 @@
-﻿using MediaStorage.Server.Api.Common.Enums;
+﻿using MediaStorage.Api.Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MediaStorage.Server.Api.Common.Entities;
+namespace MediaStorage.Api.Common.Entities;
 
 public sealed class Upload
 {

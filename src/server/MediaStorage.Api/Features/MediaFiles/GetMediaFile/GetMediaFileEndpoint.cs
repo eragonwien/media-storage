@@ -1,9 +1,9 @@
-﻿using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Api.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.MediaFiles.GetMediaFile;
+namespace MediaStorage.Api.Features.MediaFiles.GetMediaFile;
 
 public static class GetMediaFileEndpoint
 {

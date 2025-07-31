@@ -1,4 +1,4 @@
-﻿namespace MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
+﻿namespace MediaStorage.Api.Features.Uploads.InitializeUpload;
 
 public sealed class InitializeUploadRequest
 {

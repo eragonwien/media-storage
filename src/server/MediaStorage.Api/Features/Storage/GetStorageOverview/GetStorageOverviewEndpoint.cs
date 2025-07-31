@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MediaStorage.Server.Api.Features.Storage.GetStorageOverview;
+namespace MediaStorage.Api.Features.Storage.GetStorageOverview;
 
 public static class GetStorageOverviewEndpoint
 {

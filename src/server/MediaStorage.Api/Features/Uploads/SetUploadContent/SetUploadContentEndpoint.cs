@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
-using MediaStorage.Server.Api.Common.Enums;
+using MediaStorage.Api.Common.Enums;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
+namespace MediaStorage.Api.Features.Uploads.SetUploadContent;
 
 public static class UploadContentEndpoint
 {

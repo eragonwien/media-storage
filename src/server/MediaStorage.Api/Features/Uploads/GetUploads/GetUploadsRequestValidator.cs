@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace MediaStorage.Server.Api.Features.Uploads.GetUploads;
+namespace MediaStorage.Api.Features.Uploads.GetUploads;
 
 public sealed class GetUploadsRequestValidator : AbstractValidator<GetUploadsRequest>
 {

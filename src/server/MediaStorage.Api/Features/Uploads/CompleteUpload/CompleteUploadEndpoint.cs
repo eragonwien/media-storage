@@ -1,11 +1,12 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Common.Enums;
-using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Api;
+using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Common.Enums;
+using MediaStorage.Api.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
+namespace MediaStorage.Api.Features.Uploads.CompleteUpload;
 
 public static class CompleteUploadEndpoint
 {

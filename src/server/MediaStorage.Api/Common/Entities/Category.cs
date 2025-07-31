@@ -1,8 +1,8 @@
-﻿using MediaStorage.Server.Api.Common.Enums;
+﻿using MediaStorage.Api.Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace MediaStorage.Server.Api.Common.Entities;
+namespace MediaStorage.Api.Common.Entities;
 
 public sealed class Category
 {

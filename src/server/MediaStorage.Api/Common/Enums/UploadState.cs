@@ -1,4 +1,4 @@
-﻿namespace MediaStorage.Server.Api.Common.Enums;
+﻿namespace MediaStorage.Api.Common.Enums;
 
 public enum UploadState : byte
 {

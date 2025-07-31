@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Uploads.GetUpload;
+namespace MediaStorage.Api.Features.Uploads.GetUpload;
 
 public static class GetUploadThumbnailEndpoint
 {

@@ -1,10 +1,10 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.MediaFiles.GetMediaFileThumbnail;
+namespace MediaStorage.Api.Features.MediaFiles.GetMediaFileThumbnail;
 
 public static class GetMediaFileThumbnailEndpoint
 {
@@ -73,10 +73,8 @@ public static class GetMediaFileThumbnailEndpoint
 		var thumbnailFile = new FileInfo(configuration.ThumbnailPath(mediaFile));
 
 		if (!thumbnailFile.Exists)
-		{
 			// Schedule thumbnail generation.
 			await channel.ScheduleGenerateMediaThunmbnailAsync(mediaFile, cancellationToken);
-		}
 			
 		return thumbnailFile;
 	}

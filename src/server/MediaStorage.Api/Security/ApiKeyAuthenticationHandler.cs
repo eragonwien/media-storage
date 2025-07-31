@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 
-namespace MediaStorage.Server.Api.Security;
+namespace MediaStorage.Api.Security;
 
 public sealed class ApiKeyAuthenticationHandler(
 	IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -13,17 +13,13 @@ public sealed class ApiKeyAuthenticationHandler(
 	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
 	{
 		if (!this.Request.Headers.TryGetValue(Const.Security.Headers.ApiKey, out var apiKey))
-		{
 			return Task.FromResult(AuthenticateResult.NoResult());
-		}
 
 		var configuration = this.Context.RequestServices.GetRequiredService<IConfiguration>();
 		var apiKeyName = configuration.GetApiKeyName(apiKey);
 
 		if (string.IsNullOrEmpty(apiKeyName))
-		{
 			return Task.FromResult(AuthenticateResult.Fail("Invalid API key."));
-		}
 
 		var claims = new[] { new Claim(ClaimTypes.Name, apiKeyName) };
 		var identity = new ClaimsIdentity(claims, Scheme.Name);

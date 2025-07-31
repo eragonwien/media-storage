@@ -1,4 +1,4 @@
-﻿namespace MediaStorage.Server.Api;
+﻿namespace MediaStorage.Api;
 
 public static class Const
 {

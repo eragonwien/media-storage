@@ -12,6 +12,6 @@
 		<PackageReference Include="Aspire.Hosting.AppHost" Version="9.4.0" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\MediaStorage.Server.Api\MediaStorage.Server.Api.csproj" />
+		<ProjectReference Include="..\MediaStorage.Api\MediaStorage.Api.csproj" />
 	</ItemGroup>
 </Project>

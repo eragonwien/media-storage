@@ -1,7 +1,8 @@
-using MediaStorage.Server.Api;
-using MediaStorage.Server.Api.Features.Storage.GetStorageOverview;
-using MediaStorage.Server.Api.Middlewares;
-using MediaStorage.Server.Api.Security;
+using MediaStorage.Api;
+using MediaStorage.Api.Features.Storage.GetStorageOverview;
+using MediaStorage.Api.Middlewares;
+using MediaStorage.Api.Security;
+using MediaStorage.ServiceDefaults;
 using Microsoft.AspNetCore.Authentication;
 using System.Text.Json;
 using System.Text.Json.Serialization;

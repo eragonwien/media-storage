@@ -1,7 +1,7 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Common.Enums;
+﻿using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Common.Enums;
 
-namespace MediaStorage.Server.Api.Features.Uploads.GetUpload;
+namespace MediaStorage.Api.Features.Uploads.GetUpload;
 
 public sealed class GetUploadResponse(Upload upload)
 {

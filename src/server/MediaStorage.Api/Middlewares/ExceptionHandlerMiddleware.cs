@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace MediaStorage.Server.Api.Middlewares;
+namespace MediaStorage.Api.Middlewares;
 
 public sealed class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logger, RequestDelegate next)
 {

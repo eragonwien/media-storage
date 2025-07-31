@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Categories.GetCategories;
+namespace MediaStorage.Api.Features.Categories.GetCategories;
 
 public static class GetCategoriesEndpoint
 {

@@ -1,9 +1,9 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
-using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
+﻿using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using System.Threading.Channels;
 
-namespace MediaStorage.Server.Api.Features.Shared;
+namespace MediaStorage.Api.Features.Shared;
 
 public sealed class MasterChannel(
 	Channel<RemoveUploadDirectoryMessage> removeUploadDirectoryChannel,

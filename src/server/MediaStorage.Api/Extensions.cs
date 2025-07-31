@@ -1,25 +1,25 @@
 ﻿using Asp.Versioning;
 using FluentValidation;
-using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Common.Enums;
-using MediaStorage.Server.Api.Features.Categories.GetCategories;
-using MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
-using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFile;
-using MediaStorage.Server.Api.Features.MediaFiles.GetMediaFileThumbnail;
-using MediaStorage.Server.Api.Features.Shared;
-using MediaStorage.Server.Api.Features.Uploads.CompleteUpload;
-using MediaStorage.Server.Api.Features.Uploads.GetUpload;
-using MediaStorage.Server.Api.Features.Uploads.GetUploads;
-using MediaStorage.Server.Api.Features.Uploads.InitializeUpload;
-using MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
-using MediaStorage.Server.Api.Features.Uploads.RemoveUploadDirectory;
-using MediaStorage.Server.Api.Features.Uploads.SetUploadContent;
+using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Common.Enums;
+using MediaStorage.Api.Features.Categories.GetCategories;
+using MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+using MediaStorage.Api.Features.MediaFiles.GetMediaFile;
+using MediaStorage.Api.Features.MediaFiles.GetMediaFileThumbnail;
+using MediaStorage.Api.Features.Shared;
+using MediaStorage.Api.Features.Uploads.CompleteUpload;
+using MediaStorage.Api.Features.Uploads.GetUpload;
+using MediaStorage.Api.Features.Uploads.GetUploads;
+using MediaStorage.Api.Features.Uploads.InitializeUpload;
+using MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
+using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
+using MediaStorage.Api.Features.Uploads.SetUploadContent;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Threading.Channels;
 
-namespace MediaStorage.Server.Api;
+namespace MediaStorage.Api;
 
 public static class Extensions
 {
@@ -114,9 +114,7 @@ public static class Extensions
 		var name = user.FindFirst(ClaimTypes.Name)?.Value;
 
 		if (string.IsNullOrEmpty(name))
-		{
 			throw new InvalidOperationException("User name not found.");
-		}
 
 		return name;
 	}
@@ -126,9 +124,7 @@ public static class Extensions
 		var directoryName = Path.GetDirectoryName(path);
 
 		if (!string.IsNullOrEmpty(directoryName))
-		{
 			Directory.CreateDirectory(directoryName);
-		}
 	}
 
 	public static async Task CopyFileAsync(this string sourcePath, string destinationPath)

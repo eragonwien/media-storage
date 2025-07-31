@@ -18,6 +18,6 @@
 		</PackageReference>
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\MediaStorage.Server.ServiceDefaults\MediaStorage.Server.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\MediaStorage.ServiceDefaults\MediaStorage.ServiceDefaults.csproj" />
 	</ItemGroup>
 </Project>

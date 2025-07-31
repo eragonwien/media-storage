@@ -1,7 +1,7 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Common.Enums;
+﻿using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Common.Enums;
 
-namespace MediaStorage.Server.Api.Features.Categories.GetCategories;
+namespace MediaStorage.Api.Features.Categories.GetCategories;
 
 public sealed class GetCategoriesResponse : List<GetCategoriesResponse.GetCategoriesResponseItem>
 {

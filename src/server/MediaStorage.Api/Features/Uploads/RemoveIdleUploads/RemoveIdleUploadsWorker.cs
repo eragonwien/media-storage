@@ -1,9 +1,9 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Common.Enums;
-using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Common.Enums;
+using MediaStorage.Api.Features.Shared;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Uploads.RemoveIdleUploads;
+namespace MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 
 public sealed class RemoveIdleUploadsWorker(
 	ILogger<RemoveIdleUploadsWorker> logger,
@@ -62,9 +62,7 @@ public sealed class RemoveIdleUploadsWorker(
 			var uploadDirectory = Path.GetDirectoryName(upload.Path);
 
 			if (Directory.Exists(uploadDirectory))
-			{
 				Directory.Delete(uploadDirectory, true);
-			}
 
 			// Remove the upload from the database.
 			db.Uploads.Remove(upload);

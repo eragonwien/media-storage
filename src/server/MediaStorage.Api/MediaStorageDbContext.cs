@@ -1,7 +1,7 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
+﻿using MediaStorage.Api.Common.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api;
+namespace MediaStorage.Api;
 public class MediaStorageDbContext(DbContextOptions options) : DbContext(options)
 {
 	public DbSet<Category> Categories { get; set; }

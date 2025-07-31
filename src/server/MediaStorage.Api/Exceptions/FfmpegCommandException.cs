@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace MediaStorage.Server.Api.Exceptions;
+namespace MediaStorage.Api.Exceptions;
 
 [Serializable]
 public class FfmpegCommandException(int exitCode, string errorMessage, ProcessStartInfo processStartInfo) 

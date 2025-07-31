@@ -1,14 +1,14 @@
-﻿using MediaStorage.Server.Api.Common.Entities;
-using MediaStorage.Server.Api.Common.Enums;
-using MediaStorage.Server.Api.Exceptions;
-using MediaStorage.Server.Api.Features.Shared;
+﻿using MediaStorage.Api.Common.Entities;
+using MediaStorage.Api.Common.Enums;
+using MediaStorage.Api.Exceptions;
+using MediaStorage.Api.Features.Shared;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 using System.Diagnostics;
 using System.Threading.Channels;
 
-namespace MediaStorage.Server.Api.Features.MediaFiles.GenerateMediaThunmbnail;
+namespace MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 
 public sealed class GenerateMediaThunmbnailWorker(
 	ILogger<GenerateMediaThunmbnailWorker> logger,
@@ -162,9 +162,7 @@ public sealed class GenerateMediaThunmbnailWorker(
 		using var process = Process.Start(processStartInfo);
 
 		if (process == null)
-		{
 			throw new InvalidOperationException("The FFMPEG client could not be started.");
-		}
 
 		await process.WaitForExitAsync(cancellationToken);
 

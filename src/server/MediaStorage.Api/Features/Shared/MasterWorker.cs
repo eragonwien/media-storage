@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace MediaStorage.Server.Api.Features.Shared;
+namespace MediaStorage.Api.Features.Shared;
 
 public sealed class MasterWorker(
 	ILogger<MasterWorker> logger,
