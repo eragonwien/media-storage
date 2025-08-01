@@ -1,5 +1,8 @@
 <Solution>
   <Project Path="MediaStorage.Api/MediaStorage.Api.csproj" />
   <Project Path="MediaStorage.AppHost/MediaStorage.AppHost.csproj" />
+  <Project Path="MediaStorage.MobileApp/MediaStorage.MobileApp.csproj" Id="d4aff1c9-1a1a-4a8a-8608-4dacc170f6f2">
+    <Deploy Solution="Debug|*" />
+  </Project>
   <Project Path="MediaStorage.ServiceDefaults/MediaStorage.ServiceDefaults.csproj" />
 </Solution>
