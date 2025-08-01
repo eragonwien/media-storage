@@ -1,8 +1,8 @@
-﻿namespace MediaStorage.Api.Features.Uploads.InitializeUpload;
+namespace MediaStorage.Api.Features.Uploads.InitializeUpload;
 
 public sealed class InitializeUploadRequest
 {
-	public string? Path { get; set; }
+    public string? Path { get; set; }
 
-	public string? Hash { get; set; }
+    public string? Hash { get; set; }
 }

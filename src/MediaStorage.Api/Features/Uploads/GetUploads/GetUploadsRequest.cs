@@ -1,8 +1,8 @@
-﻿namespace MediaStorage.Api.Features.Uploads.GetUploads;
+namespace MediaStorage.Api.Features.Uploads.GetUploads;
 
 public sealed class GetUploadsRequest
 {
-	public int? StartId { get; set; }
+    public int? StartId { get; set; }
 
-	public int? Limit { get; set; }
+    public int? Limit { get; set; }
 }

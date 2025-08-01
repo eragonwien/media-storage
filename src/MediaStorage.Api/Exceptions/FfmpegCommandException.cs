@@ -1,14 +1,13 @@
-﻿using System.Diagnostics;
-
 namespace MediaStorage.Api.Exceptions;
+using System.Diagnostics;
 
 [Serializable]
-public class FfmpegCommandException(int exitCode, string errorMessage, ProcessStartInfo processStartInfo) 
-	: Exception($"Command ended with exit code {exitCode}: {errorMessage}")
+public class FfmpegCommandException(int exitCode, string errorMessage, ProcessStartInfo processStartInfo)
+    : Exception($"Command ended with exit code {exitCode}: {errorMessage}")
 {
-	public int ExitCode { get; } = exitCode;
+    public int ExitCode { get; } = exitCode;
 
-	public string ErrorMessage { get; } = errorMessage;
+    public string ErrorMessage { get; } = errorMessage;
 
-	public ProcessStartInfo ProcessStartInfo { get; } = processStartInfo;
+    public ProcessStartInfo ProcessStartInfo { get; } = processStartInfo;
 }

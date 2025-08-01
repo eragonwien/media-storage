@@ -20,7 +20,7 @@ builder.Services.AddVersioning();
 
 // Authentication
 builder.Services.AddAuthentication(Const.Security.AuthenticationScheme.ApiKey)
-	.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(Const.Security.AuthenticationScheme.ApiKey, null);
+    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(Const.Security.AuthenticationScheme.ApiKey, null);
 
 // Authorization
 builder.Services.AddAuthorization();
@@ -28,20 +28,20 @@ builder.Services.AddAuthorization();
 // JSON options
 builder.Services.ConfigureHttpJsonOptions(x =>
 {
-	x.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-	x.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
-	x.SerializerOptions.PropertyNameCaseInsensitive = true;
+    x.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    x.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    x.SerializerOptions.PropertyNameCaseInsensitive = true;
 });
 
 // CORS
 builder.Services.AddCors(options =>
 {
-	options.AddDefaultPolicy(policy =>
-	{
-		policy.AllowAnyOrigin()
-			.AllowAnyMethod()
-			.AllowAnyHeader();
-	});
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
 });
 
 var app = builder.Build();
