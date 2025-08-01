@@ -19,8 +19,8 @@ builder.Services.AddServices(builder.Configuration);
 builder.Services.AddVersioning();
 
 // Authentication
-builder.Services.AddAuthentication(Const.Security.AuthenticationScheme.ApiKey)
-    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(Const.Security.AuthenticationScheme.ApiKey, null);
+builder.Services.AddAuthentication(Constants.Security.AuthenticationScheme.ApiKey)
+    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(Constants.Security.AuthenticationScheme.ApiKey, null);
 
 // Authorization
 builder.Services.AddAuthorization();

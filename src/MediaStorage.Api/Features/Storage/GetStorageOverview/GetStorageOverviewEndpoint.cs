@@ -1,4 +1,6 @@
 namespace MediaStorage.Api.Features.Storage.GetStorageOverview;
+
+using MediaStorage.Shared.Features.Storage.GetStorageOverview;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 

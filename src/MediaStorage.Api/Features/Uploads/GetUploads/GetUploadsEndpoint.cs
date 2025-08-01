@@ -1,6 +1,7 @@
 namespace MediaStorage.Api.Features.Uploads.GetUploads;
 using FluentValidation;
-using MediaStorage.Api.Common.Enums;
+using MediaStorage.Shared.Common.Enums;
+using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,18 +27,29 @@ public static class GetUploadsEndpoint
                     .AsQueryable();
 
                 if (request.StartId.HasValue)
+                {
                     query = query.Where(x => x.Id < request.StartId.Value);
+                }
 
                 if (request.Limit.HasValue)
+                {
                     query = query.Take(request.Limit.Value);
+                }
 
                 var uploads = await query
-                    .Select(x => new GetUploadsResponse.GetUploadsResponseItem(x))
+                    .Select(x => new GetUploadsResponseItem(
+                        x.Id,
+                        x.Guid,
+                        x.FileName,
+                        x.Size,
+                        x.State,
+                        new GetUploadsResponseItemCategory(x.Category!.Id, x.Category!.Type),
+                        x.MediaFile != null ? new GetUploadsResponseItemMediaFile(x.MediaFile.Id, x.MediaFile.FileName, x.MediaFile.ContentType) : null))
                     .ToListAsync(cancellationToken);
 
-                return TypedResults.Ok(new GetUploadsResponse(uploads));
+                return TypedResults.Ok(uploads);
             })
-            .Produces<GetUploadsResponse>(StatusCodes.Status200OK)
+            .Produces<List<GetUploadsResponseItem>>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status500InternalServerError)

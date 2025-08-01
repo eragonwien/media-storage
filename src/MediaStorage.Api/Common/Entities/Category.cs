@@ -1,5 +1,6 @@
 namespace MediaStorage.Api.Common.Entities;
-using MediaStorage.Api.Common.Enums;
+
+using MediaStorage.Shared.Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,7 +16,7 @@ public sealed class Category
 
     public ICollection<MediaFile>? MediaFiles { get; set; }
 
-    public bool HasThumbnailSupport() => this.Type == CategoryType.Image || this.Type == CategoryType.Video;
+    public bool HasThumbnailSupport() => this.Type is CategoryType.Image or CategoryType.Video;
 
     internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<Category>
     {

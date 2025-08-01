@@ -33,7 +33,7 @@ public sealed class MasterWorker(
     {
         try
         {
-            using var scope = ServiceProvider.CreateScope();
+            using var scope = this.ServiceProvider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<MediaStorageDbContext>();
 
             await db.Database.MigrateAsync(cancellationToken);

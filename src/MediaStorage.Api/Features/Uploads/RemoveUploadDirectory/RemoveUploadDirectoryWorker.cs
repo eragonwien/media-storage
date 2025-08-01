@@ -57,7 +57,9 @@ public sealed class RemoveUploadDirectoryWorker(
             var uploadDirectory = Path.GetDirectoryName(upload.Path);
 
             if (Directory.Exists(uploadDirectory))
+            {
                 Directory.Delete(uploadDirectory, true);
+            }
 
             this.Logger.LogInformation("Directory of upload '{UploadId}' at '{UploadDirectory}' is removed.", message.UploadId, uploadDirectory);
         }

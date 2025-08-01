@@ -1,4 +1,6 @@
 namespace MediaStorage.Api.Features.Categories.GetCategories;
+
+using MediaStorage.Shared.Features.Categories.GetCategories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,13 +19,13 @@ public static class GetCategoriesEndpoint
                 var categories = await db.Categories
                     .OrderBy(x => x.Type)
                     .Include(x => x.MediaFiles)
-                    .Select(x => new GetCategoriesResponse.GetCategoriesResponseItem(x, driveInfo))
+                    .Select(x => new GetCategoriesResponseItem(x.Id, x.Type, x.MediaFiles!.Count, x.MediaFiles!.Sum(y => y.Size)))
                     .ToListAsync(cancellationToken);
 
 
-                return TypedResults.Ok(new GetCategoriesResponse(categories));
+                return TypedResults.Ok(categories);
             })
-            .Produces<GetCategoriesResponse>(StatusCodes.Status200OK)
+            .Produces<List<GetCategoriesResponseItem>>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization()

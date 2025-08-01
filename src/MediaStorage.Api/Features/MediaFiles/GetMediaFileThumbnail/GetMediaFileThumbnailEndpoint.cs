@@ -72,8 +72,10 @@ public static class GetMediaFileThumbnailEndpoint
         var thumbnailFile = new FileInfo(configuration.ThumbnailPath(mediaFile));
 
         if (!thumbnailFile.Exists)
+        {
             // Schedule thumbnail generation.
             await channel.ScheduleGenerateMediaThunmbnailAsync(mediaFile, cancellationToken);
+        }
 
         return thumbnailFile;
     }

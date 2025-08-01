@@ -1,22 +1,23 @@
-namespace MediaStorage.Api.Features.Uploads.InitializeUpload;
+namespace MediaStorage.Api.Features.Uploads.CreateUpload;
 using FluentValidation;
 using MediaStorage.Api.Common.Entities;
-using MediaStorage.Api.Common.Enums;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared.Common.Enums;
+using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-public static class InitializeUploadEndpoint
+public static class CreateUploadEndpoint
 {
     public static void MapInitializeUploadEndpoint(this IEndpointRouteBuilder builder)
     {
         builder.MapPost(
-            "/api/uploads/initialize",
-            async Task<Results<Ok<InitializeUploadResponse>, ProblemHttpResult>> (
-                [FromBody] InitializeUploadRequest request,
+            "/api/uploads",
+            async Task<Results<Ok<CreateUploadResponse>, ProblemHttpResult>> (
+                [FromBody] CreateUploadRequest request,
                 [FromServices] MediaStorageDbContext db,
-                [FromServices] IValidator<InitializeUploadRequest> validator,
+                [FromServices] IValidator<CreateUploadRequest> validator,
                 [FromServices] IConfiguration configuration,
                 [FromServices] TimeProvider timeProvider,
                 [FromServices] MasterChannel channel,
@@ -67,14 +68,16 @@ public static class InitializeUploadEndpoint
                 await db.SaveChangesAsync(cancellationToken);
 
                 if (upload.State == UploadState.Duplication)
+                {
                     // Notify the worker to remove the upload directory if the upload is a duplication.
                     await channel.ScheduleUploadDirectoryRemovalAsync(upload, cancellationToken);
+                }
 
-                var response = new InitializeUploadResponse(upload);
+                var response = new CreateUploadResponse(upload.Id, upload.Guid, upload.FileName, upload.Size, upload.State, new CreateUploadResponseCategory(upload.Category.Id, upload.Category.Type));
 
                 return TypedResults.Ok(response);
             })
-            .Produces<InitializeUploadResponse>(StatusCodes.Status200OK)
+            .Produces<CreateUploadResponse>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status409Conflict)

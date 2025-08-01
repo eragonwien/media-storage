@@ -26,7 +26,7 @@ public sealed class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddlewar
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, $"An error occurred while processing the request. Trace: {context.TraceIdentifier}.");
+            logger.LogError(exception, "An error occurred while processing the request. Trace: {TraceIdentifier}.", context.TraceIdentifier);
 
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
             context.Response.ContentType = "application/json";

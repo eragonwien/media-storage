@@ -1,8 +1,8 @@
 namespace MediaStorage.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Api;
 using MediaStorage.Api.Common.Entities;
-using MediaStorage.Api.Common.Enums;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared.Common.Enums;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -54,7 +54,7 @@ public static class CompleteUploadEndpoint
 
                     var mediaFile = new MediaFile
                     {
-                        Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLower(), upload.FileName).ToUniqueFilePath(),
+                        Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLowerInvariant(), upload.FileName).ToUniqueFilePath(),
                         Hash = upload.Hash,
                         FileName = upload.FileName,
                         Extension = upload.Extension,

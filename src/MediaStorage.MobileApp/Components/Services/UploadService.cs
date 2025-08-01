@@ -10,7 +10,7 @@ internal interface IUploadService
 
 internal sealed class UploadService : IUploadService
 {
-    public HttpClient HttpClient { get; }
+    private HttpClient HttpClient { get; }
 
     public UploadService(IHttpClientFactory httpClientFactory)
     {
@@ -21,6 +21,10 @@ internal sealed class UploadService : IUploadService
 
     public async Task UploadFileAsync(IBrowserFile file)
     {
-        await Task.Delay(TimeSpan.FromSeconds(5)); // Simulate a delay for the upload process
+    }
+
+    private async Task CreateUploadAsync(IBrowserFile file)
+    {
+        throw new NotImplementedException();
     }
 }

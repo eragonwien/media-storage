@@ -1,6 +1,6 @@
 namespace MediaStorage.Api;
 
-public static class Const
+public static class Constants
 {
     public static class Security
     {

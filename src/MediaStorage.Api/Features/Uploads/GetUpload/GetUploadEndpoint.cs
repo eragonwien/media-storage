@@ -1,4 +1,6 @@
 namespace MediaStorage.Api.Features.Uploads.GetUpload;
+
+using MediaStorage.Shared.Features.Uploads.GetUpload;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +29,14 @@ public static class GetUploadThumbnailEndpoint
                 await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
                 await db.Entry(upload).Reference(x => x.MediaFile).LoadAsync(cancellationToken);
 
-                var response = new GetUploadResponse(upload);
+                var response = new GetUploadResponse(
+                    upload.Id,
+                    upload.Guid,
+                    upload.FileName,
+                    upload.Size,
+                    upload.State,
+                    new GetUploadResponseCategory(upload.Category!.Id, upload.Category.Type),
+                    upload.MediaFile != null ? new GetUploadResponseMediaFile(upload.MediaFile.Id, upload.MediaFile.FileName, upload.ContentType ?? "application/octet-stream") : null);
 
                 return TypedResults.Ok(response);
             })

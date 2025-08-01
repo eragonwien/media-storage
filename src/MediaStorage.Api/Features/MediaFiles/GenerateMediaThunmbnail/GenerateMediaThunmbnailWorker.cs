@@ -1,8 +1,8 @@
 namespace MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Api.Common.Entities;
-using MediaStorage.Api.Common.Enums;
 using MediaStorage.Api.Exceptions;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared.Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
@@ -79,6 +79,11 @@ public sealed class GenerateMediaThunmbnailWorker(
                     await this.GenerateVideoThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
                     this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
                     break;
+                case CategoryType.None:
+                case CategoryType.Document:
+                case CategoryType.Audio:
+                case CategoryType.Other:
+                case CategoryType.Unoccupied:
                 default:
                     break;
             }
@@ -158,10 +163,7 @@ public sealed class GenerateMediaThunmbnailWorker(
             RedirectStandardError = true,
         };
 
-        using var process = Process.Start(processStartInfo);
-
-        if (process == null)
-            throw new InvalidOperationException("The FFMPEG client could not be started.");
+        using var process = Process.Start(processStartInfo) ?? throw new InvalidOperationException("The FFMPEG client could not be started.");
 
         await process.WaitForExitAsync(cancellationToken);
 

@@ -2,19 +2,21 @@ namespace MediaStorage.Api;
 using Asp.Versioning;
 using FluentValidation;
 using MediaStorage.Api.Common.Entities;
-using MediaStorage.Api.Common.Enums;
 using MediaStorage.Api.Features.Categories.GetCategories;
 using MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Api.Features.MediaFiles.GetMediaFile;
 using MediaStorage.Api.Features.MediaFiles.GetMediaFileThumbnail;
 using MediaStorage.Api.Features.Shared;
 using MediaStorage.Api.Features.Uploads.CompleteUpload;
+using MediaStorage.Api.Features.Uploads.CreateUpload;
 using MediaStorage.Api.Features.Uploads.GetUpload;
 using MediaStorage.Api.Features.Uploads.GetUploads;
-using MediaStorage.Api.Features.Uploads.InitializeUpload;
 using MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Api.Features.Uploads.SetUploadContent;
+using MediaStorage.Shared.Common.Enums;
+using MediaStorage.Shared.Features.Uploads.CreateUpload;
+using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -36,7 +38,7 @@ public static class Extensions
         services.AddSingleton(TimeProvider.System);
 
         // Validators
-        services.AddScoped<IValidator<InitializeUploadRequest>, InitializeUploadRequestValidator>();
+        services.AddScoped<IValidator<CreateUploadRequest>, CreateUploadRequestValidator>();
         services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
         services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
 
@@ -106,14 +108,16 @@ public static class Extensions
         return string.Equals(hash, compareHash, StringComparison.Ordinal);
     }
 
-    public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower();
+    public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower(System.Globalization.CultureInfo.InvariantCulture);
 
     public static string Name(this ClaimsPrincipal user)
     {
         var name = user.FindFirst(ClaimTypes.Name)?.Value;
 
         if (string.IsNullOrEmpty(name))
+        {
             throw new InvalidOperationException("User name not found.");
+        }
 
         return name;
     }
@@ -123,7 +127,9 @@ public static class Extensions
         var directoryName = Path.GetDirectoryName(path);
 
         if (!string.IsNullOrEmpty(directoryName))
+        {
             Directory.CreateDirectory(directoryName);
+        }
     }
 
     public static async Task CopyFileAsync(this string sourcePath, string destinationPath)

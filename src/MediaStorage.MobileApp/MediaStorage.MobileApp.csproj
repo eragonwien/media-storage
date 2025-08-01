@@ -68,4 +68,8 @@
     <PackageReference Include="MudBlazor" Version="8.10.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\MediaStorage.Shared\MediaStorage.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

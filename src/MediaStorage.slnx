@@ -5,4 +5,5 @@
     <Deploy Solution="Debug|*" />
   </Project>
   <Project Path="MediaStorage.ServiceDefaults/MediaStorage.ServiceDefaults.csproj" />
+  <Project Path="MediaStorage.Shared/MediaStorage.Shared.csproj" Id="d0c3fd39-b91a-4fdc-a2c2-0a664bcd06e4" />
 </Solution>

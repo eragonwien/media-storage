@@ -1,7 +1,7 @@
 namespace MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Api.Common.Entities;
-using MediaStorage.Api.Common.Enums;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared.Common.Enums;
 using Microsoft.EntityFrameworkCore;
 
 public sealed class RemoveIdleUploadsWorker(
@@ -61,7 +61,9 @@ public sealed class RemoveIdleUploadsWorker(
             var uploadDirectory = Path.GetDirectoryName(upload.Path);
 
             if (Directory.Exists(uploadDirectory))
+            {
                 Directory.Delete(uploadDirectory, true);
+            }
 
             // Remove the upload from the database.
             db.Uploads.Remove(upload);
@@ -72,7 +74,7 @@ public sealed class RemoveIdleUploadsWorker(
 
     private IQueryable<Upload> QueryIdleUploads(MediaStorageDbContext db)
     {
-        var expirationDate = DateTime.UtcNow.AddMinutes(Configuration.UploadIdleMinutes() * -1);
+        var expirationDate = DateTime.UtcNow.AddMinutes(this.Configuration.UploadIdleMinutes() * -1);
         return db.Uploads
             .Where(x => x.State == UploadState.Initialized || x.State == UploadState.ContentReady)
             .Where(x => x.Created < expirationDate);
