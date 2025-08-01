@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MediaStorage.Api/MediaStorage.Api.csproj" />
+  <Project Path="MediaStorage.AppHost/MediaStorage.AppHost.csproj" />
+  <Project Path="MediaStorage.ServiceDefaults/MediaStorage.ServiceDefaults.csproj" />
+</Solution>
