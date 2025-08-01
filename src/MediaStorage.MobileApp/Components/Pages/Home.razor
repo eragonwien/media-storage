@@ -1,4 +1,5 @@
 @page "/"
+@inject MediaStorage.MobileApp.Components.Services.IUploadService UploadService
 
 <MudGrid>
 	<MudItem xs="12">
@@ -8,16 +9,25 @@
 					<MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
 						<MudCardContent>
 							<MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Style="font-size: 6rem; opacity: 0.6;" />
-							<MudText Typo="Typo.h6" Class="mt-2">Drag and drop your media files here</MudText>
-							<MudText Typo="Typo.subtitle2" Class="text-muted">or click to browse</MudText>
+							<MudText Typo="Typo.h6" Class="mt-2">Drop your media files here</MudText>
 
-							<MudFileUpload T="IReadOnlyList<IBrowserFile>" FilesChanged="HandleFilesChanged"
-											Class="mt-4" Multiple="true" Accept="image/*,video/*,audio/*"
-											MaximumFileCount="10" HideInput="true">
+							<MudFileUpload T="IReadOnlyList<IBrowserFile>"
+										   FilesChanged="OnFilesChanged"
+										   Disabled="@uploadInProgress"
+										   Class="mt-4" Multiple="true"
+										   Accept="image/*,video/*,audio/*"
+										   MaximumFileCount="10"
+										   HideInput="true">
 								<ActivatorContent>
-									<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
-										Select Files
-									</MudButton>
+									<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+										<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Disabled="@uploadInProgress">
+											Select Files
+										</MudButton>
+										@if (uploadInProgress)
+										{
+											<MudText>@uploadProgress %</MudText>
+										}
+									</MudStack>
 								</ActivatorContent>
 							</MudFileUpload>
 						</MudCardContent>
@@ -45,26 +55,46 @@
 </MudGrid>
 
 @code {
-    private List<MediaFile> _recentUploads = new List<MediaFile>
-    {
-        new MediaFile("Landscape.jpg", "https://via.placeholder.com/48/005a9c/ffffff?text=IMG"),
-        new MediaFile("MyVideo.mp4", "https://via.placeholder.com/48/FF4500/ffffff?text=VID"),
-        new MediaFile("AudioTrack.mp3", "https://via.placeholder.com/48/32CD32/ffffff?text=AUD"),
-    };
+	private bool uploadInProgress = false;
+	private double uploadProgress = 0.0;
 
-    private async Task HandleFilesChanged(IReadOnlyList<IBrowserFile> files)
-    {
-        if (files is not null)
-        {
-            foreach (var file in files)
-            {
-                // This is where you would implement your file upload logic.
-                // For example:
-                // await UploadService.UploadFile(file);
-                Console.WriteLine($"File uploaded: {file.Name}");
-            }
-        }
-    }
+	private List<MediaFile> _recentUploads = new List<MediaFile>
+	{
+		new MediaFile("Landscape.jpg", "https://placehold.co/600x400"),
+		new MediaFile("MyVideo.mp4", "https://placehold.co/600x400"),
+		new MediaFile("AudioTrack.mp3", "https://placehold.co/600x400"),
+	};
+
+	private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
+	{
+		if (files is null)
+		{
+			return;
+		}
+
+		uploadInProgress = true;
+		uploadProgress = 0.0;
+
+		foreach (var file in files)
+		{
+			if (file == null)
+			{
+				continue;
+			}
+
+			await this.UploadService.UploadFileAsync(file);
+
+			uploadProgress += 100.0 / files.Count;
+			uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
+			uploadProgress = Math.Min(uploadProgress, 100.0);
+			StateHasChanged();
+		}
+
+		uploadProgress = 100.0;
+
+		await Task.Delay(500);
+		uploadInProgress = false;
+	}
 
 	private record MediaFile(string Name, string ThumbnailUrl);
 }
