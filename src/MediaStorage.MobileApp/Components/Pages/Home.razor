@@ -1,5 +1,91 @@
-﻿@page "/"
+@page "/"
 
-<h1>Hello, world!</h1>
+@page "/media-upload"
 
-Welcome to your new app.
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-2">
+    <MudGrid>
+        <MudItem xs="12" md="9" Order="2" OrderMd="1">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudGrid>
+                    <MudItem xs="12" lg="8">
+                        <MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
+                            <MudCardContent>
+                                <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Style="font-size: 6rem; opacity: 0.6;" />
+                                <MudText Typo="Typo.h6" Class="mt-2">Drag and drop your media files here</MudText>
+                                <MudText Typo="Typo.subtitle2" Class="text-muted">or click to browse</MudText>
+
+                                <MudFileUpload T="IReadOnlyList<IBrowserFile>" FilesChanged="HandleFilesChanged"
+                                               Class="mt-4" Multiple="true" Accept="image/*,video/*,audio/*"
+                                               MaximumFileCount="10" HideInput="true">
+                                    <ActivatorContent>
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
+                                            Select Files
+                                        </MudButton>
+                                    </ActivatorContent>
+                                </MudFileUpload>
+                            </MudCardContent>
+                        </MudCard>
+                    </MudItem>
+
+                    @* Recent Uploads Sidebar *@
+                    <MudItem xs="12" lg="4">
+                        <MudText Typo="Typo.h6">Recent Uploads</MudText>
+                        <MudDivider Class="my-2" />
+                        <MudList Dense="true" T="string">
+                            @foreach (var recentFile in _recentUploads)
+                            {
+                                <MudListItem>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center">
+                                        <MudImage Src="@recentFile.ThumbnailUrl" Alt="@recentFile.Name" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
+                                        <MudText>@recentFile.Name</MudText>
+                                    </MudStack>
+                                </MudListItem>
+                            }
+                        </MudList>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+
+        @* Left-hand Navigation Menu (Last on Mobile, first on desktop) *@
+        <MudItem xs="12" md="3" Order="1" OrderMd="2">
+            <MudPaper Class="pa-2" Elevation="2">
+                <MudNavMenu Bordered="true" Color="Color.Primary" Dense="true">
+                    <MudNavLink Href="/upload" Icon="@Icons.Material.Filled.CloudUpload" Match="NavLinkMatch.All">Upload</MudNavLink>
+                    <MudNavLink Href="/my-media" Icon="@Icons.Material.Filled.PermMedia">My Media</MudNavLink>
+                    <MudNavLink Href="/shared" Icon="@Icons.Material.Filled.Share">Shared</MudNavLink>
+                    <MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">Settings</MudNavLink>
+                </MudNavMenu>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private List<MediaFile> _recentUploads = new List<MediaFile>
+    {
+        new MediaFile { Name = "Landscape.jpg", ThumbnailUrl = "https://via.placeholder.com/48/005a9c/ffffff?text=IMG" },
+        new MediaFile { Name = "MyVideo.mp4", ThumbnailUrl = "https://via.placeholder.com/48/FF4500/ffffff?text=VID" },
+        new MediaFile { Name = "AudioTrack.mp3", ThumbnailUrl = "https://via.placeholder.com/48/32CD32/ffffff?text=AUD" }
+    };
+
+    private async Task HandleFilesChanged(IReadOnlyList<IBrowserFile> files)
+    {
+        if (files is not null)
+        {
+            foreach (var file in files)
+            {
+                // This is where you would implement your file upload logic.
+                // For example:
+                // await UploadService.UploadFile(file);
+                Console.WriteLine($"File uploaded: {file.Name}");
+            }
+        }
+    }
+
+    private class MediaFile
+    {
+        public string Name { get; set; }
+        public string ThumbnailUrl { get; set; }
+    }
+}
