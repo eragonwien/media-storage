@@ -1,81 +1,50 @@
 @page "/"
 
-<MudLayout>
-    <MudAppBar Elevation="1">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-        <MudText Typo="Typo.h5" Class="ml-3">Media Storage</MudText>
-        <MudSpacer />
-    </MudAppBar>
+<MudGrid>
+	<MudItem xs="12">
+		<MudPaper Class="pa-4" Elevation="2">
+			<MudGrid>
+				<MudItem xs="12" lg="8">
+					<MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
+						<MudCardContent>
+							<MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Style="font-size: 6rem; opacity: 0.6;" />
+							<MudText Typo="Typo.h6" Class="mt-2">Drag and drop your media files here</MudText>
+							<MudText Typo="Typo.subtitle2" Class="text-muted">or click to browse</MudText>
 
-    <MudDrawer @bind-Open="@_drawerOpen" Elevation="2">
-        <MudDrawerHeader>
-            <MudText Typo="Typo.h6">Navigation</MudText>
-        </MudDrawerHeader>
-        <MudNavMenu Bordered="true" Color="Color.Primary" Dense="true">
-            <MudNavLink Href="/upload" Icon="@Icons.Material.Filled.CloudUpload" Match="NavLinkMatch.All">Upload</MudNavLink>
-            <MudNavLink Href="/my-media" Icon="@Icons.Material.Filled.PermMedia">My Media</MudNavLink>
-            <MudNavLink Href="/shared" Icon="@Icons.Material.Filled.Share">Shared</MudNavLink>
-            <MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">Settings</MudNavLink>
-        </MudNavMenu>
-    </MudDrawer>
+							<MudFileUpload T="IReadOnlyList<IBrowserFile>" FilesChanged="HandleFilesChanged"
+											Class="mt-4" Multiple="true" Accept="image/*,video/*,audio/*"
+											MaximumFileCount="10" HideInput="true">
+								<ActivatorContent>
+									<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
+										Select Files
+									</MudButton>
+								</ActivatorContent>
+							</MudFileUpload>
+						</MudCardContent>
+					</MudCard>
+				</MudItem>
 
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-2">
-            <MudGrid>
-                <MudItem xs="12">
-                    <MudPaper Class="pa-4" Elevation="2">
-                        <MudGrid>
-                            <MudItem xs="12" lg="8">
-                                <MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
-                                    <MudCardContent>
-                                        <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Style="font-size: 6rem; opacity: 0.6;" />
-                                        <MudText Typo="Typo.h6" Class="mt-2">Drag and drop your media files here</MudText>
-                                        <MudText Typo="Typo.subtitle2" Class="text-muted">or click to browse</MudText>
-
-                                        <MudFileUpload T="IReadOnlyList<IBrowserFile>" FilesChanged="HandleFilesChanged"
-                                                    Class="mt-4" Multiple="true" Accept="image/*,video/*,audio/*"
-                                                    MaximumFileCount="10" HideInput="true">
-                                            <ActivatorContent>
-                                                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
-                                                    Select Files
-                                                </MudButton>
-                                            </ActivatorContent>
-                                        </MudFileUpload>
-                                    </MudCardContent>
-                                </MudCard>
-                            </MudItem>
-
-                            <MudItem xs="12" lg="4">
-                                <MudText Typo="Typo.h6">Recent Uploads</MudText>
-                                <MudDivider Class="my-2" />
-                                <MudList Dense="true" T="string">
-                                    @foreach (var recentFile in _recentUploads)
-                                    {
-                                        <MudListItem>
-                                            <MudStack Row="true" AlignItems="AlignItems.Center">
-                                                <MudImage Src="@recentFile.ThumbnailUrl" Alt="@recentFile.Name" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
-                                                <MudText>@recentFile.Name</MudText>
-                                            </MudStack>
-                                        </MudListItem>
-                                    }
-                                </MudList>
-                            </MudItem>
-                        </MudGrid>
-                    </MudPaper>
-                </MudItem>
-            </MudGrid>
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
+				<MudItem xs="12" lg="4">
+					<MudText Typo="Typo.h6">Recent Uploads</MudText>
+					<MudDivider Class="my-2" />
+					<MudList Dense="true" T="List<MediaFile>">
+						@foreach (var recentFile in _recentUploads)
+						{
+							<MudListItem>
+								<MudStack Row="true" AlignItems="AlignItems.Center">
+									<MudImage Src="@recentFile.ThumbnailUrl" Alt="@recentFile.Name" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
+									<MudText>@recentFile.Name</MudText>
+								</MudStack>
+							</MudListItem>
+						}
+					</MudList>
+				</MudItem>
+			</MudGrid>
+		</MudPaper>
+	</MudItem>
+</MudGrid>
 
 @code {
-    bool _drawerOpen = false;
-
-    void DrawerToggle()
-    {
-        _drawerOpen = !_drawerOpen;
-    }
-
     private List<MediaFile> _recentUploads = new List<MediaFile>
     {
         new MediaFile("Landscape.jpg", "https://via.placeholder.com/48/005a9c/ffffff?text=IMG"),

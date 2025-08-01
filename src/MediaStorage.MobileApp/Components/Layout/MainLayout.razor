@@ -4,12 +4,12 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<div class="page">
-	<div class="sidebar">
-		<NavMenu />
-	</div>
+<MudLayout>
+	<NavMenu />
 
-	<main>
-		@Body
-	</main>
-</div>
+	<MudMainContent>
+		<MudContainer Class="my-2">
+			@Body
+		</MudContainer>
+	</MudMainContent>
+</MudLayout>
