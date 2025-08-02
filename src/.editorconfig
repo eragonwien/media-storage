@@ -456,6 +456,9 @@ dotnet_diagnostic.IDE0021.severity = none
 # IDE0022: Use expression body for method
 dotnet_diagnostic.IDE0022.severity = none
 
+# IDE0053: Use expression body for lambda expression
+dotnet_diagnostic.IDE0053.severity = none
+
 # CA1720: Identifier contains type name
 dotnet_diagnostic.CA1720.severity = none
 
@@ -467,3 +470,6 @@ dotnet_diagnostic.CA1848.severity = none
 
 # CA1873: Avoid potentially expensive logging
 dotnet_diagnostic.CA1873.severity = none
+
+# CA1716: Reserved keywords
+dotnet_diagnostic.CA1716.severity = none
