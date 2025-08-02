@@ -26,24 +26,18 @@ internal sealed class UploadService : IUploadService
 
     public async Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default)
     {
-        using var fileStream = file.OpenReadStream(cancellationToken: cancellationToken);
-        using var stream = new MemoryStream();
+        var upload = await this.CreateUploadAsync(file.Name, cancellationToken);
 
-        await fileStream.CopyToAsync(stream, cancellationToken);
-
-        var fileHash = await stream.ComputeHashAsync(cancellationToken);
-        var upload = await this.CreateUploadAsync(file.Name, fileHash, cancellationToken);
-
-        await this.SetUploadContentAsync(upload.Id, file.Name, stream, cancellationToken);
+        await this.SetUploadContentAsync(upload.Id, file, cancellationToken);
         await this.CompleteUploadAsync(upload.Id, cancellationToken);
     }
 
-    private async Task<CreateUploadResponse> CreateUploadAsync(string name, string hash, CancellationToken cancellationToken = default)
+    private async Task<CreateUploadResponse> CreateUploadAsync(string name, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/uploads")
         {
             Content = new StringContent(
-                JsonSerializer.Serialize(new CreateUploadRequest(name, hash)),
+                JsonSerializer.Serialize(new CreateUploadRequest(name)),
                 Encoding.UTF8,
                 "application/json"),
         };
@@ -58,14 +52,15 @@ internal sealed class UploadService : IUploadService
         return upload;
     }
 
-    private async Task SetUploadContentAsync(int uploadId, string name, MemoryStream stream, CancellationToken cancellationToken = default)
+    private async Task SetUploadContentAsync(int uploadId, IBrowserFile file, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/uploads/{uploadId}/content");
+        using var stream = file.OpenReadStream(cancellationToken: cancellationToken);
         using var content = new MultipartFormDataContent();
         using var streamContent = new StreamContent(stream);
-        streamContent.Headers.ContentType = new MediaTypeHeaderValue(name.GetContentType());
+        streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.Name.GetContentType());
 
-        content.Add(streamContent, name: "file", fileName: name);
+        content.Add(streamContent, name: "file", fileName: file.Name);
         request.Content = content;
 
         using var response = await this.HttpClient.SendAsync(request, cancellationToken);

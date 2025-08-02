@@ -39,14 +39,13 @@ public static class CreateUploadEndpoint
                 var path = request.Path!;
                 var filename = Path.GetFileName(request.Path)!;
                 var uploadGuid = Guid.NewGuid();
-                var requestHash = request.Hash!.ToStandardHashString();
 
                 var upload = new Upload
                 {
                     Guid = uploadGuid,
                     OriginalPath = path,
                     Path = Path.Combine(configuration.UploadBaseDirectory(), uploadGuid.ToString("D"), filename),
-                    Hash = requestHash,
+                    Hash = string.Empty,
                     FileName = filename,
                     Extension = Path.GetExtension(path),
                     State = UploadState.Initialized,
@@ -56,23 +55,7 @@ public static class CreateUploadEndpoint
                 };
 
                 db.Uploads.Add(upload);
-
-                // If the uploaded already exists, mark it as a duplication.
-                var duplicateMediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Hash == requestHash, cancellationToken);
-                if (duplicateMediaFile != null)
-                {
-                    upload.State = UploadState.Duplication;
-                    upload.MediaFile = duplicateMediaFile;
-                    upload.Size = duplicateMediaFile.Size;
-                }
-
                 await db.SaveChangesAsync(cancellationToken);
-
-                if (upload.State == UploadState.Duplication)
-                {
-                    // Notify the worker to remove the upload directory if the upload is a duplication.
-                    await channel.ScheduleUploadDirectoryRemovalAsync(upload, cancellationToken);
-                }
 
                 var response = new CreateUploadResponse(upload.Id, upload.Guid, upload.FileName, upload.Size, upload.State, new CreateUploadResponseCategory(upload.Category.Id, upload.Category.Type));
 

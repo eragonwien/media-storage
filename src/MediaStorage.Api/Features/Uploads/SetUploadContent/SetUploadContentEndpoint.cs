@@ -48,13 +48,8 @@ public static class UploadContentEndpoint
 
                 using var sourceStream = file.OpenReadStream();
 
-                if (!await sourceStream.HasEqualSha256HashAsync(upload.Hash, cancellationToken))
-                {
-                    return TypedResults.Problem(
-                        statusCode: StatusCodes.Status409Conflict,
-                        title: "Conflict",
-                        detail: "Hash does not match.");
-                }
+                // Compute the hash of the uploaded file.
+                var hash = await sourceStream.ComputeHashAsync(cancellationToken);
 
                 // Copy the uploaded file to the upload directory.
                 upload.Path.CreateDirectory();
@@ -62,6 +57,7 @@ public static class UploadContentEndpoint
                 await sourceStream.CopyToAsync(targetStream, cancellationToken);
 
                 // Update the upload.
+                upload.Hash = hash;
                 upload.Size = file.Length;
                 upload.State = UploadState.ContentReady;
 

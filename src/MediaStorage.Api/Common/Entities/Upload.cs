@@ -14,7 +14,7 @@ public sealed class Upload
 
     public required string OriginalPath { get; init; }
 
-    public required string Hash { get; init; }
+    public required string Hash { get; set; }
 
     public required string FileName { get; init; }
 

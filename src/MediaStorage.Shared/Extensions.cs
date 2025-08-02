@@ -1,6 +1,5 @@
 namespace MediaStorage.Shared;
 
-using System.Security.Cryptography;
 using System.Text.Json;
 
 public static class Extensions
@@ -11,17 +10,6 @@ public static class Extensions
         PropertyNameCaseInsensitive = true,
         Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
     };
-
-    public static async Task<string> ComputeHashAsync(this Stream stream, CancellationToken cancellationToken = default)
-    {
-        using var sha256 = SHA256.Create();
-        var hashBytes = await sha256.ComputeHashAsync(stream, cancellationToken);
-        stream.Seek(0, SeekOrigin.Begin);
-
-        return BitConverter.ToString(hashBytes).ToStandardHashString();
-    }
-
-    public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower(System.Globalization.CultureInfo.InvariantCulture);
 
     public static T? Deserialize<T>(this string json)
     {

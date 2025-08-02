@@ -18,15 +18,21 @@
 										   Accept="image/*,video/*,audio/*"
 										   MaximumFileCount="10">
 								<ActivatorContent>
-									<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-										<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Disabled="@uploadInProgress">
+									@if (uploadInProgress)
+									{
+										<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+											<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Disabled="true">
+												Select Files
+											</MudButton>
+											<MudText>@uploadProgress %</MudText>
+										</MudStack>
+									}
+									else
+									{
+										<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
 											Select Files
 										</MudButton>
-										@if (uploadInProgress)
-										{
-											<MudText>@uploadProgress %</MudText>
-										}
-									</MudStack>
+									}
 								</ActivatorContent>
 							</MudFileUpload>
 						</MudCardContent>
@@ -73,26 +79,35 @@
 
 		uploadInProgress = true;
 		uploadProgress = 0.0;
+		StateHasChanged();
 
-		foreach (var file in files)
+		try
 		{
-			if (file == null)
+			foreach (var file in files)
 			{
-				continue;
+				if (file == null)
+				{
+					continue;
+				}
+
+				await this.UploadService.UploadFileAsync(file);
+
+				uploadProgress += 100.0 / files.Count;
+				uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
+				uploadProgress = Math.Min(uploadProgress, 100.0);
+				StateHasChanged();
 			}
 
-			await this.UploadService.UploadFileAsync(file);
+			uploadProgress = 100.0;
+			StateHasChanged();
 
-			uploadProgress += 100.0 / files.Count;
-			uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
-			uploadProgress = Math.Min(uploadProgress, 100.0);
+			await Task.Delay(500);
+		}
+		finally
+		{
+			uploadInProgress = false;
 			StateHasChanged();
 		}
-
-		uploadProgress = 100.0;
-
-		await Task.Delay(500);
-		uploadInProgress = false;
 	}
 
 	private record MediaFile(string Name, string ThumbnailUrl);

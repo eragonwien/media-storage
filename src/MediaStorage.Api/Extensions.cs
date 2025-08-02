@@ -1,5 +1,6 @@
 namespace MediaStorage.Api;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Threading.Channels;
 using FluentValidation;
 using MediaStorage.Api.Common.Entities;
@@ -16,7 +17,6 @@ using MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Api.Features.Uploads.SetUploadContent;
 using MediaStorage.ServiceDefaults;
-using MediaStorage.Shared;
 using MediaStorage.Shared.Common.Enums;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
@@ -125,12 +125,16 @@ public static class Extensions
 
     public static string? GetApiKeyName(this IConfiguration configuration, string? value) => configuration.GetValue<string>($"ApiKeys:{value}");
 
-    public static async Task<bool> HasEqualSha256HashAsync(this Stream stream, string hash, CancellationToken cancellationToken = default)
+    public static async Task<string> ComputeHashAsync(this Stream stream, CancellationToken cancellationToken = default)
     {
-        var compareHash = await stream.ComputeHashAsync(cancellationToken);
+        using var sha256 = SHA256.Create();
+        var hashBytes = await sha256.ComputeHashAsync(stream, cancellationToken);
+        stream.Seek(0, SeekOrigin.Begin);
 
-        return string.Equals(hash, compareHash, StringComparison.Ordinal);
+        return BitConverter.ToString(hashBytes).ToStandardHashString();
     }
+
+    public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower(System.Globalization.CultureInfo.InvariantCulture);
 
     public static string Name(this ClaimsPrincipal user)
     {
