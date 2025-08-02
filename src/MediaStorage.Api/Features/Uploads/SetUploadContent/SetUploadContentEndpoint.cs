@@ -48,7 +48,7 @@ public static class UploadContentEndpoint
 
                 using var sourceStream = file.OpenReadStream();
 
-                if (!await sourceStream.HasEqualSha256HashAsync(upload.Hash))
+                if (!await sourceStream.HasEqualSha256HashAsync(upload.Hash, cancellationToken))
                 {
                     return TypedResults.Problem(
                         statusCode: StatusCodes.Status409Conflict,

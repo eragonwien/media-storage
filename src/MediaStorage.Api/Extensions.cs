@@ -14,6 +14,7 @@ using MediaStorage.Api.Features.Uploads.GetUploads;
 using MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Api.Features.Uploads.SetUploadContent;
+using MediaStorage.Shared;
 using MediaStorage.Shared.Common.Enums;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
@@ -97,18 +98,12 @@ public static class Extensions
 
     public static string? GetApiKeyName(this IConfiguration configuration, string? value) => configuration.GetValue<string>($"ApiKeys:{value}");
 
-    public static async Task<bool> HasEqualSha256HashAsync(this Stream stream, string hash)
+    public static async Task<bool> HasEqualSha256HashAsync(this Stream stream, string hash, CancellationToken cancellationToken = default)
     {
-        using var sha256 = SHA256.Create();
-        var hashBytes = await sha256.ComputeHashAsync(stream);
-        stream.Seek(0, SeekOrigin.Begin);
-
-        var compareHash = BitConverter.ToString(hashBytes).ToStandardHashString();
+        var compareHash = await stream.ComputeHashAsync(cancellationToken);
 
         return string.Equals(hash, compareHash, StringComparison.Ordinal);
     }
-
-    public static string ToStandardHashString(this string hash) => hash.Replace("-", string.Empty).ToLower(System.Globalization.CultureInfo.InvariantCulture);
 
     public static string Name(this ClaimsPrincipal user)
     {

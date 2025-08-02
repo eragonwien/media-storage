@@ -2,6 +2,7 @@ namespace MediaStorage.Api.Features.Uploads.CreateUpload;
 using FluentValidation;
 using MediaStorage.Api.Common.Entities;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared;
 using MediaStorage.Shared.Common.Enums;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using Microsoft.AspNetCore.Http.HttpResults;
