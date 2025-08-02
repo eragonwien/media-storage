@@ -1,6 +1,7 @@
 namespace MediaStorage.Api.Features.MediaFiles.GetMediaFileThumbnail;
 using MediaStorage.Api.Common.Entities;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
