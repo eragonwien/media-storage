@@ -1,5 +1,6 @@
 namespace MediaStorage.MobileApp;
 
+using MediaStorage.MobileApp.Components.Handlers;
 using MediaStorage.MobileApp.Components.Services;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
@@ -18,7 +19,7 @@ public static class MauiProgram
         builder.Services.AddMauiBlazorWebView();
 
         builder.Services.AddScoped<IUploadService, UploadService>();
-        builder.Services.AddHttpClient();
+        builder.Services.AddHttpClient("api").ConfigurePrimaryHttpMessageHandler(() => new DevHttpClientHandler());
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
