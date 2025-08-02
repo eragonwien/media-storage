@@ -2,21 +2,14 @@ using MediaStorage.Api;
 using MediaStorage.Api.Features.Storage.GetStorageOverview;
 using MediaStorage.Api.Middlewares;
 using MediaStorage.Api.Security;
-using MediaStorage.ServiceDefaults;
 using Microsoft.AspNetCore.Authentication;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddServiceDefaults();
+builder.AddWebServiceDefaults();
 builder.Services.AddOpenApi();
-
-// Services
-builder.Services.AddServices(builder.Configuration);
-
-// API Versioning
-builder.Services.AddVersioning();
 
 // Authentication
 builder.Services.AddAuthentication(Constants.Security.AuthenticationScheme.ApiKey)

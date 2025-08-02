@@ -2,6 +2,7 @@ namespace MediaStorage.MobileApp;
 
 using MediaStorage.MobileApp.Components.Handlers;
 using MediaStorage.MobileApp.Components.Services;
+using MediaStorage.ServiceDefaults;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 
@@ -15,11 +16,12 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts => fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"));
 
+        builder.AddServiceDefaults();
         builder.Services.AddMudServices();
         builder.Services.AddMauiBlazorWebView();
 
         builder.Services.AddScoped<IUploadService, UploadService>();
-        builder.Services.AddHttpClient("api").ConfigurePrimaryHttpMessageHandler(() => new DevHttpClientHandler());
+        builder.Services.AddHttpClient("api").ConfigurePrimaryHttpMessageHandler(() => new BypassSelfSignedServerCertificateHttpClientHandler());
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

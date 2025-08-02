@@ -1,5 +1,6 @@
 namespace MediaStorage.Api;
-using Asp.Versioning;
+using System.Security.Claims;
+using System.Threading.Channels;
 using FluentValidation;
 using MediaStorage.Api.Common.Entities;
 using MediaStorage.Api.Features.Categories.GetCategories;
@@ -14,52 +15,78 @@ using MediaStorage.Api.Features.Uploads.GetUploads;
 using MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Api.Features.Uploads.SetUploadContent;
+using MediaStorage.ServiceDefaults;
 using MediaStorage.Shared;
 using MediaStorage.Shared.Common.Enums;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Threading.Channels;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 
 public static class Extensions
 {
-    public static void AddServices(this IServiceCollection services, IConfiguration configuration)
+    public static TBuilder AddWebServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        // Channels
-        services.AddSingleton<MasterChannel>();
-        services.AddSingleton(Channel.CreateUnbounded<RemoveUploadDirectoryMessage>());
-        services.AddSingleton(Channel.CreateUnbounded<GenerateMediaThunmbnailMessage>());
+        builder.ConfigureOpenTelemetry();
 
-        // Database
-        services.AddMediaStorageDbContext(configuration.GetConnectionString("DefaultConnection")!);
+        builder.AddDefaultHealthChecks();
 
-        // Time provider
-        services.AddSingleton(TimeProvider.System);
+        builder.Services.AddServiceDiscovery();
 
-        // Validators
-        services.AddScoped<IValidator<CreateUploadRequest>, CreateUploadRequestValidator>();
-        services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
-        services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
-
-        // Workers
-        services.AddHostedService<MasterWorker>();
-        services.AddHostedService<RemoveUploadDirectoryWorker>();
-        services.AddHostedService<RemoveIdleUploadsWorker>();
-        services.AddHostedService<GenerateMediaThunmbnailWorker>();
-    }
-
-    public static void AddVersioning(this IServiceCollection services)
-    {
-        services.AddApiVersioning(options =>
+        builder.Services.ConfigureHttpClientDefaults(http =>
         {
-            options.ReportApiVersions = true;
-            options.AssumeDefaultVersionWhenUnspecified = false;
-            options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            // Turn on resilience by default
+            http.AddStandardResilienceHandler();
+
+            // Turn on service discovery by default
+            http.AddServiceDiscovery();
         });
 
-        services.AddEndpointsApiExplorer();
+        // Channels
+        builder.Services.AddSingleton<MasterChannel>();
+        builder.Services.AddSingleton(Channel.CreateUnbounded<RemoveUploadDirectoryMessage>());
+        builder.Services.AddSingleton(Channel.CreateUnbounded<GenerateMediaThunmbnailMessage>());
+
+        // Database
+        builder.Services.AddMediaStorageDbContext(builder.Configuration.GetConnectionString("DefaultConnection")!);
+
+        // Time provider
+        builder.Services.AddSingleton(TimeProvider.System);
+
+        // Validators
+        builder.Services.AddScoped<IValidator<CreateUploadRequest>, CreateUploadRequestValidator>();
+        builder.Services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
+        builder.Services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
+
+        // Workers
+        builder.Services.AddHostedService<MasterWorker>();
+        builder.Services.AddHostedService<RemoveUploadDirectoryWorker>();
+        builder.Services.AddHostedService<RemoveIdleUploadsWorker>();
+        builder.Services.AddHostedService<GenerateMediaThunmbnailWorker>();
+
+        return builder;
+    }
+
+    public static WebApplication MapDefaultEndpoints(this WebApplication app)
+    {
+        // Adding health checks endpoints to applications in non-development environments has security implications.
+        // See https://aka.ms/dotnet/aspire/healthchecks for details before enabling these endpoints in non-development environments.
+        if (app.Environment.IsDevelopment())
+        {
+            // All health checks must pass for app to be considered ready to accept traffic after starting
+            app.MapHealthChecks("/health");
+
+            // Only health checks tagged with the "live" tag must pass for app to be considered alive
+            app.MapHealthChecks("/alive", new HealthCheckOptions
+            {
+                Predicate = r => r.Tags.Contains("live")
+            });
+        }
+
+        return app;
     }
 
     public static void MapUploadsEndpoints(this IEndpointRouteBuilder builder)
@@ -299,5 +326,41 @@ public static class Extensions
         }
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
+    {
+        builder.Logging.AddOpenTelemetry(logging =>
+        {
+            logging.IncludeFormattedMessage = true;
+            logging.IncludeScopes = true;
+        });
+
+        builder.Services.AddOpenTelemetry()
+            .WithMetrics(metrics =>
+            {
+                metrics.AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddRuntimeInstrumentation();
+            })
+            .WithTracing(tracing =>
+            {
+                tracing.AddSource(builder.Environment.ApplicationName)
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation();
+            });
+
+        builder.AddOpenTelemetryExporters();
+
+        return builder;
+    }
+
+    private static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
+    {
+        builder.Services.AddHealthChecks()
+            // Add a default liveness check to ensure app is responsive
+            .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
+
+        return builder;
     }
 }

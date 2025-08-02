@@ -69,6 +69,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MediaStorage.ServiceDefaults\MediaStorage.ServiceDefaults.csproj" />
     <ProjectReference Include="..\MediaStorage.Shared\MediaStorage.Shared.csproj" />
   </ItemGroup>
 
