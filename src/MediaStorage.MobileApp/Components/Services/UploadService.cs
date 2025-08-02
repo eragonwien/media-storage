@@ -1,6 +1,7 @@
 namespace MediaStorage.MobileApp.Components.Services;
 
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using MediaStorage.Shared;
@@ -18,7 +19,7 @@ internal sealed class UploadService : IUploadService
 
     public UploadService(IHttpClientFactory httpClientFactory)
     {
-        this.HttpClient = httpClientFactory.CreateClient();
+        this.HttpClient = httpClientFactory.CreateClient("api");
         this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
         this.HttpClient.DefaultRequestHeaders.Add("X-API-KEY", "xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ");
     }
@@ -52,7 +53,7 @@ internal sealed class UploadService : IUploadService
 
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
 
-        var upload = JsonSerializer.Deserialize<CreateUploadResponse>(responseContent) ?? throw new InvalidOperationException("Failed to deserialize upload response.");
+        var upload = responseContent.Deserialize<CreateUploadResponse>() ?? throw new InvalidOperationException("Failed to deserialize upload response.");
 
         return upload;
     }
@@ -60,15 +61,17 @@ internal sealed class UploadService : IUploadService
     private async Task SetUploadContentAsync(int uploadId, string name, MemoryStream stream, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/uploads/{uploadId}/content");
-
         using var content = new MultipartFormDataContent();
+        using var streamContent = new StreamContent(stream);
+        streamContent.Headers.ContentType = new MediaTypeHeaderValue(name.GetContentType());
 
-        content.Add(
-            new StreamContent(stream),
-            name: name,
-            fileName: name);
+        content.Add(streamContent, name: "file", fileName: name);
+        request.Content = content;
 
         using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+
+        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+
         response.EnsureSuccessStatusCode();
     }
 
