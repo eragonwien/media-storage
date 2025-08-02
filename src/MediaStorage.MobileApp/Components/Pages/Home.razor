@@ -14,10 +14,9 @@
 							<MudFileUpload T="IReadOnlyList<IBrowserFile>"
 										   FilesChanged="OnFilesChanged"
 										   Disabled="@uploadInProgress"
-										   Class="mt-4" Multiple="true"
+										   Class="mt-4"
 										   Accept="image/*,video/*,audio/*"
-										   MaximumFileCount="10"
-										   HideInput="true">
+										   MaximumFileCount="10">
 								<ActivatorContent>
 									<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
 										<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Disabled="@uploadInProgress">
