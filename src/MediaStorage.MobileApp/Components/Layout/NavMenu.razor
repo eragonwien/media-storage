@@ -1,6 +1,9 @@
+@implements IDisposable
+@inject NavigationManager NavManager
+
 <MudAppBar Elevation="1">
 	<MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => ToggleDrawer())" />
-	<MudText Typo="Typo.h5" Class="ml-3">Media Storage</MudText>
+	<MudText Typo="Typo.h5" Class="ml-3">@title</MudText>
 	<MudSpacer />
 </MudAppBar>
 
@@ -15,8 +18,48 @@
 		<MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">Settings</MudNavLink>
 	</MudNavMenu>
 </MudDrawer>
-@code {
-    bool open = false;
 
-    void ToggleDrawer() => open = !open;
+@code {
+	private bool open = false;
+	private string title = "Media Storage"; // Default title
+
+	void ToggleDrawer() => open = !open;
+
+	protected override void OnInitialized()
+	{
+		// Subscribe to the location changed event to update the title
+		NavManager.LocationChanged += OnLocationChanged;
+
+		// Set the initial title
+		UpdateTitle(NavManager.Uri);
+	}
+
+	private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+	{
+		UpdateTitle(e.Location);
+		StateHasChanged();
+	}
+
+	private void UpdateTitle(string uri)
+	{
+		var url = new Uri(uri);
+		var path = url.AbsolutePath;
+
+		// Use a switch statement to set the title based on the path
+		title = path switch
+		{
+			"/upload" => "Upload",
+			"/my-media" => "My Media",
+			"/shared" => "Shared",
+			"/settings" => "Settings",
+			_ => "Media Storage" // Fallback title for other pages
+		};
+		StateHasChanged();
+	}
+
+	// Must dispose of the event handler to prevent memory leaks
+	public void Dispose()
+	{
+		NavManager.LocationChanged -= OnLocationChanged;
+	}
 }
