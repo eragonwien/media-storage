@@ -16,7 +16,7 @@
 										   Disabled="@uploadInProgress"
 										   Class="mt-4"
 										   Accept="image/*,video/*,audio/*"
-										   MaximumFileCount="10">
+										   MaximumFileCount="9999999">
 								<ActivatorContent>
 									@if (uploadInProgress)
 									{
@@ -102,6 +102,12 @@
 			StateHasChanged();
 
 			await Task.Delay(500);
+		}
+		catch (Exception ex)
+		{
+			// Handle exceptions (e.g., show a notification)
+			Console.Error.WriteLine($"Error uploading files: {ex.Message}");
+			throw;
 		}
 		finally
 		{
