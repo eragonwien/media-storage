@@ -29,10 +29,12 @@
 		}
 
 		var dialogState = new UploadFileUploadDialogState();
+		var cancellationTokenSource = new CancellationTokenSource();
 
 		var parameters = new DialogParameters
 		{
-			{ "State", dialogState }
+			{ "State", dialogState },
+			{ "CancellationTokenSource", cancellationTokenSource }
 		};
 
 		var dialogOptions = new DialogOptions
@@ -60,9 +62,10 @@
 					continue;
 				}
 
-				// Upload the file to the backend server
-				await this.UploadPageService.UploadFileAsync(file);
+				cancellationTokenSource.Token.ThrowIfCancellationRequested();
 
+				// Upload the file to the backend server
+				await this.UploadPageService.UploadFileAsync(file, cancellationTokenSource.Token);
 
 				// Update the dialog state with progress
 				uploadedFilesCount++;
@@ -80,6 +83,15 @@
 				message: "All files uploaded successfully!",
 				progress: 100.0,
 				isCompleted: true);
+		}
+		catch (OperationCanceledException)
+		{
+			// Handle cancellation
+			dialogState.UpdateState(
+				message: "Upload cancelled.",
+				progress: dialogState.Progress, // Keep the last progress value
+				isCompleted: true);
+			Console.WriteLine("Upload cancelled by user.");
 		}
 		catch (Exception ex)
 		{
