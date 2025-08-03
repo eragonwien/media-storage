@@ -1,0 +1,83 @@
+@inject IUploadService UploadService
+
+<MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
+	<MudCardContent>
+		<MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Style="font-size: 6rem; opacity: 0.6;" />
+		<MudText Typo="Typo.h6" Class="mt-2">Drop your media files here</MudText>
+
+		<MudFileUpload T="IReadOnlyList<IBrowserFile>"
+					   FilesChanged="OnFilesChanged"
+					   Disabled="@uploadInProgress"
+					   Class="mt-4"
+					   Accept="image/*,video/*,audio/*"
+					   MaximumFileCount="9999999">
+			<ActivatorContent>
+				@if (uploadInProgress)
+				{
+					<MudProgressLinear Color="Color.Primary" Rounded="true" Striped="true" Size="Size.Large" Value="@uploadProgress" Class="mt-2" />
+				}
+				else
+				{
+					<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
+						Select Files
+					</MudButton>
+				}
+			</ActivatorContent>
+		</MudFileUpload>
+	</MudCardContent>
+</MudCard>
+@code {
+	private bool uploadInProgress = false;
+	private double uploadProgress = 0.0;
+	private double totalFilesCount = 0;
+	private double uploadedFilesCount = 0;
+
+	private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
+	{
+		if (files is null)
+		{
+			return;
+		}
+
+		uploadInProgress = true;
+		totalFilesCount = files.Count;
+		uploadedFilesCount = 0.0;
+		uploadProgress = 0.0;
+		StateHasChanged();
+
+		try
+		{
+			foreach (var file in files)
+			{
+				if (file == null)
+				{
+					continue;
+				}
+
+				await this.UploadService.UploadFileAsync(file);
+
+				uploadedFilesCount++;
+				uploadProgress = uploadedFilesCount / totalFilesCount * 100;
+				uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
+				uploadProgress = Math.Min(uploadProgress, 100.0);
+				StateHasChanged();
+			}
+
+			uploadProgress = 100.0;
+			StateHasChanged();
+
+			await Task.Delay(500);
+		}
+		catch (Exception ex)
+		{
+			// Handle exceptions (e.g., show a notification)
+			Console.Error.WriteLine($"Error uploading files: {ex.Message}");
+			throw;
+		}
+		finally
+		{
+			uploadInProgress = false;
+			StateHasChanged();
+		}
+	}
+}

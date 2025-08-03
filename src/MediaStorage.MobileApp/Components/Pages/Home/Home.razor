@@ -1,0 +1,18 @@
+@page "/"
+@inject IUploadService UploadService
+
+<MudGrid>
+	<MudItem xs="12">
+		<MudPaper Class="pa-4" Elevation="2">
+			<MudGrid>
+				<MudItem xs="12" lg="8">
+					<HomeFileUpload />
+				</MudItem>
+
+				<MudItem xs="12" lg="4">
+					<HomeRecentUploads />
+				</MudItem>
+			</MudGrid>
+		</MudPaper>
+	</MudItem>
+</MudGrid>
