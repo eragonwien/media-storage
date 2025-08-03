@@ -45,7 +45,6 @@ public static class CreateUploadEndpoint
                     Guid = uploadGuid,
                     OriginalPath = path,
                     Path = Path.Combine(configuration.UploadBaseDirectory(), uploadGuid.ToString("D"), filename),
-                    Hash = string.Empty,
                     FileName = filename,
                     Extension = Path.GetExtension(path),
                     State = UploadState.Initialized,

@@ -15,9 +15,9 @@ namespace MediaStorage.Server.Api.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.2");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.0-preview.6.25358.103");
 
-            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.Category", b =>
+            modelBuilder.Entity("MediaStorage.Api.Common.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -34,7 +34,7 @@ namespace MediaStorage.Server.Api.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
-            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.MediaFile", b =>
+            modelBuilder.Entity("MediaStorage.Api.Common.Entities.MediaFile", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -78,7 +78,7 @@ namespace MediaStorage.Server.Api.Migrations
                     b.ToTable("MediaFiles", (string)null);
                 });
 
-            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.Upload", b =>
+            modelBuilder.Entity("MediaStorage.Api.Common.Entities.Upload", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -105,7 +105,6 @@ namespace MediaStorage.Server.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Hash")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("MediaFileId")
@@ -139,9 +138,9 @@ namespace MediaStorage.Server.Api.Migrations
                     b.ToTable("Uploads", (string)null);
                 });
 
-            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.MediaFile", b =>
+            modelBuilder.Entity("MediaStorage.Api.Common.Entities.MediaFile", b =>
                 {
-                    b.HasOne("MediaStorage.Server.Api.Common.Entities.Category", "Category")
+                    b.HasOne("MediaStorage.Api.Common.Entities.Category", "Category")
                         .WithMany("MediaFiles")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -150,15 +149,15 @@ namespace MediaStorage.Server.Api.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.Upload", b =>
+            modelBuilder.Entity("MediaStorage.Api.Common.Entities.Upload", b =>
                 {
-                    b.HasOne("MediaStorage.Server.Api.Common.Entities.Category", "Category")
+                    b.HasOne("MediaStorage.Api.Common.Entities.Category", "Category")
                         .WithMany("Uploads")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("MediaStorage.Server.Api.Common.Entities.MediaFile", "MediaFile")
+                    b.HasOne("MediaStorage.Api.Common.Entities.MediaFile", "MediaFile")
                         .WithMany()
                         .HasForeignKey("MediaFileId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -168,7 +167,7 @@ namespace MediaStorage.Server.Api.Migrations
                     b.Navigation("MediaFile");
                 });
 
-            modelBuilder.Entity("MediaStorage.Server.Api.Common.Entities.Category", b =>
+            modelBuilder.Entity("MediaStorage.Api.Common.Entities.Category", b =>
                 {
                     b.Navigation("MediaFiles");
 

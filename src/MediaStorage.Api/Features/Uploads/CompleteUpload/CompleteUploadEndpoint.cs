@@ -40,6 +40,14 @@ public static class CompleteUploadEndpoint
                         detail: $"Upload '{id}' currently has state '{upload.State}' and cannot be marked as completed.");
                 }
 
+                if (string.IsNullOrEmpty(upload.Hash))
+                {
+                    return TypedResults.Problem(
+                        statusCode: StatusCodes.Status409Conflict,
+                        title: "Bad Request",
+                        detail: $"Upload '{id}' does not have any hash values and cannot be marked as completed.");
+                }
+
                 // If the uploaded already exists, mark upload as a duplication & not creating new media file.
                 var duplicateMediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Hash == upload.Hash, cancellationToken);
 

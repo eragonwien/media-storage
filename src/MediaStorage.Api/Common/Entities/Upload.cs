@@ -14,7 +14,7 @@ public sealed class Upload
 
     public required string OriginalPath { get; init; }
 
-    public required string Hash { get; set; }
+    public string? Hash { get; set; }
 
     public required string FileName { get; init; }
 
@@ -51,7 +51,6 @@ public sealed class Upload
 
             builder.Property(x => x.Path).IsRequired();
             builder.Property(x => x.OriginalPath).IsRequired();
-            builder.Property(x => x.Hash).IsRequired();
             builder.Property(x => x.FileName).IsRequired();
             builder.Property(x => x.Extension).IsRequired();
             builder.Property(x => x.CategoryId).IsRequired();
