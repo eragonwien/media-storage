@@ -20,12 +20,7 @@
 								<ActivatorContent>
 									@if (uploadInProgress)
 									{
-										<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-											<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Disabled="true">
-												Select Files
-											</MudButton>
-											<MudText>@uploadProgress %</MudText>
-										</MudStack>
+										<MudProgressLinear Color="Color.Primary" Rounded="true" Striped="true" Size="Size.Large" Value="@uploadProgress" Class="mt-2" />
 									}
 									else
 									{
@@ -62,6 +57,8 @@
 @code {
 	private bool uploadInProgress = false;
 	private double uploadProgress = 0.0;
+	private double totalFilesCount = 0;
+	private double uploadedFilesCount = 0;
 
 	private List<MediaFile> _recentUploads = new List<MediaFile>
 	{
@@ -78,6 +75,8 @@
 		}
 
 		uploadInProgress = true;
+		totalFilesCount = files.Count;
+		uploadedFilesCount = 0.0;
 		uploadProgress = 0.0;
 		StateHasChanged();
 
@@ -92,7 +91,8 @@
 
 				await this.UploadService.UploadFileAsync(file);
 
-				uploadProgress += 100.0 / files.Count;
+				uploadedFilesCount++;
+				uploadProgress = uploadedFilesCount / totalFilesCount * 100;
 				uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
 				uploadProgress = Math.Min(uploadProgress, 100.0);
 				StateHasChanged();
