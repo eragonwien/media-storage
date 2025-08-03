@@ -9,5 +9,5 @@ internal interface IHomePageService
 
     public Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default);
 
-    private string GetThumbnailUrl(Guid uploadGuid);
+    public Task<byte[]> GetThumbnailBytesAsync(Guid uploadGuid, CancellationToken cancellationToken = default);
 }

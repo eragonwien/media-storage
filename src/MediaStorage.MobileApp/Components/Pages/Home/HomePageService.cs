@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using MediaStorage.Shared;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
@@ -41,6 +42,23 @@ internal sealed class HomePageService : IHomePageService
         var uploads = responseContent.Deserialize<List<GetUploadsResponseItem>>() ?? throw new InvalidOperationException("Failed to deserialize get uploads response.");
 
         return uploads;
+    }
+
+    public async Task<byte[]> GetThumbnailBytesAsync(Guid uploadGuid, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/mediafileThumbnails/{uploadGuid}");
+
+        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var responseContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+
+        return responseContent;
+    }
+
+    public string GetThumbnailUrl(Guid uploadGuid)
+    {
+        return $"{this.HttpClient.BaseAddress}api/mediafileThumbnails/{uploadGuid}";
     }
 
     private async Task<CreateUploadResponse> CreateUploadAsync(string name, CancellationToken cancellationToken = default)

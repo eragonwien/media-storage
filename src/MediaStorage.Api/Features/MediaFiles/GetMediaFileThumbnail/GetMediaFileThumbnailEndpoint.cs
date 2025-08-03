@@ -64,7 +64,6 @@ public static class GetMediaFileThumbnailEndpoint
                 return TypedResults.PhysicalFile(
                     thumbnailFile.FullName,
                     contentType: thumbnailFile.Name.GetContentType(),
-                    fileDownloadName: thumbnailFile.Name,
                     enableRangeProcessing: true);
             })
             .Produces(StatusCodes.Status200OK)
@@ -72,7 +71,7 @@ public static class GetMediaFileThumbnailEndpoint
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
-            .AllowAnonymous()
+            .RequireAuthorization()
             .WithOpenApi();
     }
 
