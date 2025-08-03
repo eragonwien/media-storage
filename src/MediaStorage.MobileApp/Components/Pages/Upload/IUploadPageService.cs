@@ -1,9 +1,9 @@
-namespace MediaStorage.MobileApp.Components.Pages.Home;
+namespace MediaStorage.MobileApp.Components.Pages.Upload;
 
 using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Components.Forms;
 
-internal interface IHomePageService
+internal interface IUploadPageService
 {
     public Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default);
 

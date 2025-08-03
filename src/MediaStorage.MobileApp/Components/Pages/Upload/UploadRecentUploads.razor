@@ -1,0 +1,87 @@
+@using MediaStorage.Shared
+@inject IUploadPageService UploadPageService
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+    <MudText Typo="Typo.h6">Recent Uploads</MudText>
+    <MudIconButton Icon="@Icons.Material.Filled.Refresh" 
+                   Size="Size.Small" 
+                   Color="Color.Inherit" 
+                   Variant="Variant.Text"
+                   OnClick="LoadRecentUploadsAsync"
+                   Disabled="@isLoading" />
+</MudStack>
+<MudDivider Class="my-2" />
+
+@if (isLoading)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="py-4">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Typo="Typo.body1" Class="text-center">Loading recent uploads...</MudText>
+    </MudStack>
+}
+else if (recentUploads.Any())
+{
+	<MudList Dense="true" T="IReadOnlyList<MediaFile>">
+        @foreach (var recentFile in recentUploads)
+        {
+            <MudListItem>
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudImage Src="@recentFile.ImageSource" Alt="Thumbnail" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
+                    <MudText>@recentFile.Name</MudText>
+                </MudStack>
+            </MudListItem>
+        }
+    </MudList>
+}
+else
+{
+    <MudStack AlignItems="AlignItems.Center" Class="py-4">
+        <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Large" Color="Color.Surface" />
+        <MudText Typo="Typo.body1" Class="text-center">No recent uploads to display.</MudText>
+        <MudText Typo="Typo.body2" Class="text-center">Your uploaded files will appear here.</MudText>
+    </MudStack>
+}
+
+@code {
+    private List<MediaFile> recentUploads = [];
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRecentUploadsAsync();
+    }
+
+    private async Task LoadRecentUploadsAsync()
+    {
+        isLoading = true;
+        StateHasChanged(); // Immediately show the loading indicator
+
+        recentUploads.Clear(); // Clear the list before fetching new data
+
+		var uploads = await UploadPageService.GetRecentUploadsAsync();
+
+        foreach (var upload in uploads)
+        {
+            try
+            {
+                var imageBytes = await UploadPageService.GetThumbnailBytesAsync(upload.Guid);
+
+                if (imageBytes != null && imageBytes.Length > 0)
+                {
+                    var base64String = Convert.ToBase64String(imageBytes);
+                    var imageSource = $"data:image/jpeg;base64,{base64String}";
+                    recentUploads.Add(new MediaFile(upload.Name, imageSource));
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error for a specific image, but continue with the others
+                Console.WriteLine($"Error loading thumbnail for {upload.Name}: {ex.Message}");
+            }
+        }
+
+        isLoading = false;
+    }
+
+    private record MediaFile(string Name, string ImageSource);
+}

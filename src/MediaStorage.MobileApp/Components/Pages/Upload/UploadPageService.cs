@@ -1,4 +1,4 @@
-namespace MediaStorage.MobileApp.Components.Pages.Home;
+namespace MediaStorage.MobileApp.Components.Pages.Upload;
 
 using System.Collections.Generic;
 using System.Net.Http;
@@ -11,11 +11,11 @@ using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Components.Forms;
 
-internal sealed class HomePageService : IHomePageService
+internal sealed class UploadPageService : IUploadPageService
 {
     private HttpClient HttpClient { get; }
 
-    public HomePageService(IHttpClientFactory httpClientFactory)
+    public UploadPageService(IHttpClientFactory httpClientFactory)
     {
         this.HttpClient = httpClientFactory.CreateClient("api");
         this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
