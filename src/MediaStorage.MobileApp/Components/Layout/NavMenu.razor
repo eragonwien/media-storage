@@ -1,63 +1,53 @@
 @implements IDisposable
 @inject NavigationManager NavManager
 
-<MudAppBar Elevation="1">
-	<MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => ToggleDrawer())" />
-	<MudText Typo="Typo.h5" Class="ml-3">@title</MudText>
+<MudAppBar Bottom="true" Fixed="true" Elevation="1">
+	<MudIconButton Icon="@Icons.Material.Filled.Home"
+				   Color="Color.Inherit"
+				   Class="ml-3"
+				   Size="@GetNavSize("/upload")"
+				   OnClick="@(() => NavManager.NavigateTo("/upload"))" />
 	<MudSpacer />
+	<MudIconButton Icon="@Icons.Material.Filled.PermMedia"
+				   Color="Color.Inherit"
+				   Size="@GetNavSize("/media")"
+				   OnClick="@(() => NavManager.NavigateTo("/media"))" />
+	<MudSpacer />
+	<MudIconButton Icon="@Icons.Material.Filled.Share"
+				   Color="Color.Inherit"
+				   Size="@GetNavSize("/shared")"
+				   OnClick="@(() => NavManager.NavigateTo("/shared"))" />
+	<MudSpacer />
+	<MudIconButton Icon="@Icons.Material.Filled.Settings"
+				   Color="Color.Inherit"
+				   Size="@GetNavSize("/settings")"
+				   OnClick="@(() => NavManager.NavigateTo("/settings"))" />
 </MudAppBar>
 
-<MudDrawer @bind-Open="@open" Elevation="2">
-	<MudDrawerHeader>
-		<MudText Typo="Typo.h6">Navigation</MudText>
-	</MudDrawerHeader>
-	<MudNavMenu Bordered="true" Color="Color.Primary" Dense="true">
-		<MudNavLink Href="/upload" Icon="@Icons.Material.Filled.CloudUpload" Match="NavLinkMatch.All">Upload</MudNavLink>
-		<MudNavLink Href="/my-media" Icon="@Icons.Material.Filled.PermMedia">My Media</MudNavLink>
-		<MudNavLink Href="/shared" Icon="@Icons.Material.Filled.Share">Shared</MudNavLink>
-		<MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">Settings</MudNavLink>
-	</MudNavMenu>
-</MudDrawer>
-
 @code {
-	private bool open = false;
-	private string title = "Media Storage"; // Default title
-
-	void ToggleDrawer() => open = !open;
-
 	protected override void OnInitialized()
 	{
-		// Subscribe to the location changed event to update the title
 		NavManager.LocationChanged += OnLocationChanged;
-
-		// Set the initial title
-		UpdateTitle(NavManager.Uri);
 	}
 
-	private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+	private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
 	{
-		UpdateTitle(e.Location);
 		StateHasChanged();
 	}
 
-	private void UpdateTitle(string uri)
+	private Size GetNavSize(string path)
 	{
-		var url = new Uri(uri);
-		var path = url.AbsolutePath;
+		var currentPath = new Uri(NavManager.Uri).AbsolutePath;
 
-		// Use a switch statement to set the title based on the path
-		title = path switch
+		if (currentPath.Equals("/", StringComparison.Ordinal) && path.Equals("/upload", StringComparison.Ordinal))
 		{
-			"/upload" => "Upload",
-			"/my-media" => "My Media",
-			"/shared" => "Shared",
-			"/settings" => "Settings",
-			_ => "Media Storage" // Fallback title for other pages
-		};
-		StateHasChanged();
+			return Size.Large;
+		}
+
+		// Return a larger size for the active path
+		return currentPath.Equals(path, StringComparison.OrdinalIgnoreCase) ? Size.Large : Size.Small;
 	}
 
-	// Must dispose of the event handler to prevent memory leaks
 	public void Dispose()
 	{
 		NavManager.LocationChanged -= OnLocationChanged;
