@@ -2,6 +2,7 @@ namespace MediaStorage.MobileApp.Components.Services;
 
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Text.Json;
 using MediaStorage.Shared;
@@ -55,7 +56,7 @@ internal sealed class UploadService : IUploadService
     private async Task SetUploadContentAsync(int uploadId, IBrowserFile file, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/uploads/{uploadId}/content");
-        using var stream = file.OpenReadStream(cancellationToken: cancellationToken);
+        using var stream = file.OpenReadStream(Constants.MaxAllowedStreamSize, cancellationToken: cancellationToken);
         using var content = new MultipartFormDataContent();
         using var streamContent = new StreamContent(stream);
         streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.Name.GetContentType());
