@@ -1,0 +1,13 @@
+namespace MediaStorage.MobileApp.Components.Pages.Home;
+
+using MediaStorage.Shared.Features.Uploads.GetUploads;
+using Microsoft.AspNetCore.Components.Forms;
+
+internal interface IHomePageService
+{
+    public Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default);
+
+    public Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default);
+
+    private string GetThumbnailUrl(Guid uploadGuid);
+}

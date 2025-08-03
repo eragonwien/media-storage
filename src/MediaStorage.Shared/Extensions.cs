@@ -4,7 +4,7 @@ using System.Text.Json;
 
 public static class Extensions
 {
-    private static readonly JsonSerializerOptions JsonSerializerOptions = new()
+    private static readonly JsonSerializerOptions JsonDeserializationOptions = new()
     {
         AllowTrailingCommas = true,
         PropertyNameCaseInsensitive = true,
@@ -13,7 +13,7 @@ public static class Extensions
 
     public static T? Deserialize<T>(this string json)
     {
-        return JsonSerializer.Deserialize<T>(json, JsonSerializerOptions);
+        return JsonSerializer.Deserialize<T>(json, JsonDeserializationOptions);
     }
 
     public static string GetContentType(this string path) => Path.GetExtension(path).ToLowerInvariant() switch

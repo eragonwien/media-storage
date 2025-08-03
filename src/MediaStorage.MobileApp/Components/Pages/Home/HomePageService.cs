@@ -1,24 +1,20 @@
-namespace MediaStorage.MobileApp.Components.Services;
+namespace MediaStorage.MobileApp.Components.Pages.Home;
 
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Reflection.Metadata;
 using System.Text;
 using System.Text.Json;
 using MediaStorage.Shared;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
+using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Components.Forms;
 
-internal interface IUploadService
-{
-    public Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default);
-}
-
-internal sealed class UploadService : IUploadService
+internal sealed class HomePageService : IHomePageService
 {
     private HttpClient HttpClient { get; }
 
-    public UploadService(IHttpClientFactory httpClientFactory)
+    public HomePageService(IHttpClientFactory httpClientFactory)
     {
         this.HttpClient = httpClientFactory.CreateClient("api");
         this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
@@ -31,6 +27,20 @@ internal sealed class UploadService : IUploadService
 
         await this.SetUploadContentAsync(upload.Id, file, cancellationToken);
         await this.CompleteUploadAsync(upload.Id, cancellationToken);
+    }
+
+    public async Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?limit=5");
+
+        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        var uploads = responseContent.Deserialize<List<GetUploadsResponseItem>>() ?? throw new InvalidOperationException("Failed to deserialize get uploads response.");
+
+        return uploads;
     }
 
     private async Task<CreateUploadResponse> CreateUploadAsync(string name, CancellationToken cancellationToken = default)

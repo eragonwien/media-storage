@@ -1,7 +1,7 @@
 namespace MediaStorage.MobileApp;
 
 using MediaStorage.MobileApp.Components.Handlers;
-using MediaStorage.MobileApp.Components.Services;
+using MediaStorage.MobileApp.Components.Pages.Home;
 using MediaStorage.ServiceDefaults;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
@@ -20,7 +20,7 @@ public static class MauiProgram
         builder.Services.AddMudServices();
         builder.Services.AddMauiBlazorWebView();
 
-        builder.Services.AddScoped<IUploadService, UploadService>();
+        builder.Services.AddScoped<IHomePageService, HomePageService>();
         builder.Services.AddHttpClient("api").ConfigurePrimaryHttpMessageHandler(() => new BypassSelfSignedServerCertificateHttpClientHandler());
 
 #if DEBUG
