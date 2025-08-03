@@ -1,0 +1,56 @@
+@using System.Threading.Tasks
+
+<MudDialog>
+	<TitleContent>
+		<MudText Typo="Typo.h6">
+			<MudIcon Icon="@Icons.Material.Filled.CloudUpload" Class="mr-3" />
+			Uploading Files
+		</MudText>
+	</TitleContent>
+	<DialogContent>
+		@if (IsCompleted)
+		{
+			<MudText>Upload completed!</MudText>
+			<MudText>@Message</MudText>
+		}
+		else
+		{
+			<MudText>@Message</MudText>
+			<MudProgressLinear Color="Color.Primary" Rounded="true" Striped="true" Size="Size.Large" Value="@Progress" Class="mt-2" />
+			<MudText Class="mt-2">@Math.Round(Progress, 0)% Complete</MudText>
+		}
+	</DialogContent>
+	<DialogActions>
+		@if (IsCompleted)
+		{
+			<MudButton Color="Color.Primary" OnClick="CloseDialog">Close</MudButton>
+		}
+		else
+		{
+			<MudButton Color="Color.Secondary" OnClick="CancelUpload">Cancel</MudButton>
+		}
+	</DialogActions>
+</MudDialog>
+
+@code {
+	[CascadingParameter]
+	IMudDialogInstance? MudDialog { get; set; }
+
+	[Parameter]
+	public double Progress { get; set; }
+
+	[Parameter]
+	public string Message { get; set; } = "Processing...";
+
+	[Parameter]
+	public bool IsCompleted { get; set; } = false;
+
+	private void CloseDialog() => this.MudDialog?.Close(DialogResult.Ok(true));
+
+	private void CancelUpload()
+	{
+		// Implement cancellation logic here
+		// For example, you could use a CancellationTokenSource
+		this.MudDialog?.Cancel();
+	}
+}

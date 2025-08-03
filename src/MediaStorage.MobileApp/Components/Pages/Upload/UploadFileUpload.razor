@@ -1,3 +1,4 @@
+@inject IDialogService DialogService
 @inject IUploadPageService UploadPageService
 
 <MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
@@ -34,50 +35,66 @@
 
 	private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
 	{
-		if (files is null)
+		if (files is null || files.Count == 0)
 		{
 			return;
 		}
 
-		uploadInProgress = true;
-		totalFilesCount = files.Count;
-		uploadedFilesCount = 0.0;
-		uploadProgress = 0.0;
-		StateHasChanged();
-
-		try
+		var parameters = new DialogParameters<UploadFileUploadDialogState>
 		{
-			foreach (var file in files)
-			{
-				if (file == null)
-				{
-					continue;
-				}
+			{ x => x.Progress, 0.0 },
+			{ x => x.Message, "Starting upload..." },
+			{ x => x.IsCompleted, false }
+		};
 
-				await this.UploadPageService.UploadFileAsync(file);
-
-				uploadedFilesCount++;
-				uploadProgress = uploadedFilesCount / totalFilesCount * 100;
-				uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
-				uploadProgress = Math.Min(uploadProgress, 100.0);
-				StateHasChanged();
-			}
-
-			uploadProgress = 100.0;
-			StateHasChanged();
-
-			await Task.Delay(500);
-		}
-		catch (Exception ex)
+		var dialogOptions = new DialogOptions
 		{
-			// Handle exceptions (e.g., show a notification)
-			Console.Error.WriteLine($"Error uploading files: {ex.Message}");
-			throw;
-		}
-		finally
-		{
-			uploadInProgress = false;
-			StateHasChanged();
-		}
+			CloseOnEscapeKey = false,
+			BackdropClick = false,
+		};
+
+		// Show the dialog
+		await this.DialogService.ShowAsync<UploadFileUploadDialog>("", dialogOptions);
+
+		// uploadInProgress = true;
+		// totalFilesCount = files.Count;
+		// uploadedFilesCount = 0.0;
+		// uploadProgress = 0.0;
+		// StateHasChanged();
+
+		// try
+		// {
+		// 	foreach (var file in files)
+		// 	{
+		// 		if (file == null)
+		// 		{
+		// 			continue;
+		// 		}
+
+		// 		await this.UploadPageService.UploadFileAsync(file);
+
+		// 		uploadedFilesCount++;
+		// 		uploadProgress = uploadedFilesCount / totalFilesCount * 100;
+		// 		uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
+		// 		uploadProgress = Math.Min(uploadProgress, 100.0);
+		// 		StateHasChanged();
+		// 	}
+
+		// 	uploadProgress = 100.0;
+		// 	StateHasChanged();
+
+		// 	await Task.Delay(500);
+		// }
+		// catch (Exception ex)
+		// {
+		// 	// Handle exceptions (e.g., show a notification)
+		// 	Console.Error.WriteLine($"Error uploading files: {ex.Message}");
+		// 	throw;
+		// }
+		// finally
+		// {
+		// 	uploadInProgress = false;
+		// 	StateHasChanged();
+		// }
 	}
 }
