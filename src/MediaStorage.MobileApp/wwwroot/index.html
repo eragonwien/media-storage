@@ -7,12 +7,39 @@
   <base href="/" />
   <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
   <link rel="icon" href="data:,">
+
+  <style>
+    /* This CSS block is the key to centering the content */
+    html, body, #app {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #app {
+      display: flex;
+      justify-content: center; /* Centers horizontally */
+      align-items: center; /* Centers vertically */
+      background-color: #ffffff; /* Optional: Sets a background color */
+    }
+
+      /* Responsive scaling for the image */
+      #loading-img {
+        max-width: 50vmin;
+        max-height: 50vmin;
+        width: auto;
+        height: auto;
+      }
+  </style>
 </head>
 
 <body>
-  <div id="app">Loading...</div>
+  <div id="app">
+    <img id="loading-img" src="images/loading.gif" alt="Loading" style="max-width: 50%; max-height: 50%;" />
+  </div>
+
   <script src="_framework/blazor.webview.js" autostart="false"></script>
   <script src="_content/MudBlazor/MudBlazor.min.js"></script>
 </body>
-
 </html>
