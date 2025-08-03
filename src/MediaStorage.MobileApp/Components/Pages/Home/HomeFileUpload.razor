@@ -1,4 +1,4 @@
-@inject IUploadService UploadService
+@inject IHomePageService HomePageService
 
 <MudCard Outlined="true" Class="pa-4 pa-sm-8 text-center" Style="border: 2px dashed #ddd;">
 	<MudCardContent>
@@ -54,7 +54,7 @@
 					continue;
 				}
 
-				await this.UploadService.UploadFileAsync(file);
+				await this.HomePageService.UploadFileAsync(file);
 
 				uploadedFilesCount++;
 				uploadProgress = uploadedFilesCount / totalFilesCount * 100;
