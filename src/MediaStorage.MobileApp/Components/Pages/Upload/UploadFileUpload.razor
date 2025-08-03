@@ -7,32 +7,20 @@
 		<MudText Typo="Typo.h6" Class="mt-2">Drop your media files here</MudText>
 
 		<MudFileUpload T="IReadOnlyList<IBrowserFile>"
-					   FilesChanged="OnFilesChanged"
-					   Disabled="@uploadInProgress"
-					   Class="mt-4"
-					   Accept="image/*,video/*,audio/*"
-					   MaximumFileCount="9999999">
+					     FilesChanged="OnFilesChanged"
+					     Class="mt-4"
+					     Accept="image/*,video/*,audio/*"
+					     MaximumFileCount="9999999">
 			<ActivatorContent>
-				@if (uploadInProgress)
-				{
-					<MudProgressLinear Color="Color.Primary" Rounded="true" Striped="true" Size="Size.Large" Value="@uploadProgress" Class="mt-2" />
-				}
-				else
-				{
-					<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
-						Select Files
-					</MudButton>
-				}
+				<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2">
+					Select Files
+				</MudButton>
 			</ActivatorContent>
 		</MudFileUpload>
 	</MudCardContent>
 </MudCard>
-@code {
-	private bool uploadInProgress = false;
-	private double uploadProgress = 0.0;
-	private double totalFilesCount = 0;
-	private double uploadedFilesCount = 0;
 
+@code {
 	private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
 	{
 		if (files is null || files.Count == 0)
@@ -40,11 +28,11 @@
 			return;
 		}
 
-		var parameters = new DialogParameters<UploadFileUploadDialogState>
+		var dialogState = new UploadFileUploadDialogState();
+
+		var parameters = new DialogParameters
 		{
-			{ x => x.Progress, 0.0 },
-			{ x => x.Message, "Starting upload..." },
-			{ x => x.IsCompleted, false }
+			{ "State", dialogState }
 		};
 
 		var dialogOptions = new DialogOptions
@@ -54,47 +42,52 @@
 		};
 
 		// Show the dialog
-		await this.DialogService.ShowAsync<UploadFileUploadDialog>("", dialogOptions);
+		await this.DialogService.ShowAsync<UploadFileUploadDialog>("", parameters, dialogOptions);
 
-		// uploadInProgress = true;
-		// totalFilesCount = files.Count;
-		// uploadedFilesCount = 0.0;
-		// uploadProgress = 0.0;
-		// StateHasChanged();
+		var totalFilesCount = files.Count;
+		var uploadedFilesCount = 0.0;
 
-		// try
-		// {
-		// 	foreach (var file in files)
-		// 	{
-		// 		if (file == null)
-		// 		{
-		// 			continue;
-		// 		}
+		try
+		{
+			dialogState.UpdateState("Starting upload...", 0.0, false);
 
-		// 		await this.UploadPageService.UploadFileAsync(file);
+			foreach (var file in files)
+			{
+				if (file == null)
+				{
+					continue;
+				}
 
-		// 		uploadedFilesCount++;
-		// 		uploadProgress = uploadedFilesCount / totalFilesCount * 100;
-		// 		uploadProgress = Math.Truncate(uploadProgress * 100) / 100;
-		// 		uploadProgress = Math.Min(uploadProgress, 100.0);
-		// 		StateHasChanged();
-		// 	}
+				// Upload the file to the backend server
+				await this.UploadPageService.UploadFileAsync(file);
 
-		// 	uploadProgress = 100.0;
-		// 	StateHasChanged();
 
-		// 	await Task.Delay(500);
-		// }
-		// catch (Exception ex)
-		// {
-		// 	// Handle exceptions (e.g., show a notification)
-		// 	Console.Error.WriteLine($"Error uploading files: {ex.Message}");
-		// 	throw;
-		// }
-		// finally
-		// {
-		// 	uploadInProgress = false;
-		// 	StateHasChanged();
-		// }
+				// Update the dialog state with progress
+				uploadedFilesCount++;
+
+				var progress = Math.Min(uploadedFilesCount / totalFilesCount * 100, 100.0);
+
+				dialogState.UpdateState(
+					message: $"Uploading file {uploadedFilesCount} of {totalFilesCount}: {file.Name}",
+					progress: progress,
+					isCompleted: false);
+			}
+
+			// Update the dialog to show completion status
+			dialogState.UpdateState(
+				message: "All files uploaded successfully!",
+				progress: 100.0,
+				isCompleted: true);
+		}
+		catch (Exception ex)
+		{
+			// Handle exceptions in the dialog
+			dialogState.UpdateState(
+				message: $"Error uploading: {ex.Message}",
+				progress: dialogState.Progress, // Keep the last progress value
+				isCompleted: true);
+
+			Console.Error.WriteLine($"Error uploading files: {ex.Message}");
+		}
 	}
 }

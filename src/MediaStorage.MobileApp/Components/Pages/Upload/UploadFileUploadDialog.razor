@@ -1,4 +1,4 @@
-@using System.Threading.Tasks
+@using MudBlazor
 
 <MudDialog>
 	<TitleContent>
@@ -8,20 +8,20 @@
 		</MudText>
 	</TitleContent>
 	<DialogContent>
-		@if (IsCompleted)
+		@if (this.State.IsCompleted)
 		{
 			<MudText>Upload completed!</MudText>
-			<MudText>@Message</MudText>
+			<MudText>@this.State.Message</MudText>
 		}
 		else
 		{
-			<MudText>@Message</MudText>
-			<MudProgressLinear Color="Color.Primary" Rounded="true" Striped="true" Size="Size.Large" Value="@Progress" Class="mt-2" />
-			<MudText Class="mt-2">@Math.Round(Progress, 0)% Complete</MudText>
+			<MudText>@this.State.Message</MudText>
+			<MudProgressLinear Color="Color.Primary" Rounded="true" Striped="true" Size="Size.Large" Value="@this.State.Progress" Class="mt-2" />
+			<MudText Class="mt-2">@Math.Round(this.State.Progress, 0)% Complete</MudText>
 		}
 	</DialogContent>
 	<DialogActions>
-		@if (IsCompleted)
+		@if (this.State.IsCompleted)
 		{
 			<MudButton Color="Color.Primary" OnClick="CloseDialog">Close</MudButton>
 		}
@@ -34,23 +34,26 @@
 
 @code {
 	[CascadingParameter]
-	IMudDialogInstance? MudDialog { get; set; }
+	public required IMudDialogInstance MudDialog { get; set; }
 
 	[Parameter]
-	public double Progress { get; set; }
+	public required UploadFileUploadDialogState State { get; set; }
 
-	[Parameter]
-	public string Message { get; set; } = "Processing...";
+	protected override void OnInitialized()
+	{
+		this.State.OnChange += StateHasChanged;
+	}
 
-	[Parameter]
-	public bool IsCompleted { get; set; } = false;
+	public void Dispose()
+	{
+		this.State.OnChange -= StateHasChanged;
+	}
 
-	private void CloseDialog() => this.MudDialog?.Close(DialogResult.Ok(true));
+	private void CloseDialog() => this.MudDialog.Close(DialogResult.Ok(true));
 
 	private void CancelUpload()
 	{
-		// Implement cancellation logic here
-		// For example, you could use a CancellationTokenSource
-		this.MudDialog?.Cancel();
+		// Add your upload cancellation logic here
+		this.MudDialog.Cancel();
 	}
 }

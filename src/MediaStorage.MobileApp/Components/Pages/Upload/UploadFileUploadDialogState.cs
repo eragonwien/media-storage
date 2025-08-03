@@ -1,5 +1,5 @@
 namespace MediaStorage.MobileApp.Components.Pages.Upload;
-internal sealed class UploadFileUploadDialogState
+public sealed class UploadFileUploadDialogState
 {
     public string Message { get; set; } = "Processing...";
     public double Progress { get; set; }
