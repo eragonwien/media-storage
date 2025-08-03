@@ -3,17 +3,30 @@
 
 <MudText Typo="Typo.h6">Recent Uploads</MudText>
 <MudDivider Class="my-2" />
-<MudList Dense="true" T="List<MediaFile>">
-	@foreach (var recentFile in recentUploads)
-	{
-		<MudListItem>
-			<MudStack Row="true" AlignItems="AlignItems.Center">
-				<MudImage Src="@recentFile.ImageSource" Alt="https://placehold.co/48" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
-				<MudText>@recentFile.Name</MudText>
-			</MudStack>
-		</MudListItem>
-	}
-</MudList>
+
+@if (recentUploads.Any())
+{
+	<MudList Dense="true" T="List<MediaFile>">
+		@foreach (var recentFile in recentUploads)
+		{
+			<MudListItem>
+				<MudStack Row="true" AlignItems="AlignItems.Center">
+					<MudImage Src="@recentFile.ImageSource" Alt="Thumbnail" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
+					<MudText>@recentFile.Name</MudText>
+				</MudStack>
+			</MudListItem>
+		}
+	</MudList>
+}
+else
+{
+	<MudStack AlignItems="AlignItems.Center" Class="py-4">
+		<MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Large" Color="Color.Surface" />
+		<MudText Typo="Typo.body1" Class="text-center">No recent uploads to display.</MudText>
+		<MudText Typo="Typo.body2" Class="text-center">Your uploaded files will appear here.</MudText>
+	</MudStack>
+}
+
 @code {
 	private List<MediaFile> recentUploads = [];
 
@@ -26,6 +39,11 @@
 		foreach (var upload in uploads)
 		{
 			var imageBytes = await HomePageService.GetThumbnailBytesAsync(upload.Guid);
+
+			if (imageBytes == null || imageBytes.Length == 0)
+			{
+				continue; // Skip if no image bytes are available
+			}
 
 			// Convert the byte array to a base64 string
 			var base64String = Convert.ToBase64String(imageBytes);
