@@ -1,18 +1,16 @@
 @page "/"
 @page "/upload"
 
-<MudGrid>
+<MudGrid Class="pt-3 px-1">
 	<MudItem xs="12">
-		<MudPaper Class="px-4" Elevation="2">
-			<MudGrid>
-				<MudItem xs="12" lg="8">
-					<UploadFileUpload />
-				</MudItem>
+		<MudGrid Class="px-4">
+			<MudItem xs="12" lg="8">
+				<UploadFileUpload />
+			</MudItem>
 
-				<MudItem xs="12" lg="4">
-					<UploadRecentUploads />
-				</MudItem>
-			</MudGrid>
-		</MudPaper>
+			<MudItem xs="12" lg="4">
+				<UploadRecentUploads />
+			</MudItem>
+		</MudGrid>
 	</MudItem>
 </MudGrid>
