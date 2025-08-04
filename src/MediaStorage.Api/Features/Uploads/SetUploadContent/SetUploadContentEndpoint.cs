@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 public static class UploadContentEndpoint
 {
-    public static void SetUploadContentEndpoint(this IEndpointRouteBuilder builder)
+    public static void MapSetUploadContentEndpoint(this IEndpointRouteBuilder builder)
     {
         builder.MapPost(
             "/api/uploads/{id:int}/content",

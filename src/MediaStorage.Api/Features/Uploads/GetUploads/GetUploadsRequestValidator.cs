@@ -7,7 +7,9 @@ public sealed class GetUploadsRequestValidator : AbstractValidator<GetUploadsReq
     public GetUploadsRequestValidator()
     {
         this.RuleFor(x => x.Limit)
-            .GreaterThanOrEqualTo(1)
-            .When(x => x.Limit.HasValue);
+            .GreaterThanOrEqualTo(1);
+
+        this.RuleFor(x => x.Skip)
+            .GreaterThanOrEqualTo(0);
     }
 }

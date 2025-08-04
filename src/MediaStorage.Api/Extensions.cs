@@ -13,6 +13,7 @@ using MediaStorage.Api.Features.Uploads.CompleteUpload;
 using MediaStorage.Api.Features.Uploads.CreateUpload;
 using MediaStorage.Api.Features.Uploads.GetUpload;
 using MediaStorage.Api.Features.Uploads.GetUploads;
+using MediaStorage.Api.Features.Uploads.GetUploadsCount;
 using MediaStorage.Api.Features.Uploads.RemoveIdleUploads;
 using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Api.Features.Uploads.SetUploadContent;
@@ -95,7 +96,8 @@ public static class Extensions
         builder.MapGetUploadEndpoint();
         builder.MapGetUploadsEndpoint();
         builder.MapInitializeUploadEndpoint();
-        builder.SetUploadContentEndpoint();
+        builder.MapSetUploadContentEndpoint();
+        builder.MapGetUploadsCountEndpoint();
     }
 
     public static void MapCategoriesEndpoints(this IEndpointRouteBuilder builder)

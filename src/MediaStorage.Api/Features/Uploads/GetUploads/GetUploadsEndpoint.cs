@@ -19,24 +19,11 @@ public static class GetUploadsEndpoint
             {
                 await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-                var query = db.Uploads
+                var uploads = await db.Uploads
                     .Where(x => x.State == UploadState.Completed)
                     .OrderByDescending(x => x.Id)
-                    .Include(x => x.Category)
-                    .Include(x => x.MediaFile)
-                    .AsQueryable();
-
-                if (request.StartId.HasValue)
-                {
-                    query = query.Where(x => x.Id < request.StartId.Value);
-                }
-
-                if (request.Limit.HasValue)
-                {
-                    query = query.Take(request.Limit.Value);
-                }
-
-                var uploads = await query
+                    .Skip(request.Skip)
+                    .Take(request.Limit)
                     .Select(x => new GetUploadsResponseItem(
                         x.Id,
                         x.Guid,
