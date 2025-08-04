@@ -1,83 +1,92 @@
 @page "/media"
 
 @inject NavigationManager NavManager
-@inject MediaStorage.MobileApp.Components.Pages.Media.IMediaPageService MediaPageService
+@inject IMediaPageService MediaPageService
 
-@if (isLoading)
+@if (!initialized)
 {
-	<MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
-		<MudItem Class="d-flex flex-column align-center justify-center">
-			<MudProgressCircular Color="Color.Primary" Indeterminate="true" />
-			<MudText Typo="Typo.h6" Align="Align.Center" Class="mt-2">Loading images...</MudText>
-		</MudItem>
-	</MudGrid>
+    <MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
+        <MudItem Class="d-flex flex-column align-center justify-center">
+            <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+            <MudText Typo="Typo.h6" Align="Align.Center" Class="mt-2">Loading images...</MudText>
+        </MudItem>
+    </MudGrid>
 }
-else if (items.Any())
+else if (totalItemCount > 0)
 {
-	<MudGrid Class="pa-1" Spacing="2">
-		@foreach (var image in items)
-		{
-			<MudItem xs="6">
-				<MudCard @onclick="() => NavigateToMediaDetails(image.Source)">
-					<MudCardMedia Image="@image.Source" Height="200" />
-				</MudCard>
-			</MudItem>
-		}
-	</MudGrid>
+    <Virtualize TItem="MediaItem" ItemsProvider="LoadMediaItemsProvider">
+        <ItemContent>
+            <MudItem Class="px-2 py-1" xs="12">
+                <MudCard @onclick="() => NavigateToMediaDetails(context.Source)">
+                    <MudCardMedia Image="@context.Source"
+                                  Height="200"
+                                  Style="object-fit: cover; object-position: center;" />
+                </MudCard>
+            </MudItem>
+        </ItemContent>
+        <Placeholder>
+            <MudItem Class="px-2 py-1" xs="12">
+                <MudSkeleton Animation="Animation.Pulse" Width="100%" Height="500px" />
+            </MudItem>
+        </Placeholder>
+    </Virtualize>
 }
 else
 {
-	<MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
-		<MudItem Class="d-flex flex-column align-center justify-center">
-			<MudText Typo="Typo.h6" Align="Align.Center">No images to display.</MudText>
-		</MudItem>
-	</MudGrid>
+    <MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
+        <MudItem Class="d-flex flex-column align-center justify-center">
+            <MudText Typo="Typo.h6" Align="Align.Center">No images to display.</MudText>
+        </MudItem>
+    </MudGrid>
 }
 
 @code {
-	private List<MediaItem> items = [];
-	private bool isLoading = false;
+    private List<MediaItem> items = [];
+    private int totalItemCount = 0;
+    private bool initialized = false;
+    private bool loaded = false;
 
-	protected override async Task OnInitializedAsync()
-	{
-		await LoadMediaItemsAsync();
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        totalItemCount = await this.MediaPageService.GetTotalUploadsCountAsync();
+        initialized = true;
+    }
 
-	private async Task LoadMediaItemsAsync()
-	{
-		isLoading = true;
+    private async ValueTask<ItemsProviderResult<MediaItem>> LoadMediaItemsProvider(ItemsProviderRequest request)
+    {
+        var skip = request.StartIndex;
+        var limit = request.Count;
 
-		var uploads = await this.MediaPageService.GetUploadsAsync();
-		items.Clear();
+        var uploads = await this.MediaPageService.GetUploadsAsync(skip, limit);
 
-		foreach (var upload in uploads)
-		{
-			try
-			{
-				var imageBytes = await this.MediaPageService.GetThumbnailBytesAsync(upload.Guid);
+        var mediaItems = new List<MediaItem>();
 
-				if (imageBytes != null && imageBytes.Length > 0)
-				{
-					var base64String = Convert.ToBase64String(imageBytes);
-					var source = $"data:image/jpeg;base64,{base64String}";
+        foreach (var upload in uploads)
+        {
+            try
+            {
+                var imageBytes = await this.MediaPageService.GetThumbnailBytesAsync(upload.Guid);
 
-					items.Add(new MediaItem(upload.Guid, source));
-				}
-			}
-			catch (Exception ex)
-			{
-				// Log the error for a specific image, but continue with the others
-				Console.WriteLine($"Error loading thumbnail for {upload.Name}: {ex.Message}");
-			}
-		}
-	
-		isLoading = false;
-	}
+                if (imageBytes != null && imageBytes.Length > 0)
+                {
+                    var base64String = Convert.ToBase64String(imageBytes);
+                    var source = $"data:image/jpeg;base64,{base64String}";
+                    mediaItems.Add(new MediaItem(upload.Guid, source));
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading thumbnail for {upload.Name}: {ex.Message}");
+            }
+        }
 
-	private void NavigateToMediaDetails(string source)
-	{
-		this.NavManager.NavigateTo($"/media/{Guid.NewGuid().ToString("N")}");
-	}
+        return new ItemsProviderResult<MediaItem>(mediaItems, totalItemCount);
+    }
 
-	private record MediaItem(Guid UploadGuid, string Source);
+    private void NavigateToMediaDetails(string source)
+    {
+        this.NavManager.NavigateTo($"/media/{Guid.NewGuid().ToString("N")}");
+    }
+
+    private record MediaItem(Guid UploadGuid, string Source);
 }
