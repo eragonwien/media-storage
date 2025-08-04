@@ -32,7 +32,7 @@ internal sealed class UploadPageService : IUploadPageService
 
     public async Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?limit=10");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?skip=0&limit=10");
 
         using var response = await this.HttpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
