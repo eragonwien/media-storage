@@ -1,6 +1,7 @@
 namespace MediaStorage.MobileApp;
 
 using MediaStorage.MobileApp.Components.Handlers;
+using MediaStorage.MobileApp.Components.Pages.Media;
 using MediaStorage.MobileApp.Components.Pages.Upload;
 using MediaStorage.ServiceDefaults;
 using Microsoft.Extensions.Logging;
@@ -20,7 +21,8 @@ public static class MauiProgram
         builder.Services.AddMudServices();
         builder.Services.AddMauiBlazorWebView();
 
-        builder.Services.AddScoped<IUploadPageService, UploadPageService>();
+        builder.Services.AddTransient<IUploadPageService, UploadPageService>();
+        builder.Services.AddTransient<IMediaPageService, MediaPageService>();
         builder.Services.AddHttpClient("api").ConfigurePrimaryHttpMessageHandler(() => new BypassSelfSignedServerCertificateHttpClientHandler());
 
 #if DEBUG

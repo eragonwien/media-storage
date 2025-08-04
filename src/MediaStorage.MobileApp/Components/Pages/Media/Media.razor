@@ -1,6 +1,7 @@
 @page "/media"
 
 @inject NavigationManager NavManager
+@inject MediaStorage.MobileApp.Components.Pages.Media.IMediaPageService MediaPageService
 
 @if (isLoading)
 {
@@ -11,14 +12,14 @@
 		</MudItem>
 	</MudGrid>
 }
-else if (images.Any())
+else if (items.Any())
 {
 	<MudGrid Class="pa-1" Spacing="2">
-		@foreach (var image in images)
+		@foreach (var image in items)
 		{
 			<MudItem xs="6">
-				<MudCard @onclick="() => NavigateToImage(image.ImageSource)">
-					<MudCardMedia Image="@image.ImageSource" Height="200" />
+				<MudCard @onclick="() => NavigateToMediaDetails(image.Source)">
+					<MudCardMedia Image="@image.Source" Height="200" />
 				</MudCard>
 			</MudItem>
 		}
@@ -34,47 +35,49 @@ else
 }
 
 @code {
-	private List<ImageInfo> images = new();
+	private List<MediaItem> items = [];
 	private bool isLoading = false;
 
 	protected override async Task OnInitializedAsync()
 	{
-		await LoadImagesAsync();
+		await LoadMediaItemsAsync();
 	}
 
-	private async Task LoadImagesAsync()
+	private async Task LoadMediaItemsAsync()
 	{
 		isLoading = true;
 
-		// Simulate a delay for fetching images
-		await Task.Delay(2000);
+		var uploads = await this.MediaPageService.GetUploadsAsync();
+		items.Clear();
 
-		images = new List<ImageInfo>
+		foreach (var upload in uploads)
 		{
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
-		};
+			try
+			{
+				var imageBytes = await this.MediaPageService.GetThumbnailBytesAsync(upload.Guid);
 
+				if (imageBytes != null && imageBytes.Length > 0)
+				{
+					var base64String = Convert.ToBase64String(imageBytes);
+					var source = $"data:image/jpeg;base64,{base64String}";
+
+					items.Add(new MediaItem(upload.Guid, source));
+				}
+			}
+			catch (Exception ex)
+			{
+				// Log the error for a specific image, but continue with the others
+				Console.WriteLine($"Error loading thumbnail for {upload.Name}: {ex.Message}");
+			}
+		}
+	
 		isLoading = false;
 	}
 
-	private void NavigateToImage(string imageSource)
+	private void NavigateToMediaDetails(string source)
 	{
-		this.NavManager.NavigateTo($"/media/image/{Guid.NewGuid().ToString("N")}");
+		this.NavManager.NavigateTo($"/media/{Guid.NewGuid().ToString("N")}");
 	}
 
-	private record ImageInfo(string ImageSource);
+	private record MediaItem(Guid UploadGuid, string Source);
 }
