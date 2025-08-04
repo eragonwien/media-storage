@@ -1,0 +1,13 @@
+@page "/media/image/{UploadGuid}"
+
+@inject NavigationManager NavManager
+
+<div class="d-flex flex-column justify-center align-center" style="height: 100vh; background-color: black;">
+	<MudImage Src="@($"https://picsum.photos/200/200?random={this.UploadGuid}")" Fluid="true" Style="object-fit: contain; max-height: 100vh; max-width: 100%;" />
+</div>
+
+
+@code {
+	[Parameter]
+	public required string UploadGuid { get; set; }
+}

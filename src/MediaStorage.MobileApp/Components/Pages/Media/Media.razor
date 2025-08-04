@@ -1,2 +1,80 @@
 @page "/media"
 
+@inject NavigationManager NavManager
+
+@if (isLoading)
+{
+	<MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
+		<MudItem Class="d-flex flex-column align-center justify-center">
+			<MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+			<MudText Typo="Typo.h6" Align="Align.Center" Class="mt-2">Loading images...</MudText>
+		</MudItem>
+	</MudGrid>
+}
+else if (images.Any())
+{
+	<MudGrid Class="pa-1" Spacing="2">
+		@foreach (var image in images)
+		{
+			<MudItem xs="6">
+				<MudCard @onclick="() => NavigateToImage(image.ImageSource)">
+					<MudCardMedia Image="@image.ImageSource" Height="200" />
+				</MudCard>
+			</MudItem>
+		}
+	</MudGrid>
+}
+else
+{
+	<MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
+		<MudItem Class="d-flex flex-column align-center justify-center">
+			<MudText Typo="Typo.h6" Align="Align.Center">No images to display.</MudText>
+		</MudItem>
+	</MudGrid>
+}
+
+@code {
+	private List<ImageInfo> images = new();
+	private bool isLoading = false;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadImagesAsync();
+	}
+
+	private async Task LoadImagesAsync()
+	{
+		isLoading = true;
+
+		// Simulate a delay for fetching images
+		await Task.Delay(2000);
+
+		images = new List<ImageInfo>
+		{
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+			new($"https://picsum.photos/200/200?random={Guid.NewGuid()}"),
+		};
+
+		isLoading = false;
+	}
+
+	private void NavigateToImage(string imageSource)
+	{
+		this.NavManager.NavigateTo($"/media/image/{Guid.NewGuid().ToString("N")}");
+	}
+
+	private record ImageInfo(string ImageSource);
+}
