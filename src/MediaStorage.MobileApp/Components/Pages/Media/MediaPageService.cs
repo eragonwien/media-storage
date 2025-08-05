@@ -33,7 +33,7 @@ internal sealed class MediaPageService : IMediaPageService
         return uploads;
     }
 
-    public async Task<int> GetTotalUploadsCountAsync(CancellationToken cancellationToken = default)
+    public async Task<int> GetTotalUploadCountAsync(CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads/count");
 
