@@ -21,7 +21,7 @@
 }
 else if (recentUploads.Any())
 {
-	<MudList Dense="true" T="IReadOnlyList<MediaFile>">
+	<MudList Dense="true" T="IReadOnlyList<Upload>">
         @foreach (var recentFile in recentUploads)
         {
             <MudListItem>
@@ -43,7 +43,7 @@ else
 }
 
 @code {
-    private List<MediaFile> recentUploads = [];
+    private List<Upload> recentUploads = [];
     private bool isLoading = true;
 
     protected override async Task OnInitializedAsync()
@@ -59,7 +59,7 @@ else
         try
         {
             var uploads = await this.UploadPageService.GetRecentUploadsAsync();
-            this.recentUploads.AddRange(uploads.Select(upload => new MediaFile(upload.Name, this.UploadPageService.GetThumbnailUrl(upload.Guid))));
+            this.recentUploads.AddRange(uploads.Select(upload => new Upload(upload.Name, this.UploadPageService.GetThumbnailUrl(upload.Id))));
         }
         catch (Exception ex)
         {
@@ -70,5 +70,5 @@ else
         isLoading = false;
     }
 
-    private record MediaFile(string Name, string ImageSource);
+    private record Upload(string Name, string ImageSource);
 }

@@ -18,7 +18,7 @@ internal sealed class UploadPageService : IUploadPageService
     public UploadPageService(IHttpClientFactory httpClientFactory)
     {
         this.HttpClient = httpClientFactory.CreateClient("api");
-        this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
+        this.HttpClient.BaseAddress = new Uri("http://192.168.1.6:5113");
         this.HttpClient.DefaultRequestHeaders.Add("X-API-KEY", "xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ");
     }
 
@@ -32,7 +32,7 @@ internal sealed class UploadPageService : IUploadPageService
 
     public async Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?skip=0&limit=10");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?limit=10");
 
         using var response = await this.HttpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -44,21 +44,9 @@ internal sealed class UploadPageService : IUploadPageService
         return uploads;
     }
 
-    public async Task<byte[]> GetThumbnailBytesAsync(Guid uploadGuid, CancellationToken cancellationToken = default)
+    public string GetThumbnailUrl(int uploadId)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/mediafileThumbnails/{uploadGuid}");
-
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-
-        var responseContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-
-        return responseContent;
-    }
-
-    public string GetThumbnailUrl(Guid uploadGuid)
-    {
-        return $"{this.HttpClient.BaseAddress}api/mediafileThumbnails/{uploadGuid}";
+        return $"{this.HttpClient.BaseAddress}api/uploads/{uploadId}/thumbnail";
     }
 
     private async Task<CreateUploadResponse> CreateUploadAsync(string name, CancellationToken cancellationToken = default)
