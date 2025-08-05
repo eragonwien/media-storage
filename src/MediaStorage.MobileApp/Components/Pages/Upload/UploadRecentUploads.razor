@@ -56,11 +56,15 @@ else
         this.isLoading = true;
         this.recentUploads.Clear(); // Clear the list before fetching new data
 
-		var uploads = await this.UploadPageService.GetRecentUploadsAsync();
-
-        foreach (var upload in uploads)
+        try
         {
-            this.recentUploads.Add(new MediaFile(upload.Name, this.UploadPageService.GetThumbnailUrl(upload.Guid)));
+            var uploads = await this.UploadPageService.GetRecentUploadsAsync();
+            this.recentUploads.AddRange(uploads.Select(upload => new MediaFile(upload.Name, this.UploadPageService.GetThumbnailUrl(upload.Guid))));
+        }
+        catch (Exception ex)
+        {
+            // Handle initialization errors, e.g., show a message to the user
+            Console.Error.WriteLine($"Error initializing upload service: {ex.Message}");
         }
 
         isLoading = false;
