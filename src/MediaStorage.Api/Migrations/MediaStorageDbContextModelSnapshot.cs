@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace MediaStorage.Server.Api.Migrations
+namespace MediaStorage.Api.Migrations
 {
     [DbContext(typeof(MediaStorageDbContext))]
     partial class MediaStorageDbContextModelSnapshot : ModelSnapshot

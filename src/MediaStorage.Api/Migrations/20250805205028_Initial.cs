@@ -1,29 +1,16 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
 #nullable disable
 
-namespace MediaStorage.Server.Api.Migrations
+namespace MediaStorage.Api.Migrations
 {
-    using Microsoft.EntityFrameworkCore.Migrations;
-
     /// <inheritdoc />
     public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "Categories",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Type = table.Column<byte>(type: "INTEGER", nullable: false),
-                    Created = table.Column<DateTime>(type: "TEXT", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Categories", x => x.Id);
-                });
-
             migrationBuilder.CreateTable(
                 name: "MediaFiles",
                 columns: table => new
@@ -36,19 +23,12 @@ namespace MediaStorage.Server.Api.Migrations
                     Extension = table.Column<string>(type: "TEXT", nullable: false),
                     ContentType = table.Column<string>(type: "TEXT", nullable: false),
                     Size = table.Column<double>(type: "REAL", nullable: false),
-                    CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
                     Created = table.Column<DateTime>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MediaFiles", x => x.Id);
                     table.UniqueConstraint("AK_MediaFiles_Hash", x => x.Hash);
-                    table.ForeignKey(
-                        name: "FK_MediaFiles_Categories_CategoryId",
-                        column: x => x.CategoryId,
-                        principalTable: "Categories",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -60,12 +40,11 @@ namespace MediaStorage.Server.Api.Migrations
                     Guid = table.Column<Guid>(type: "TEXT", nullable: false),
                     Path = table.Column<string>(type: "TEXT", nullable: false),
                     OriginalPath = table.Column<string>(type: "TEXT", nullable: false),
-                    Hash = table.Column<string>(type: "TEXT", nullable: false),
+                    Hash = table.Column<string>(type: "TEXT", nullable: true),
                     FileName = table.Column<string>(type: "TEXT", nullable: false),
                     Extension = table.Column<string>(type: "TEXT", nullable: false),
                     ContentType = table.Column<string>(type: "TEXT", nullable: true),
                     Size = table.Column<double>(type: "REAL", nullable: false),
-                    CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
                     MediaFileId = table.Column<int>(type: "INTEGER", nullable: true),
                     State = table.Column<byte>(type: "INTEGER", nullable: false),
                     Created = table.Column<DateTime>(type: "TEXT", nullable: false),
@@ -76,28 +55,12 @@ namespace MediaStorage.Server.Api.Migrations
                     table.PrimaryKey("PK_Uploads", x => x.Id);
                     table.UniqueConstraint("AK_Uploads_Guid", x => x.Guid);
                     table.ForeignKey(
-                        name: "FK_Uploads_Categories_CategoryId",
-                        column: x => x.CategoryId,
-                        principalTable: "Categories",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
                         name: "FK_Uploads_MediaFiles_MediaFileId",
                         column: x => x.MediaFileId,
                         principalTable: "MediaFiles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MediaFiles_CategoryId",
-                table: "MediaFiles",
-                column: "CategoryId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Uploads_CategoryId",
-                table: "Uploads",
-                column: "CategoryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Uploads_MediaFileId",
@@ -113,9 +76,6 @@ namespace MediaStorage.Server.Api.Migrations
 
             migrationBuilder.DropTable(
                 name: "MediaFiles");
-
-            migrationBuilder.DropTable(
-                name: "Categories");
         }
     }
 }

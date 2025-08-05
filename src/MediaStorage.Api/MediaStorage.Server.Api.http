@@ -1,4 +1,4 @@
-@host = https://192.168.1.6:7000
+@host = http://192.168.1.6:7000
 
 @apiKey = xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ
 
@@ -28,6 +28,14 @@ X-API-KEY: {{apiKey}}
 # @name Get
 
 GET {{host}}/api/uploads
+Content-Type: application/json; charset=utf-8
+X-API-KEY: {{apiKey}}
+
+###
+
+# @name MediaFiles
+
+GET {{host}}/api/mediafiles
 Content-Type: application/json; charset=utf-8
 X-API-KEY: {{apiKey}}
 
