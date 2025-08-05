@@ -48,36 +48,19 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRecentUploadsAsync();
+        await this.LoadRecentUploadsAsync();
     }
 
     private async Task LoadRecentUploadsAsync()
     {
-        isLoading = true;
-        StateHasChanged(); // Immediately show the loading indicator
+        this.isLoading = true;
+        this.recentUploads.Clear(); // Clear the list before fetching new data
 
-        recentUploads.Clear(); // Clear the list before fetching new data
-
-		var uploads = await UploadPageService.GetRecentUploadsAsync();
+		var uploads = await this.UploadPageService.GetRecentUploadsAsync();
 
         foreach (var upload in uploads)
         {
-            try
-            {
-                var imageBytes = await UploadPageService.GetThumbnailBytesAsync(upload.Guid);
-
-                if (imageBytes != null && imageBytes.Length > 0)
-                {
-                    var base64String = Convert.ToBase64String(imageBytes);
-                    var imageSource = $"data:image/jpeg;base64,{base64String}";
-                    recentUploads.Add(new MediaFile(upload.Name, imageSource));
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log the error for a specific image, but continue with the others
-                Console.WriteLine($"Error loading thumbnail for {upload.Name}: {ex.Message}");
-            }
+            this.recentUploads.Add(new MediaFile(upload.Name, this.UploadPageService.GetThumbnailUrl(upload.Guid)));
         }
 
         isLoading = false;
