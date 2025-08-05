@@ -71,7 +71,7 @@ public static class GetMediaFileThumbnailEndpoint
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
-            .RequireAuthorization()
+            .AllowAnonymous()
             .WithOpenApi();
     }
 
