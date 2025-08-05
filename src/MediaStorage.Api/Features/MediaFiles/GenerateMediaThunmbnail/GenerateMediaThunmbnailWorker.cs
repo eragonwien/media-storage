@@ -156,7 +156,7 @@ public sealed class GenerateMediaThunmbnailWorker(
         var processStartInfo = new ProcessStartInfo
         {
             FileName = "docker",
-            Arguments = $"run --rm -it -v {workingDirectoryPath}:/config linuxserver/ffmpeg -y -i /config/{workingMediaFileName} -ss 00:00:01 -vframes 1 /config/{workingThumbnailFileName}",
+            Arguments = $"run --rm -it -v {workingDirectoryPath}:/config linuxserver/ffmpeg -y -i /config/{workingMediaFileName} -vframes 1 /config/{workingThumbnailFileName}",
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,
