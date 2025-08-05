@@ -19,7 +19,6 @@ using MediaStorage.Api.Features.Uploads.RemoveUploadDirectory;
 using MediaStorage.Api.Features.Uploads.SetUploadContent;
 using MediaStorage.ServiceDefaults;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
-using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
