@@ -50,5 +50,4 @@ app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();
 app.MapMediaFilesEndpoints();
 app.MapGetStorageOverviewEndpoint();
-app.UseHttpsRedirection();
 app.Run();
