@@ -17,30 +17,10 @@ namespace MediaStorage.Server.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.0-preview.6.25358.103");
 
-            modelBuilder.Entity("MediaStorage.Api.Common.Entities.Category", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("TEXT");
-
-                    b.Property<byte>("Type")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Categories", (string)null);
-                });
-
             modelBuilder.Entity("MediaStorage.Api.Common.Entities.MediaFile", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("CategoryId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ContentType")
@@ -73,8 +53,6 @@ namespace MediaStorage.Server.Api.Migrations
 
                     b.HasAlternateKey("Hash");
 
-                    b.HasIndex("CategoryId");
-
                     b.ToTable("MediaFiles", (string)null);
                 });
 
@@ -82,9 +60,6 @@ namespace MediaStorage.Server.Api.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("CategoryId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ContentType")
@@ -131,47 +106,19 @@ namespace MediaStorage.Server.Api.Migrations
 
                     b.HasAlternateKey("Guid");
 
-                    b.HasIndex("CategoryId");
-
                     b.HasIndex("MediaFileId");
 
                     b.ToTable("Uploads", (string)null);
                 });
 
-            modelBuilder.Entity("MediaStorage.Api.Common.Entities.MediaFile", b =>
-                {
-                    b.HasOne("MediaStorage.Api.Common.Entities.Category", "Category")
-                        .WithMany("MediaFiles")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Category");
-                });
-
             modelBuilder.Entity("MediaStorage.Api.Common.Entities.Upload", b =>
                 {
-                    b.HasOne("MediaStorage.Api.Common.Entities.Category", "Category")
-                        .WithMany("Uploads")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("MediaStorage.Api.Common.Entities.MediaFile", "MediaFile")
                         .WithMany()
                         .HasForeignKey("MediaFileId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("Category");
-
                     b.Navigation("MediaFile");
-                });
-
-            modelBuilder.Entity("MediaStorage.Api.Common.Entities.Category", b =>
-                {
-                    b.Navigation("MediaFiles");
-
-                    b.Navigation("Uploads");
                 });
 #pragma warning restore 612, 618
         }

@@ -18,11 +18,10 @@ public sealed class MediaFile
 
     public double Size { get; set; }
 
-    public int CategoryId { get; set; }
-
-    public Category? Category { get; set; }
-
     public required DateTime Created { get; set; }
+
+    internal bool IsImageFile() => throw new NotImplementedException();
+    internal bool IsVideoFile() => throw new NotImplementedException();
 
     internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<MediaFile>
     {
@@ -36,13 +35,7 @@ public sealed class MediaFile
             builder.Property(x => x.Hash).IsRequired();
             builder.Property(x => x.FileName).IsRequired();
             builder.Property(x => x.Extension).IsRequired();
-            builder.Property(x => x.CategoryId).IsRequired();
             builder.Property(x => x.Created).IsRequired();
-
-            builder.HasOne(x => x.Category)
-                .WithMany(x => x.MediaFiles!)
-                .HasForeignKey(x => x.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(x => x.Created)
                 .HasConversion(x => x.ToUniversalTime(), x => DateTime.SpecifyKind(x, DateTimeKind.Utc));

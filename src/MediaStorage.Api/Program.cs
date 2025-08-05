@@ -48,7 +48,6 @@ app.UseCors();
 app.MapOpenApi();
 app.MapDefaultEndpoints();
 app.MapUploadsEndpoints();
-app.MapCategoriesEndpoints();
 app.MapMediaFilesEndpoints();
 app.MapGetStorageOverviewEndpoint();
 app.UseHttpsRedirection();

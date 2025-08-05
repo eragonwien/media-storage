@@ -29,9 +29,7 @@ public static class GetUploadsEndpoint
                         x.Guid,
                         x.FileName,
                         x.Size,
-                        x.State,
-                        new GetUploadsResponseItemCategory(x.Category!.Id, x.Category!.Type),
-                        x.MediaFile != null ? new GetUploadsResponseItemMediaFile(x.MediaFile.Id, x.MediaFile.FileName, x.MediaFile.ContentType) : null))
+                        x.State))
                     .ToListAsync(cancellationToken);
 
                 return TypedResults.Ok(uploads);

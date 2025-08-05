@@ -11,54 +11,35 @@ public static class GetMediaFileThumbnailEndpoint
     public static void MapGetMediaFileThumbnailEndpoint(this IEndpointRouteBuilder builder)
     {
         builder.MapGet(
-            "/api/mediafileThumbnails/{uploadGuid:guid}",
+            "/api/mediafiles/{id:int}/thumbnail",
             async Task<Results<PhysicalFileHttpResult, ProblemHttpResult>> (
-                [FromRoute] Guid uploadGuid,
+                [FromRoute] int id,
                 [FromServices] MediaStorageDbContext db,
                 [FromServices] MasterChannel channel,
                 [FromServices] IConfiguration configuration,
                 CancellationToken cancellationToken = default) =>
             {
-                var upload = await db.Uploads.SingleOrDefaultAsync(x => x.Guid == uploadGuid, cancellationToken);
+                var mediaFile = await db.MediaFiles.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-                if (upload == null)
+                if (mediaFile == null)
                 {
                     return TypedResults.Problem(
                         statusCode: StatusCodes.Status404NotFound,
                         title: "Not Found",
-                        detail: $"Upload '{uploadGuid}' not found.");
+                        detail: $"Media file '{id}' not found.");
                 }
 
-                await db.Entry(upload)
-                    .Reference(x => x.MediaFile)
-                    .Query()
-                    .Include(x => x.Category)
-                    .LoadAsync(cancellationToken);
-
-                if (upload.MediaFile == null)
-                {
-                    return TypedResults.Problem(
-                        statusCode: StatusCodes.Status409Conflict,
-                        title: "Conflict",
-                        detail: $"Upload '{uploadGuid}' is not linked to any media files.");
-                }
-
-                if (!upload.MediaFile.Category!.HasThumbnailSupport())
-                {
-                    return TypedResults.Problem(
-                        statusCode: StatusCodes.Status409Conflict,
-                        title: "Conflict",
-                        detail: $"Category '{upload.MediaFile.Category.Type}' of media file '{upload.MediaFile.Id}' does not support thumbnail.");
-                }
-
-                var thumbnailFile = await GetMediaFilePath(upload.MediaFile, channel, configuration, cancellationToken);
+                var thumbnailFile = GetMediaFile(mediaFile, configuration);
 
                 if (!thumbnailFile.Exists)
                 {
+                    // Schedule thumbnail generation.
+                    await channel.ScheduleGenerateMediaThunmbnailAsync(mediaFile, cancellationToken);
+
                     return TypedResults.Problem(
                         statusCode: StatusCodes.Status404NotFound,
                         title: "Not Found",
-                        detail: $"Thumbnail for media file '{upload.MediaFile.Id}' not found.");
+                        detail: $"Thumbnail for media file '{mediaFile.Id}' not found.");
                 }
 
                 return TypedResults.PhysicalFile(
@@ -75,20 +56,10 @@ public static class GetMediaFileThumbnailEndpoint
             .WithOpenApi();
     }
 
-    private static async Task<FileInfo> GetMediaFilePath(
+    private static FileInfo GetMediaFile(
         MediaFile mediaFile,
-        MasterChannel channel,
-        IConfiguration configuration,
-        CancellationToken cancellationToken = default)
+        IConfiguration configuration)
     {
-        var thumbnailFile = new FileInfo(configuration.ThumbnailPath(mediaFile));
-
-        if (!thumbnailFile.Exists)
-        {
-            // Schedule thumbnail generation.
-            await channel.ScheduleGenerateMediaThunmbnailAsync(mediaFile, cancellationToken);
-        }
-
-        return thumbnailFile;
+        return new FileInfo(configuration.ThumbnailPath(mediaFile));
     }
 }

@@ -7,7 +7,6 @@ using MediaStorage.Shared.Common.Enums;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 public static class CreateUploadEndpoint
 {
@@ -26,16 +25,6 @@ public static class CreateUploadEndpoint
             {
                 await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-                var category = await db.Categories.SingleOrDefaultAsync(x => x.Type == request.Path!.GetCategoryType(), cancellationToken);
-
-                if (category == null)
-                {
-                    return TypedResults.Problem(
-                        statusCode: StatusCodes.Status409Conflict,
-                        title: "Conflict",
-                        detail: $"Category with type '{request.Path!.GetCategoryType()}' not found.");
-                }
-
                 var path = request.Path!;
                 var filename = Path.GetFileName(request.Path)!;
                 var uploadGuid = Guid.NewGuid();
@@ -49,14 +38,13 @@ public static class CreateUploadEndpoint
                     Extension = Path.GetExtension(path),
                     State = UploadState.Initialized,
                     ContentType = filename.GetContentType(),
-                    Category = category,
                     Created = timeProvider.GetUtcNow().UtcDateTime,
                 };
 
                 db.Uploads.Add(upload);
                 await db.SaveChangesAsync(cancellationToken);
 
-                var response = new CreateUploadResponse(upload.Id, upload.Guid, upload.FileName, upload.Size, upload.State, new CreateUploadResponseCategory(upload.Category.Id, upload.Category.Type));
+                var response = new CreateUploadResponse(upload.Id, upload.Guid, upload.FileName, upload.Size, upload.State);
 
                 return TypedResults.Ok(response);
             })

@@ -58,8 +58,6 @@ public static class CompleteUploadEndpoint
                 }
                 else
                 {
-                    await db.Entry(upload).Reference(x => x.Category).LoadAsync(cancellationToken);
-
                     var mediaFile = new MediaFile
                     {
                         Path = Path.Combine(configuration.MediaFileBaseDirectory(), context.User.Name().ToLowerInvariant(), upload.FileName).ToUniqueFilePath(),
@@ -68,7 +66,6 @@ public static class CompleteUploadEndpoint
                         Extension = upload.Extension,
                         ContentType = upload.ContentType ?? "application/octet-stream",
                         Size = upload.Size,
-                        Category = upload.Category,
                         Created = timeProvider.GetUtcNow().UtcDateTime,
                     };
 

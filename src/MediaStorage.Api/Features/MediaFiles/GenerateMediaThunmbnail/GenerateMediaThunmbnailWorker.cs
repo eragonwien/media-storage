@@ -2,7 +2,6 @@ namespace MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Api.Common.Entities;
 using MediaStorage.Api.Exceptions;
 using MediaStorage.Api.Features.Shared;
-using MediaStorage.Shared.Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
@@ -52,14 +51,6 @@ public sealed class GenerateMediaThunmbnailWorker(
                 return;
             }
 
-            await db.Entry(mediaFile).Reference(x => x.Category).LoadAsync(cancellationToken);
-
-            if (!mediaFile.Category!.HasThumbnailSupport())
-            {
-                this.Logger.LogInformation("Category of media file '{MediaFileId}' does not support thumbnail.", message.MediaFileId);
-                return;
-            }
-
             var thumbnailPath = this.Configuration.ThumbnailPath(mediaFile);
 
             if (File.Exists(thumbnailPath))
@@ -68,25 +59,21 @@ public sealed class GenerateMediaThunmbnailWorker(
                 return;
             }
 
-
-            switch (mediaFile.Category!.Type)
+            if (mediaFile.IsImageFile())
             {
-                case CategoryType.Image:
-                    await this.GenerateImageThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
-                    this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
-                    break;
-                case CategoryType.Video:
-                    await this.GenerateVideoThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
-                    this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
-                    break;
-                case CategoryType.None:
-                case CategoryType.Document:
-                case CategoryType.Audio:
-                case CategoryType.Other:
-                case CategoryType.Unoccupied:
-                default:
-                    break;
+                await this.GenerateImageThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
+                this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
+                return;
             }
+
+            if (mediaFile.IsVideoFile())
+            {
+                await this.GenerateVideoThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
+                this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
+                return;
+            }
+
+            this.Logger.LogWarning("Media file '{MediaFileId}' is not an image or video file. Skipping thumbnail generation.", message.MediaFileId);
         }
         catch (Exception exception)
         {

@@ -24,10 +24,6 @@ public sealed class Upload
 
     public double Size { get; set; }
 
-    public int CategoryId { get; set; }
-
-    public Category? Category { get; set; }
-
     public int? MediaFileId { get; set; }
 
     public MediaFile? MediaFile { get; set; }
@@ -53,14 +49,8 @@ public sealed class Upload
             builder.Property(x => x.OriginalPath).IsRequired();
             builder.Property(x => x.FileName).IsRequired();
             builder.Property(x => x.Extension).IsRequired();
-            builder.Property(x => x.CategoryId).IsRequired();
             builder.Property(x => x.State).IsRequired();
             builder.Property(x => x.Created).IsRequired();
-
-            builder.HasOne(x => x.Category)
-                .WithMany(x => x.Uploads!)
-                .HasForeignKey(x => x.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.MediaFile)
                 .WithMany()

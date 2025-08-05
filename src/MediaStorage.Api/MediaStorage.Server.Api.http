@@ -1,4 +1,4 @@
-@host = https://localhost:7000
+@host = https://192.168.1.6:7000
 
 @apiKey = xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ
 
@@ -43,9 +43,7 @@ X-API-KEY: {{apiKey}}
 
 # @name Thumbnails
 
-GET {{host}}/api/mediafiles/12/thumbnails
-Content-Type: application/json; charset=utf-8
-X-API-KEY: {{apiKey}}
+GET {{host}}/api/mediafileThumbnails/b206a117-f101-4ba3-a4fe-5ef7bb93ba2e
 
 ###
 
