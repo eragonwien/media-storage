@@ -6,6 +6,7 @@ using FluentValidation;
 using MediaStorage.Api.Common.Entities;
 using MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Api.Features.MediaFiles.GetMediaFile;
+using MediaStorage.Api.Features.MediaFiles.GetMediaFiles;
 using MediaStorage.Api.Features.MediaFiles.GetMediaFileThumbnail;
 using MediaStorage.Api.Features.Shared;
 using MediaStorage.Api.Features.Uploads.CompleteUpload;
@@ -100,6 +101,7 @@ public static class Extensions
 
     public static void MapMediaFilesEndpoints(this IEndpointRouteBuilder builder)
     {
+        builder.MapGetMediaFilesEndpoint();
         builder.MapGetMediaFileEndpoint();
         builder.MapGetMediaFileThumbnailEndpoint();
     }
