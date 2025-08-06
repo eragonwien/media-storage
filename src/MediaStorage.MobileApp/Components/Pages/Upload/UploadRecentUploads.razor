@@ -26,7 +26,7 @@ else if (recentUploads.Any())
         {
             <MudListItem>
                 <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Src="@recentFile.ImageSource" Alt="Thumbnail" Width="48" Height="48" Style="object-fit: cover;" Class="rounded" />
+                    <UploadRecentUploadImage UploadId="@recentFile.Id" />
                     <MudText>@recentFile.Name</MudText>
                 </MudStack>
             </MudListItem>
@@ -60,17 +60,9 @@ else
         {
             var uploads = await this.UploadPageService.GetRecentUploadsAsync();
 
-            foreach (var upload in uploads)
-            {
-                var imageBytes = await this.UploadPageService.GetThumbnailBytesAsync(upload.Id);
-
-                if (imageBytes == null || imageBytes.Length == 0)
-                {
-                    continue; // Skip uploads without a valid thumbnail
-                }
-
-                this.recentUploads.Add(new Upload(upload.Name, $"data:image/jpeg;base64,{Convert.ToBase64String(imageBytes)}"));
-            }
+            this.recentUploads = uploads
+                .Select(upload => new Upload(upload.Id, upload.Name))
+                .ToList();
         }
         catch (Exception ex)
         {
@@ -81,5 +73,5 @@ else
         isLoading = false;
     }
 
-    private record Upload(string Name, string ImageSource);
+    private record Upload(int Id, string Name);
 }

@@ -1,0 +1,30 @@
+@inject IUploadPageService UploadPageService
+
+@if (string.IsNullOrEmpty(source))
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="48" Height="48" />
+}
+else
+{
+    <MudImage Src="@source"
+              Alt="Thumbnail"
+              Width="48"
+              Height="48"
+              ObjectFit="ObjectFit.Cover"
+              ObjectPosition="ObjectPosition.Center"
+              Class="rounded" />
+}
+
+@code {
+    private string? source;
+
+    [Parameter]
+    public required int UploadId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var bytes = await this.UploadPageService.GetThumbnailBytesAsync(this.UploadId);
+
+        source = $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}";
+    }
+}

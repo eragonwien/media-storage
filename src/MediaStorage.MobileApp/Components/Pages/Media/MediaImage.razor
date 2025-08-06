@@ -1,0 +1,26 @@
+@inject IMediaPageService MediaPageService
+
+@if (string.IsNullOrEmpty(source))
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="200" />
+}
+else
+{
+    <MudCardMedia Image="@source"
+                  Height="200"
+                  Style="object-fit: cover; object-position: center;" />
+}
+
+@code {
+    private string? source;
+
+    [Parameter]
+    public required int MediaFileId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var bytes = await this.MediaPageService.GetThumbnailBytesAsync(this.MediaFileId);
+
+        source = $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}";
+    }
+}

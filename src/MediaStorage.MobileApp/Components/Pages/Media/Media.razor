@@ -21,9 +21,7 @@ else if (items.Count > 0)
             {
                 <MudItem xs="6">
                     <MudCard @onclick="() => NavigateToMediaDetails(item)">
-                        <MudCardMedia Image="@item.ImageSource"
-                                      Height="200"
-                                      Style="object-fit: cover; object-position: center;" />
+                        <MediaImage @MediaFileId="@item.Id" />
                     </MudCard>
                 </MudItem>
             }
@@ -88,36 +86,14 @@ else
 
         var uploads = await this.MediaPageService.GetUploadsAsync((this.currentPage - 1) * pageSize, pageSize);
 
-        foreach (var upload in uploads)
-        {
-            try
-            {
-                if (!upload.MediaFileId.HasValue)
-                {
-                    continue; // Skip uploads without a valid MediaFileId
-                }
-
-                var imageBytes = await this.MediaPageService.GetThumbnailBytesAsync(upload.MediaFileId.Value);
-
-                if (imageBytes != null && imageBytes.Length > 0)
-                {
-                    var base64String = Convert.ToBase64String(imageBytes);
-                    var source = $"data:image/jpeg;base64,{base64String}";
-                    mediaItems.Add(new MediaItem(upload.Guid, source));
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error loading thumbnail for {upload.Name}: {ex.Message}");
-            }
-        }
-
-        return mediaItems;
+        return uploads
+            .Select(x => new MediaItem(x.Id))
+            .ToList();
     }
 
     private void NavigateToMediaDetails(MediaItem item)
     {
-        this.NavManager.NavigateTo($"/media/{item.UploadGuid.ToString("N")}");
+        this.NavManager.NavigateTo($"/media/{item.Id}");
     }
 
     private async Task ScrollToTopAsync()
@@ -125,5 +101,5 @@ else
         await this.JsRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
     }
 
-    private record MediaItem(Guid UploadGuid, string ImageSource);
+    private record MediaItem(int Id);
 }
