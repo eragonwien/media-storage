@@ -29,7 +29,7 @@ public static class GetMediaFileThumbnailEndpoint
                         detail: $"Media file '{id}' not found.");
                 }
 
-                var thumbnailFile = GetMediaFile(mediaFile, configuration);
+                var thumbnailFile = new FileInfo(configuration.ThumbnailPath(mediaFile));
 
                 if (!thumbnailFile.Exists)
                 {
@@ -54,12 +54,5 @@ public static class GetMediaFileThumbnailEndpoint
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .AllowAnonymous()
             .WithOpenApi();
-    }
-
-    private static FileInfo GetMediaFile(
-        MediaFile mediaFile,
-        IConfiguration configuration)
-    {
-        return new FileInfo(configuration.ThumbnailPath(mediaFile));
     }
 }

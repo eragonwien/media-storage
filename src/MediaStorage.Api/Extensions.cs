@@ -96,6 +96,7 @@ public static class Extensions
         builder.MapInitializeUploadEndpoint();
         builder.MapSetUploadContentEndpoint();
         builder.MapGetUploadsCountEndpoint();
+        builder.MapGetUploadThumbnailEndpoint();
     }
 
     public static void MapMediaFilesEndpoints(this IEndpointRouteBuilder builder)

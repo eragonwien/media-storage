@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-public static class GetUploadThumbnailEndpoint
+public static class GetUploadEndpoint
 {
     public static void MapGetUploadEndpoint(this IEndpointRouteBuilder builder)
     {
