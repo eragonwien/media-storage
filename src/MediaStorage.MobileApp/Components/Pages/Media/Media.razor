@@ -92,7 +92,12 @@ else
         {
             try
             {
-                var imageBytes = await this.MediaPageService.GetThumbnailBytesAsync(upload.Guid);
+                if (!upload.MediaFileId.HasValue)
+                {
+                    continue; // Skip uploads without a valid MediaFileId
+                }
+
+                var imageBytes = await this.MediaPageService.GetThumbnailBytesAsync(upload.MediaFileId.Value);
 
                 if (imageBytes != null && imageBytes.Length > 0)
                 {

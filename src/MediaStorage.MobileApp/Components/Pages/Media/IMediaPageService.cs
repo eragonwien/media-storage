@@ -8,5 +8,5 @@ internal interface IMediaPageService
 
     public Task<int> GetTotalUploadCountAsync(CancellationToken cancellationToken = default);
 
-    public Task<byte[]> GetThumbnailBytesAsync(Guid uploadGuid, CancellationToken cancellationToken = default);
+    public Task<byte[]> GetThumbnailBytesAsync(int id, CancellationToken cancellationToken = default);
 }

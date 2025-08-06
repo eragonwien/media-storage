@@ -47,9 +47,9 @@ internal sealed class MediaPageService : IMediaPageService
         return count.CompletedCount;
     }
 
-    public async Task<byte[]> GetThumbnailBytesAsync(Guid uploadGuid, CancellationToken cancellationToken = default)
+    public async Task<byte[]> GetThumbnailBytesAsync(int id, CancellationToken cancellationToken = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/mediafileThumbnails/{uploadGuid}");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/mediafiles/{id}/thumbnail");
 
         using var response = await this.HttpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
