@@ -4,26 +4,20 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaStorage.MobileApp.Common.Clients;
 using MediaStorage.Shared;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
 using MediaStorage.Shared.Features.Uploads.GetUploadsCount;
 
-internal sealed class MediaPageService : IMediaPageService
+internal sealed class MediaPageService(ApiClient client) : IMediaPageService
 {
-    private HttpClient HttpClient { get; }
-
-    public MediaPageService(IHttpClientFactory httpClientFactory)
-    {
-        this.HttpClient = httpClientFactory.CreateClient("api");
-        this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
-        this.HttpClient.DefaultRequestHeaders.Add("X-API-KEY", "xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ");
-    }
+    private ApiClient Client { get; } = client;
 
     public async Task<List<GetUploadsResponseItem>> GetUploadsAsync(int skip, int limit, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads?skip={skip}&limit={limit}");
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -37,7 +31,7 @@ internal sealed class MediaPageService : IMediaPageService
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads/count");
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -51,7 +45,7 @@ internal sealed class MediaPageService : IMediaPageService
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/mediafiles/{id}/thumbnail");
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var responseContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);

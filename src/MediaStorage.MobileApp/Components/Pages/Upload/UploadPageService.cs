@@ -6,21 +6,15 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
+using MediaStorage.MobileApp.Common.Clients;
 using MediaStorage.Shared;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Components.Forms;
 
-internal sealed class UploadPageService : IUploadPageService
+internal sealed class UploadPageService(ApiClient client) : IUploadPageService
 {
-    private HttpClient HttpClient { get; }
-
-    public UploadPageService(IHttpClientFactory httpClientFactory)
-    {
-        this.HttpClient = httpClientFactory.CreateClient("api");
-        this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
-        this.HttpClient.DefaultRequestHeaders.Add("X-API-KEY", "xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ");
-    }
+    private ApiClient Client { get; } = client;
 
     public async Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default)
     {
@@ -34,7 +28,7 @@ internal sealed class UploadPageService : IUploadPageService
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?limit=10");
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -48,7 +42,7 @@ internal sealed class UploadPageService : IUploadPageService
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads/{id}/thumbnail");
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var responseContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);
@@ -66,7 +60,7 @@ internal sealed class UploadPageService : IUploadPageService
                 "application/json"),
         };
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -87,7 +81,7 @@ internal sealed class UploadPageService : IUploadPageService
         content.Add(streamContent, name: "file", fileName: file.Name);
         request.Content = content;
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
 
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
 
@@ -98,7 +92,7 @@ internal sealed class UploadPageService : IUploadPageService
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/uploads/{uploadId}/complete");
 
-        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
     }
 }

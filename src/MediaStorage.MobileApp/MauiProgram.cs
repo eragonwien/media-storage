@@ -1,5 +1,6 @@
 namespace MediaStorage.MobileApp;
 
+using MediaStorage.MobileApp.Common.Clients;
 using MediaStorage.MobileApp.Components.Pages.Media;
 using MediaStorage.MobileApp.Components.Pages.Upload;
 using MediaStorage.ServiceDefaults;
@@ -22,7 +23,7 @@ public static class MauiProgram
 
         builder.Services.AddTransient<IUploadPageService, UploadPageService>();
         builder.Services.AddTransient<IMediaPageService, MediaPageService>();
-        builder.Services.AddHttpClient("api")
+        builder.Services.AddHttpClient<ApiClient>()
             .ConfigurePrimaryHttpMessageHandler(configureHandler =>
             {
                 return new HttpClientHandler
