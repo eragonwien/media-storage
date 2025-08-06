@@ -59,7 +59,18 @@ else
         try
         {
             var uploads = await this.UploadPageService.GetRecentUploadsAsync();
-            this.recentUploads.AddRange(uploads.Select(upload => new Upload(upload.Name, this.UploadPageService.GetThumbnailUrl(upload.Id))));
+
+            foreach (var upload in uploads)
+            {
+                var imageBytes = await this.UploadPageService.GetThumbnailBytesAsync(upload.Id);
+
+                if (imageBytes == null || imageBytes.Length == 0)
+                {
+                    continue; // Skip uploads without a valid thumbnail
+                }
+
+                this.recentUploads.Add(new Upload(upload.Name, $"data:image/jpeg;base64,{Convert.ToBase64String(imageBytes)}"));
+            }
         }
         catch (Exception ex)
         {

@@ -44,9 +44,16 @@ internal sealed class UploadPageService : IUploadPageService
         return uploads;
     }
 
-    public string GetThumbnailUrl(int uploadId)
+    public async Task<byte[]> GetThumbnailBytesAsync(int uploadId, CancellationToken cancellationToken = default)
     {
-        return $"{this.HttpClient.BaseAddress}api/uploads/{uploadId}/thumbnail";
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads/{uploadId}/thumbnail");
+
+        using var response = await this.HttpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var responseContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+
+        return responseContent;
     }
 
     private async Task<CreateUploadResponse> CreateUploadAsync(string name, CancellationToken cancellationToken = default)

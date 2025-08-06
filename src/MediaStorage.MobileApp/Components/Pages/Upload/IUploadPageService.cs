@@ -9,5 +9,5 @@ internal interface IUploadPageService
 
     public Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default);
 
-    public string GetThumbnailUrl(int uploadId);
+    public Task<byte[]> GetThumbnailBytesAsync(int uploadId, CancellationToken cancellationToken = default);
 }
