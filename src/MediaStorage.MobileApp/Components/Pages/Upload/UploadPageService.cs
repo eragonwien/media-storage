@@ -18,7 +18,7 @@ internal sealed class UploadPageService : IUploadPageService
     public UploadPageService(IHttpClientFactory httpClientFactory)
     {
         this.HttpClient = httpClientFactory.CreateClient("api");
-        this.HttpClient.BaseAddress = new Uri("http://192.168.1.6:5113");
+        this.HttpClient.BaseAddress = new Uri("https://192.168.1.6:7000");
         this.HttpClient.DefaultRequestHeaders.Add("X-API-KEY", "xNS1Wzdc8sxD4ESRp953efkSgMtZyq2IEYitwTFn4ynKAZSe9OwLyEKnDUGTtTrO9Lr1ONflMca1jGlPRKagnfm0EdOrC3MsbVFkOeF6AeokTF83FV0hAEKZLA5IXxzZ");
     }
 
