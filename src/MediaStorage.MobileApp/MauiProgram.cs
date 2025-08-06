@@ -22,7 +22,14 @@ public static class MauiProgram
 
         builder.Services.AddTransient<IUploadPageService, UploadPageService>();
         builder.Services.AddTransient<IMediaPageService, MediaPageService>();
-        builder.Services.AddHttpClient("api");
+        builder.Services.AddHttpClient("api")
+            .ConfigurePrimaryHttpMessageHandler(configureHandler =>
+            {
+                return new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true,
+                };
+            });
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
