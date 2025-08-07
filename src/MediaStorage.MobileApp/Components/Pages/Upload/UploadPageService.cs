@@ -11,10 +11,13 @@ using MediaStorage.Shared;
 using MediaStorage.Shared.Features.Uploads.CreateUpload;
 using MediaStorage.Shared.Features.Uploads.GetUploads;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.Caching.Memory;
 
-internal sealed class UploadPageService(ApiClient client) : IUploadPageService
+internal sealed class UploadPageService(ApiClient client, IMemoryCache cache) : IUploadPageService
 {
     private ApiClient Client { get; } = client;
+
+    private IMemoryCache Cache { get; } = cache;
 
     public async Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default)
     {
@@ -40,14 +43,23 @@ internal sealed class UploadPageService(ApiClient client) : IUploadPageService
 
     public async Task<byte[]> GetThumbnailBytesAsync(int id, CancellationToken cancellationToken = default)
     {
+        var cacheKey = $"upload:{id}:thumbnail";
+
+        if (this.Cache.TryGetValue<byte[]>(cacheKey, out var cachedBytes) && cachedBytes != null)
+        {
+            return cachedBytes;
+        }
+
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads/{id}/thumbnail");
 
         using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
-        var responseContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
 
-        return responseContent;
+        this.Cache.Set(cacheKey, bytes, TimeSpan.FromMinutes(2));
+
+        return bytes;
     }
 
     private async Task<CreateUploadResponse> CreateUploadAsync(string name, CancellationToken cancellationToken = default)

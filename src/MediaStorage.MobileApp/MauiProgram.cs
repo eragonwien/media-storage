@@ -18,6 +18,7 @@ public static class MauiProgram
             .ConfigureFonts(fonts => fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"));
 
         builder.AddServiceDefaults();
+        builder.Services.AddMemoryCache();
         builder.Services.AddMudServices();
         builder.Services.AddMauiBlazorWebView();
 

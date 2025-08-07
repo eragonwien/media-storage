@@ -1,10 +1,12 @@
 @page "/media"
 
+@using MediaStorage.Shared.Features.Uploads.GetMediaFiles
+
 @inject NavigationManager NavManager
 @inject IMediaPageService MediaPageService
 @inject IJSRuntime JsRuntime
 
-@if (loading)
+@if (this.loading)
 {
     <MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
         <MudItem Class="d-flex flex-column align-center justify-center">
@@ -13,15 +15,15 @@
         </MudItem>
     </MudGrid>
 }
-else if (items.Count > 0)
+else if (this.items.Any())
 {
     <MudContainer MaxWidth="MaxWidth.ExtraLarge">
         <MudGrid Class="py-1" Spacing="2">
-            @foreach (var item in items)
+            @foreach (var item in this.items)
             {
                 <MudItem xs="6">
-                    <MudCard @onclick="() => NavigateToMediaDetails(item)">
-                        <MediaImage @MediaFileId="@item.Id" />
+                    <MudCard>
+                        <MediaImage MediaFileId="@item.Id" />
                     </MudCard>
                 </MudItem>
             }
@@ -48,20 +50,15 @@ else
 
     private List<MediaItem> items = [];
     private bool loading = false;
-    private int currentPage = 0;
+    private int currentPage = 1;
     private int pageCount = 0;
 
     protected override async Task OnInitializedAsync()
     {
         this.loading = true;
-        this.currentPage = 1;
 
-        var totalUploadCount = await this.MediaPageService.GetTotalUploadCountAsync();
-        this.pageCount = (int)Math.Ceiling((double)totalUploadCount / pageSize);
-
-        items.Clear();
-        items.AddRange(await this.LoadMediaItemsAsync());
-
+        await this.LoadPageCountAsync();
+        await this.LoadMediaItemsAsync();
         await this.ScrollToTopAsync();
 
         this.loading = false;
@@ -72,26 +69,35 @@ else
         this.loading = true;
         this.currentPage = pageNr;
 
-        this.items.Clear();
-        this.items.AddRange(await this.LoadMediaItemsAsync());
-
+        await this.LoadMediaItemsAsync();
         await this.ScrollToTopAsync();
 
         this.loading = false;
     }
 
-    private async Task<List<MediaItem>> LoadMediaItemsAsync(CancellationToken cancellationToken = default)
+    private async Task LoadPageCountAsync(CancellationToken cancellationToken = default)
     {
-        var mediaItems = new List<MediaItem>();
-
-        var uploads = await this.MediaPageService.GetUploadsAsync((this.currentPage - 1) * pageSize, pageSize);
-
-        return uploads
-            .Select(x => new MediaItem(x.Id))
-            .ToList();
+        var totalUploadCount = await this.MediaPageService.GetTotalUploadCountAsync(cancellationToken);
+        this.pageCount = (int)Math.Ceiling((double)totalUploadCount / pageSize);
     }
 
-    private void NavigateToMediaDetails(MediaItem item)
+    private async Task LoadMediaItemsAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var mediaFiles = await this.MediaPageService.GetMediaFilesAsync((this.currentPage - 1) * pageSize, pageSize);
+
+            this.items = mediaFiles
+                .Select(x => new MediaItem(x.Id))
+                .ToList();
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine($"Error loading media items: {exception.Message}");
+        }
+    }
+
+    private void NavigateToMediaDetails(GetMediaFilesResponseItem item)
     {
         this.NavManager.NavigateTo($"/media/{item.Id}");
     }
@@ -101,5 +107,5 @@ else
         await this.JsRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
     }
 
-    private record MediaItem(int Id);
+    public record MediaItem(int Id);
 }
