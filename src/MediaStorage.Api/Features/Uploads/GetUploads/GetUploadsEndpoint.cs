@@ -29,8 +29,7 @@ public static class GetUploadsEndpoint
                         x.Guid,
                         x.FileName,
                         x.Size,
-                        x.State,
-                        x.MediaFileId))
+                        x.State))
                     .ToListAsync(cancellationToken);
 
                 return TypedResults.Ok(uploads);
