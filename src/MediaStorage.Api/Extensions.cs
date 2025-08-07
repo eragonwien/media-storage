@@ -58,6 +58,7 @@ public static class Extensions
         // Validators
         builder.Services.AddScoped<IValidator<CreateUploadRequest>, CreateUploadRequestValidator>();
         builder.Services.AddScoped<IValidator<GetUploadsRequest>, GetUploadsRequestValidator>();
+        builder.Services.AddScoped<IValidator<GetMediaFilesRequest>, GetMediaFilesRequestValidator>();
         builder.Services.AddScoped<IValidator<IFormFile>, FormFileValidator>();
 
         // Workers
