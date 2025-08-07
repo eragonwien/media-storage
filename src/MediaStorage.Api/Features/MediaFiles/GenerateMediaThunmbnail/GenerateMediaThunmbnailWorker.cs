@@ -2,6 +2,7 @@ namespace MediaStorage.Api.Features.MediaFiles.GenerateMediaThunmbnail;
 using MediaStorage.Api.Common.Entities;
 using MediaStorage.Api.Exceptions;
 using MediaStorage.Api.Features.Shared;
+using MediaStorage.Shared;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
@@ -59,14 +60,14 @@ public sealed class GenerateMediaThunmbnailWorker(
                 return;
             }
 
-            if (mediaFile.IsImageFile())
+            if (mediaFile.FileName.IsImage())
             {
                 await this.GenerateImageThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
                 this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);
                 return;
             }
 
-            if (mediaFile.IsVideoFile())
+            if (mediaFile.FileName.IsVideo())
             {
                 await this.GenerateVideoThumbnailAsync(mediaFile, thumbnailPath, cancellationToken);
                 this.Logger.LogInformation("Thumbnail of '{MediaFileId}' is generated at '{ThumbnailPath}'.", message.MediaFileId, thumbnailPath);

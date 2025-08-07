@@ -1,9 +1,20 @@
 namespace MediaStorage.Shared;
 
+using System.IO;
 using System.Text.Json;
 
 public static class Extensions
 {
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif", ".svg", ".webp", ".ico", ".psd", ".ai", ".eps"
+    };
+
+    private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".avi", ".mp4", ".wmv", ".flv", ".mkv", ".mov", ".mpeg", ".mpg", ".3gp", ".webm", ".vob", ".m4v"
+    };
+
     private static readonly JsonSerializerOptions JsonDeserializationOptions = new()
     {
         AllowTrailingCommas = true,
@@ -81,4 +92,18 @@ public static class Extensions
         // Other Types
         _ => "application/octet-stream",        // Default for unknown file types
     };
+
+    public static bool IsImage(this string path)
+    {
+        var extension = Path.GetExtension(path).ToLowerInvariant();
+
+        return ImageExtensions.Contains(extension);
+    }
+
+    public static bool IsVideo(this string path)
+    {
+        var extension = Path.GetExtension(path).ToLowerInvariant();
+
+        return VideoExtensions.Contains(extension);
+    }
 }

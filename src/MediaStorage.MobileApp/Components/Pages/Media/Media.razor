@@ -28,7 +28,7 @@ else if (this.items.Any())
             @foreach (var item in this.items)
             {
                 <MudItem xs="6">
-                    <MudCard>
+                    <MudCard @onclick="() => NavigateToMediaDetails(item)">
                         <MediaImage MediaFileId="@item.Id" />
                     </MudCard>
                 </MudItem>
@@ -92,13 +92,13 @@ else
         var mediaFiles = await this.MediaPageService.GetMediaFilesAsync((this.currentPage - 1) * pageSize, pageSize);
 
         this.items = mediaFiles
-            .Select(x => new MediaItem(x.Id))
+            .Select(x => new MediaItem(x.Id, x.FileName))
             .ToList();
     }
 
-    private void NavigateToMediaDetails(GetMediaFilesResponseItem item)
+    private void NavigateToMediaDetails(MediaItem item)
     {
-        this.NavManager.NavigateTo($"/media/{item.Id}");
+        this.NavManager.NavigateTo($"/media/{item.Id}/filename/{item.FileName}");
     }
 
     private async Task ScrollToTopAsync()
@@ -106,5 +106,5 @@ else
         await this.JsRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
     }
 
-    public record MediaItem(int Id);
+    public record MediaItem(int Id, string FileName);
 }

@@ -64,4 +64,16 @@ internal sealed class MediaPageService(ApiClient client, IMemoryCache cache) : I
 
         return bytes;
     }
+
+    public async Task<byte[]> GetMediaFileBytesAsync(int id, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/mediafiles/{id}");
+
+        using var response = await this.Client.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+
+        return bytes;
+    }
 }

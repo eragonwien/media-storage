@@ -20,9 +20,6 @@ public sealed class MediaFile
 
     public required DateTime Created { get; set; }
 
-    internal bool IsImageFile() => throw new NotImplementedException();
-    internal bool IsVideoFile() => throw new NotImplementedException();
-
     internal sealed class EntityTypeConfiguration : IEntityTypeConfiguration<MediaFile>
     {
         public void Configure(EntityTypeBuilder<MediaFile> builder)

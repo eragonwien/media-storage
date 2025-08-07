@@ -1,13 +1,44 @@
-@page "/media/{Id}"
+@page "/media/{Id:int}/filename/{FileName}"
 
-@inject NavigationManager NavManager
+@using MediaStorage.Shared;
+
+@inject IMediaPageService MediaPageService
 
 <div class="d-flex flex-column justify-center align-center" style="height: 100vh; background-color: black;">
-	<MudImage Src="@($"https://picsum.photos/200/200?random={this.Id}")" Fluid="true" Style="object-fit: contain; max-height: 100vh; max-width: 100%;" />
+    @if (this.FileName.IsImage())
+    {
+        <MudImage Src="@source"
+                  Fluid="true"
+                  Style="object-fit: cover; max-height: 100vh; max-width: 100%;" />
+    }
+    else if (this.FileName.IsVideo())
+    {
+        <video controls
+               src="@source"
+               style="object-fit: cover; max-height: 100vh; max-width: 100%;" />
+    }
+    else
+    {
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle"
+                     Animation="Animation.Wave"
+                     Style="object-fit: contain; max-height: 100vh; max-width: 100%;" />
+    }
 </div>
 
-
 @code {
-	[Parameter]
-	public required int Id { get; set; }
+    private string? source;
+
+    [Parameter]
+    public required int Id { get; set; }
+
+    [Parameter]
+    public required string FileName { get; set; }
+
+    override protected async Task OnInitializedAsync()
+    {
+        var bytes = await this.MediaPageService.GetMediaFileBytesAsync(this.Id);
+        var contentType = this.FileName.GetContentType();
+
+        this.source = $"data:{contentType};base64,{Convert.ToBase64String(bytes)}";
+    }
 }
