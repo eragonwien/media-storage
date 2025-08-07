@@ -8,12 +8,18 @@
 
 @if (this.loading)
 {
-    <MudGrid Class="pa-1" Justify="Justify.Center" Style="height: 100vh;">
-        <MudItem Class="d-flex flex-column align-center justify-center">
-            <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
-            <MudText Typo="Typo.h6" Align="Align.Center" Class="mt-2">Loading images...</MudText>
-        </MudItem>
-    </MudGrid>
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <MudGrid Class="py-1" Spacing="2">
+            @for (int i = 0; i < pageSize; i++)
+            {
+                <MudItem xs="6">
+                    <MudCard>
+                        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100%" Height="200px" Animation="Animation.Wave" />
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+    </MudContainer>
 }
 else if (this.items.Any())
 {
@@ -83,18 +89,11 @@ else
 
     private async Task LoadMediaItemsAsync(CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var mediaFiles = await this.MediaPageService.GetMediaFilesAsync((this.currentPage - 1) * pageSize, pageSize);
+        var mediaFiles = await this.MediaPageService.GetMediaFilesAsync((this.currentPage - 1) * pageSize, pageSize);
 
-            this.items = mediaFiles
-                .Select(x => new MediaItem(x.Id))
-                .ToList();
-        }
-        catch (Exception exception)
-        {
-            Console.Error.WriteLine($"Error loading media items: {exception.Message}");
-        }
+        this.items = mediaFiles
+            .Select(x => new MediaItem(x.Id))
+            .ToList();
     }
 
     private void NavigateToMediaDetails(GetMediaFilesResponseItem item)

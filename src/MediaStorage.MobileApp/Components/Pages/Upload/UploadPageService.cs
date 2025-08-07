@@ -27,9 +27,9 @@ internal sealed class UploadPageService(ApiClient client, IMemoryCache cache) : 
         await this.CompleteUploadAsync(upload.Id, cancellationToken);
     }
 
-    public async Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default)
+    public async Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(int limit, CancellationToken cancellationToken = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/uploads?limit=10");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/uploads?limit={limit}");
 
         using var response = await this.Client.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();

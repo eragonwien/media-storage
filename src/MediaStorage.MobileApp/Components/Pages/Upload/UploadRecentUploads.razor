@@ -14,10 +14,17 @@
 
 @if (isLoading)
 {
-    <MudStack AlignItems="AlignItems.Center" Class="py-4">
-        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
-        <MudText Typo="Typo.body1" Class="text-center">Loading recent uploads...</MudText>
-    </MudStack>
+    <MudList Dense="true" T="string">
+        @for (int i = 0; i < itemCount; i++)
+        {
+            <MudListItem>
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="48px" Height="48px" Animation="Animation.Wave" />
+                    <MudSkeleton SkeletonType="SkeletonType.Text" Width="150px" Animation="Animation.Wave" />
+                </MudStack>
+            </MudListItem>
+        }
+    </MudList>
 }
 else if (recentUploads.Any())
 {
@@ -43,6 +50,8 @@ else
 }
 
 @code {
+    const int itemCount = 5; // Number of recent uploads to display
+
     private List<Upload> recentUploads = [];
     private bool isLoading = true;
 
@@ -56,19 +65,11 @@ else
         this.isLoading = true;
         this.recentUploads.Clear(); // Clear the list before fetching new data
 
-        try
-        {
-            var uploads = await this.UploadPageService.GetRecentUploadsAsync();
+        var uploads = await this.UploadPageService.GetRecentUploadsAsync(itemCount);
 
-            this.recentUploads = uploads
-                .Select(upload => new Upload(upload.Id, upload.Name))
-                .ToList();
-        }
-        catch (Exception ex)
-        {
-            // Handle initialization errors, e.g., show a message to the user
-            Console.Error.WriteLine($"Error initializing upload service: {ex.Message}");
-        }
+        this.recentUploads = uploads
+            .Select(upload => new Upload(upload.Id, upload.Name))
+            .ToList();
 
         isLoading = false;
     }

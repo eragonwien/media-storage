@@ -7,7 +7,7 @@ internal interface IUploadPageService
 {
     public Task UploadFileAsync(IBrowserFile file, CancellationToken cancellationToken = default);
 
-    public Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(CancellationToken cancellationToken = default);
+    public Task<List<GetUploadsResponseItem>> GetRecentUploadsAsync(int limit, CancellationToken cancellationToken = default);
 
     public Task<byte[]> GetThumbnailBytesAsync(int id, CancellationToken cancellationToken = default);
 }
