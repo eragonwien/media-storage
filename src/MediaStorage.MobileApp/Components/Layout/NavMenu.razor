@@ -2,54 +2,44 @@
 @inject NavigationManager NavManager
 
 <MudAppBar Bottom="true" Fixed="true" Elevation="1">
-	<MudIconButton Icon="@Icons.Material.Filled.Home"
-				   Color="Color.Inherit"
-				   Class="ml-3"
-				   Size="@GetNavSize("/upload")"
-				   OnClick="@(() => NavManager.NavigateTo("/upload"))" />
-	<MudSpacer />
-	<MudIconButton Icon="@Icons.Material.Filled.PermMedia"
-				   Color="Color.Inherit"
-				   Size="@GetNavSize("/media")"
-				   OnClick="@(() => NavManager.NavigateTo("/media"))" />
-	<MudSpacer />
-	<MudIconButton Icon="@Icons.Material.Filled.Share"
-				   Color="Color.Inherit"
-				   Size="@GetNavSize("/shared")"
-				   OnClick="@(() => NavManager.NavigateTo("/shared"))" />
-	<MudSpacer />
-	<MudIconButton Icon="@Icons.Material.Filled.Settings"
-				   Color="Color.Inherit"
-				   Size="@GetNavSize("/settings")"
-				   OnClick="@(() => NavManager.NavigateTo("/settings"))" />
+    <MudNavLink Href="/upload" Match="NavLinkMatch.All">
+        <div class="d-flex flex-column align-center justify-center">
+            <MudIcon Icon="@Icons.Material.Filled.Home"
+                     Color="Color.Inherit"
+                     Size="Size.Small" />
+            <MudText Typo="Typo.caption" Color="Color.Inherit">Upload</MudText>
+        </div>
+    </MudNavLink>
+    <MudNavLink Href="/media" Match="NavLinkMatch.All">
+        <div class="d-flex flex-column align-center justify-center">
+            <MudIcon Icon="@Icons.Material.Filled.PermMedia"
+                     Color="Color.Inherit"
+                     Size="Size.Small" />
+            <MudText Typo="Typo.caption" Color="Color.Inherit">Media</MudText>
+        </div>
+    </MudNavLink>
+    <MudNavLink Href="/settings" Match="NavLinkMatch.All">
+        <div class="d-flex flex-column align-center justify-center">
+            <MudIcon Icon="@Icons.Material.Filled.Settings"
+                     Size="Size.Small" />
+            <MudText Typo="Typo.caption" Color="Color.Inherit">Settings</MudText>
+        </div>
+    </MudNavLink>
 </MudAppBar>
 
 @code {
-	protected override void OnInitialized()
-	{
-		NavManager.LocationChanged += OnLocationChanged;
-	}
+    protected override void OnInitialized()
+    {
+        NavManager.LocationChanged += OnLocationChanged;
+    }
 
-	private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-	{
-		StateHasChanged();
-	}
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
 
-	private Size GetNavSize(string path)
-	{
-		var currentPath = new Uri(NavManager.Uri).AbsolutePath;
-
-		if (currentPath.Equals("/", StringComparison.Ordinal) && path.Equals("/upload", StringComparison.Ordinal))
-		{
-			return Size.Large;
-		}
-
-		// Return a larger size for the active path
-		return currentPath.Equals(path, StringComparison.OrdinalIgnoreCase) ? Size.Large : Size.Small;
-	}
-
-	public void Dispose()
-	{
-		NavManager.LocationChanged -= OnLocationChanged;
-	}
+    public void Dispose()
+    {
+        NavManager.LocationChanged -= OnLocationChanged;
+    }
 }
