@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package mediastorage;
+option csharp_namespace = "MediaStorage.Shared.Protos";
+option java_package = "dev.eragonwien.mediastorage.proto";
+option java_multiple_files = true;
+
+// All MediaService methods require valid Google Bearer Token; returns ONLY caller's media
+service MediaService {
+  rpc GetMediaFeed (MediaFeedRequest) returns (MediaFeedResponse);
+  rpc GetThumbnail (ThumbnailRequest) returns (stream ThumbnailChunk);
+  rpc GetMediaDownload (MediaDownloadRequest) returns (stream MediaDownloadChunk);
+  rpc GetMediaDetails (MediaDetailsRequest) returns (MediaDetailsResponse);
+}
+
+message MediaFeedRequest {
+  int32 page_size = 1;
+  string cursor = 2;               // Creation timestamp or pagination token
+  string filter_mime_prefix = 3;   // "image/" or "video/" or empty
+}
+
+message MediaItemDto {
+  string id = 1;
+  string content_hash = 2;
+  string file_name = 3;
+  string mime_type = 4;
+  int64 file_size = 5;
+  int64 creation_date_utc = 6;
+  int32 width = 7;
+  int32 height = 8;
+  int64 duration_ms = 9;
+  string thumbnail_url = 10;
+}
+
+message MediaFeedResponse {
+  repeated MediaItemDto items = 1;
+  string next_cursor = 2;
+  bool has_more = 3;
+}
+
+message ThumbnailRequest {
+  string media_id = 1;
+  int32 target_size = 2;           // e.g. 256 for grid, 512 for preview
+}
+
+message ThumbnailChunk {
+  bytes data = 1;
+}
+
+message MediaDownloadRequest {
+  string media_id = 1;
+}
+
+message MediaDownloadChunk {
+  bytes data = 1;
+}
+
+message MediaDetailsRequest {
+  string media_id = 1;
+}
+
+message MediaDetailsResponse {
+  MediaItemDto media = 1;
+  string original_path = 2;
+  int64 upload_date_utc = 3;
+  string device_name = 4;
+}

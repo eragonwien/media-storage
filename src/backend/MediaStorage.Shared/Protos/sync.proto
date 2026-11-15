@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package mediastorage;
+option csharp_namespace = "MediaStorage.Shared.Protos";
+option java_package = "dev.eragonwien.mediastorage.proto";
+option java_multiple_files = true;
+
+// All SyncService methods require valid Google Bearer Token in Call Context
+service SyncService {
+  // 1. Client sends candidate hash list; Server checks existing hashes for THIS user
+  rpc CheckCandidates (CheckCandidatesRequest) returns (CheckCandidatesResponse);
+
+  // 2. Client streams file chunks for novel items
+  rpc UploadMedia (stream UploadMediaChunk) returns (UploadMediaSummary);
+}
+
+message CandidateItem {
+  string client_item_id = 1;      // Local Android MediaStore URI or ID
+  string content_hash = 2;         // Fast hash (xxHash64 or BLAKE3 hex)
+  int64 file_size = 3;             // Bytes
+  int64 creation_date_utc = 4;     // Unix milliseconds from EXIF / DATE_TAKEN
+  string file_name = 5;
+  string mime_type = 6;
+  string relative_path = 7;        // Relative folder path on client
+}
+
+message CheckCandidatesRequest {
+  string device_id = 1;
+  repeated CandidateItem candidates = 2;
+}
+
+message CandidateCheckResult {
+  string client_item_id = 1;
+  string content_hash = 2;
+  bool already_exists = 3;         // If true, client skips uploading
+  string existing_media_id = 4;    // Server media ID if duplicate
+}
+
+message CheckCandidatesResponse {
+  repeated CandidateCheckResult results = 1;
+}
+
+message UploadMediaChunk {
+  oneof data {
+    UploadMediaMetadata metadata = 1; // Sent once at start of stream
+    bytes chunk = 2;                  // File byte payload (e.g. 64KB blocks)
+  }
+}
+
+message UploadMediaMetadata {
+  string client_item_id = 1;
+  string device_id = 2;
+  string content_hash = 3;
+  string file_name = 4;
+  string mime_type = 5;
+  int64 file_size = 6;
+  int64 creation_date_utc = 7;
+  string original_folder = 8;
+  int32 width = 9;
+  int32 height = 10;
+  int64 duration_ms = 11;          // For video
+}
+
+message UploadMediaSummary {
+  bool success = 1;
+  string media_id = 2;
+  string error_message = 3;
+  int64 bytes_written = 4;
+}
