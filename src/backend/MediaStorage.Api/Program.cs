@@ -68,18 +68,6 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         NameClaimType = "name"
     };
-
-    if (builder.Configuration.GetValue<bool>("Auth:AllowTestTokens"))
-    {
-        options.Events = new JwtBearerEvents
-        {
-            OnAuthenticationFailed = context =>
-            {
-                context.NoResult();
-                return Task.CompletedTask;
-            }
-        };
-    }
 });
 
 builder.Services.AddAuthorization();
