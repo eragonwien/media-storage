@@ -49,8 +49,11 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    var webClientId = builder.Configuration["Google:WebClientId"] ?? builder.Configuration["Google:ClientId"];
-    var androidClientId = builder.Configuration["Google:AndroidClientId"];
+    var webClientId = builder.Configuration["Google:Web:ClientId"] 
+                      ?? builder.Configuration["Google:WebClientId"] 
+                      ?? builder.Configuration["Google:ClientId"];
+    var androidClientId = builder.Configuration["Google:Android:ClientId"] 
+                          ?? builder.Configuration["Google:AndroidClientId"];
     var audiences = new List<string>();
     if (!string.IsNullOrWhiteSpace(webClientId)) audiences.Add(webClientId);
     if (!string.IsNullOrWhiteSpace(androidClientId) && !audiences.Contains(androidClientId)) audiences.Add(androidClientId);
