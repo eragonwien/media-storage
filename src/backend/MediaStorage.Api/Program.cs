@@ -7,7 +7,6 @@ using MediaStorage.Api.Common.Configuration;
 using MediaStorage.Api.Common.Database;
 using MediaStorage.Api.Common.Imaging;
 using MediaStorage.Api.Common.Storage;
-using MediaStorage.Api.Features.DisasterRecovery;
 using MediaStorage.Api.Features.Discovery;
 using MediaStorage.Api.Features.Media;
 using MediaStorage.Api.Features.Sync;
@@ -39,7 +38,6 @@ builder.Services.AddSingleton<IUserContext, UserContext>();
 builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
 builder.Services.AddScoped<ISyncRepository, SyncRepository>();
 builder.Services.AddScoped<IMediaFeedRepository, MediaFeedRepository>();
-builder.Services.AddScoped<IDisasterRecoveryService, DisasterRecoveryService>();
 
 // Google JWT Bearer Authentication
 builder.Services.AddAuthentication(options =>
@@ -81,20 +79,6 @@ using (var scope = app.Services.CreateScope())
     // Enable WAL mode on SQLite connection
     await dbContext.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = WAL;");
     await dbContext.Database.ExecuteSqlRawAsync("PRAGMA synchronous = NORMAL;");
-}
-
-// Disaster recovery CLI mode: dotnet run -- --rebuild-index
-if (args.Contains("--rebuild-index", StringComparer.OrdinalIgnoreCase))
-{
-    using var scope = app.Services.CreateScope();
-    var recovery = scope.ServiceProvider.GetRequiredService<IDisasterRecoveryService>();
-    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-    logger.LogInformation("Starting disaster recovery index reconstruction from filesystem...");
-    var report = await recovery.RebuildDatabaseFromStorageAsync();
-    logger.LogInformation(
-        "Disaster recovery complete: Users={Users}, FilesScanned={Scanned}, Restored={Restored}, Errors={Errors}",
-        report.UsersProcessed, report.FilesScanned, report.FilesRestored, report.Errors);
-    return;
 }
 
 app.UseRouting();
