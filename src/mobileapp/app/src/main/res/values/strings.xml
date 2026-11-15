@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Media Storage</string>
+    <string name="google_server_client_id">829960414373-0mgt34h2tuc86311tfc8eqe6fvnn6hmi.apps.googleusercontent.com</string>
+    <string name="google_android_client_id">829960414373-782e24hc53fg2fij6abpit3hoqvg6ei8.apps.googleusercontent.com</string>
 </resources>

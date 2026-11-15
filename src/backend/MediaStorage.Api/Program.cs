@@ -50,13 +50,18 @@ builder.Services.AddAuthentication(options =>
 .AddJwtBearer(options =>
 {
     var googleClientId = builder.Configuration["Google:ClientId"];
+    var androidClientId = builder.Configuration["Google:AndroidClientId"];
+    var audiences = new List<string>();
+    if (!string.IsNullOrWhiteSpace(googleClientId)) audiences.Add(googleClientId);
+    if (!string.IsNullOrWhiteSpace(androidClientId) && !audiences.Contains(androidClientId)) audiences.Add(androidClientId);
+
     options.Authority = "https://accounts.google.com";
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
         ValidIssuers = new[] { "https://accounts.google.com", "accounts.google.com" },
-        ValidateAudience = !string.IsNullOrWhiteSpace(googleClientId),
-        ValidAudience = googleClientId,
+        ValidateAudience = audiences.Count > 0,
+        ValidAudiences = audiences.Count > 0 ? audiences : null,
         ValidateLifetime = true,
         NameClaimType = "name"
     };
