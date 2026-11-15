@@ -18,7 +18,11 @@
 - **Git Commit**: Allowed. Always write clear, conventional commit messages.
 - **Git Push**: **FORBIDDEN**. Do not execute `git push` or push changes to any remote repository under any circumstances.
 
-### 3. Command Execution & Token Conservation
+### 3. Sub-Agent Restrictions
+- **NO SPAWNING OF SUB-AGENTS**: Do not delegate tasks or invoke sub-agents.
+- All tasks, investigations, and edits must be handled directly by the single primary agent sequentially.
+
+### 4. Command Execution & Token Conservation
 - When executing terminal or shell commands, prioritize compact and non-verbose output flags to conserve context tokens.
 - Avoid passing verbose flags (e.g. avoid `-v`, `--verbose`, `--debug`, `--info`, `-X`).
 - Prefer summarizing command results concisely rather than dumping large raw outputs into chat.
