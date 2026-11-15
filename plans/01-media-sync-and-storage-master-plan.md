@@ -693,24 +693,24 @@ flowchart LR
 ```
 
 ### Phase 1: Shared Core & gRPC Contracts
-* [ ] Create `src/backend/MediaStorage.Shared` class library.
-* [ ] Define `Protos/discovery.proto`, `Protos/sync.proto`, and `Protos/media.proto`.
-* [ ] Ensure proto methods and models include user and device references.
-* [ ] Configure Grpc.Tools in C# to compile protobuf stubs.
+* [x] Create `src/backend/MediaStorage.Shared` class library.
+* [x] Define `Protos/discovery.proto`, `Protos/sync.proto`, and `Protos/media.proto`.
+* [x] Ensure proto methods and models include user and device references.
+* [x] Configure Grpc.Tools in C# to compile protobuf stubs.
 
 ### Phase 2: Backend Google Authentication & Storage Engine
-* [ ] Initialize `MediaStorage.Api` project with .NET 10.
-* [ ] Configure JWT Bearer authentication against `https://accounts.google.com`.
-* [ ] Implement `IUserContext` to extract verified `sub` and `email` claims from `ServerCallContext`.
-* [ ] Initialize SQLite database schema (`Users`, `Devices`, `MediaFiles` with `UQ_User_ContentHash`).
-* [ ] Implement `IStorageManager`:
+* [x] Initialize `MediaStorage.Api` project with .NET 10.
+* [x] Configure JWT Bearer authentication against `https://accounts.google.com`.
+* [x] Implement `IUserContext` to extract verified `sub` and `email` claims from `ServerCallContext`.
+* [x] Initialize SQLite database schema (`Users`, `Devices`, `MediaFiles` with `UQ_User_ContentHash`).
+* [x] Implement `IStorageManager`:
   * Resolves paths to `/users/{userEmail}/media/{YYYY}/{MM}/{hash_prefix_2}/{file_hash}.{ext}`.
-* [ ] Implement `SyncServiceImpl` with `[Authorize]`:
+* [x] Implement `SyncServiceImpl` with `[Authorize]`:
   * `CheckCandidates` scoped to current user.
   * `UploadMedia` chunked streaming writer writing to user directory.
-* [ ] Implement `MediaServiceImpl` with `[Authorize]`:
+* [x] Implement `MediaServiceImpl` with `[Authorize]`:
   * `GetMediaFeed` querying only caller's media sorted by `CreationDateUtc DESC`.
-* [ ] Implement `--rebuild-index` CLI mode for disaster recovery from filesystem.
+* [x] Implement `--rebuild-index` CLI mode for disaster recovery from filesystem.
 
 ### Phase 3: Android Google Auth & Data Layer
 * [ ] Update `src/mobileapp/gradle/libs.versions.toml` with:
