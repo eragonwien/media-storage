@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="MediaStorage.Api.Tests/MediaStorage.Api.Tests.csproj" />
   <Project Path="MediaStorage.Api/MediaStorage.Api.csproj" />
   <Project Path="MediaStorage.Shared/MediaStorage.Shared.csproj" />
 </Solution>

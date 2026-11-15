@@ -1,27 +1,47 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using MediaStorage.Api.Auth;
-using MediaStorage.Api.Configuration;
-using MediaStorage.Api.Data;
-using MediaStorage.Api.Imaging;
-using MediaStorage.Api.Recovery;
-using MediaStorage.Api.Services;
-using MediaStorage.Api.Storage;
+using MediaStorage.Api.Common.Auth;
+using MediaStorage.Api.Common.Configuration;
+using MediaStorage.Api.Common.Database;
+using MediaStorage.Api.Common.Imaging;
+using MediaStorage.Api.Common.Storage;
+using MediaStorage.Api.Features.DisasterRecovery;
+using MediaStorage.Api.Features.Discovery;
+using MediaStorage.Api.Features.Media;
+using MediaStorage.Api.Features.Sync;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configuration options
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
 
-// Core services
-builder.Services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
-builder.Services.AddSingleton<IMediaRepository, MediaRepository>();
+// EF Core SQLite Database
+builder.Services.AddDbContext<MediaStorageDbContext>((sp, options) =>
+{
+    var storageOptions = sp.GetRequiredService<IOptions<StorageOptions>>().Value;
+    var dbPath = Path.GetFullPath(storageOptions.DatabasePath);
+    var dbDir = Path.GetDirectoryName(dbPath);
+    if (!string.IsNullOrEmpty(dbDir) && !Directory.Exists(dbDir))
+    {
+        Directory.CreateDirectory(dbDir);
+    }
+    options.UseSqlite($"Data Source={dbPath}");
+});
+
+// Common Infrastructure Services
 builder.Services.AddSingleton<IStorageManager, StorageManager>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 builder.Services.AddSingleton<IUserContext, UserContext>();
-builder.Services.AddSingleton<IDisasterRecoveryService, DisasterRecoveryService>();
 
-// Authentication
+// Feature Slices Repositories & Services
+builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
+builder.Services.AddScoped<ISyncRepository, SyncRepository>();
+builder.Services.AddScoped<IMediaFeedRepository, MediaFeedRepository>();
+builder.Services.AddScoped<IDisasterRecoveryService, DisasterRecoveryService>();
+
+// Google JWT Bearer Authentication
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -41,14 +61,12 @@ builder.Services.AddAuthentication(options =>
         NameClaimType = "name"
     };
 
-    // When AllowTestTokens is enabled in Development/Testing, allow unauthenticated token handler to fall through
     if (builder.Configuration.GetValue<bool>("Auth:AllowTestTokens"))
     {
         options.Events = new JwtBearerEvents
         {
             OnAuthenticationFailed = context =>
             {
-                // Let test tokens proceed to UserContext handler
                 context.NoResult();
                 return Task.CompletedTask;
             }
@@ -61,14 +79,18 @@ builder.Services.AddGrpc();
 
 var app = builder.Build();
 
-// Initialize SQLite database
+// Auto-initialize database schema via EF Core
 using (var scope = app.Services.CreateScope())
 {
-    var dbInit = scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>();
-    await dbInit.InitializeAsync();
+    var dbContext = scope.ServiceProvider.GetRequiredService<MediaStorageDbContext>();
+    await dbContext.Database.EnsureCreatedAsync();
+
+    // Enable WAL mode on SQLite connection
+    await dbContext.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = WAL;");
+    await dbContext.Database.ExecuteSqlRawAsync("PRAGMA synchronous = NORMAL;");
 }
 
-// Disaster recovery mode: dotnet run -- --rebuild-index
+// Disaster recovery CLI mode: dotnet run -- --rebuild-index
 if (args.Contains("--rebuild-index", StringComparer.OrdinalIgnoreCase))
 {
     using var scope = app.Services.CreateScope();
@@ -86,14 +108,14 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGrpcService<DiscoveryServiceImpl>();
-app.MapGrpcService<SyncServiceImpl>();
-app.MapGrpcService<MediaServiceImpl>();
+// Vertical Slice gRPC Service Endpoints
+app.MapGrpcService<DiscoveryGrpcService>();
+app.MapGrpcService<SyncGrpcService>();
+app.MapGrpcService<MediaGrpcService>();
 
 app.MapGet("/", () => "MediaStorage Backend API is running.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestampUtc = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }));
 
 app.Run();
 
-// Make the implicit Program class public so test projects can access it
 public partial class Program { }
