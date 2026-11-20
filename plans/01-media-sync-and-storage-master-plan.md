@@ -79,11 +79,13 @@ flowchart TD
 
 ```text
 media-storage/
+├── .github/
+│   └── workflows/
+│       └── release-backend.yml       # Velopack packaging & GitHub Releases CI/CD
 ├── plans/
 │   └── 01-media-sync-and-storage-master-plan.md
 ├── scripts/
-│   ├── deploy-backend.ps1            # Deploy backend & web app via SSH/dotnet publish
-│   ├── setup-systemd-service.sh      # Linux systemd unit configuration
+│   ├── setup-systemd-service.sh      # Linux systemd unit configuration (Velopack-compatible)
 │   └── rebuild-db-from-storage.sh    # Disaster recovery: reconstruct DB from disk
 ├── src/
 │   ├── backend/
@@ -95,12 +97,10 @@ media-storage/
 │   │   │   │   └── discovery.proto   # Health check & host ping
 │   │   │   └── MediaStorage.Shared.csproj
 │   │   ├── MediaStorage.Api/         # Minimal API + gRPC Core Service
-│   │   │   ├── Auth/                 # Google JWT Bearer validation & UserContext
-│   │   │   ├── Data/                 # SQLite DbContext / Dapper Repositories
-│   │   │   ├── Services/             # gRPC Service Implementations
-│   │   │   ├── Storage/              # User-grouped storage manager & path resolver
-│   │   │   ├── Imaging/              # Thumbnail generator (SkiaSharp / ImageSharp)
-│   │   │   ├── Program.cs
+│   │   │   ├── Common/               # Auth, Storage, Database, Imaging
+│   │   │   ├── Features/             # Discovery, Media, Sync, Updates
+│   │   │   │   └── Updates/          # Velopack GitHub update manager & endpoints
+│   │   │   ├── Program.cs            # VelopackApp.Build().Run() & service host
 │   │   │   └── appsettings.json
 │   │   └── MediaStorage.Web/         # Blazor Management App
 │   │       ├── Auth/                 # Google OAuth configuration for Web
@@ -643,37 +643,182 @@ Built as a lightweight .NET 10 Blazor app with Google Authentication:
 
 ---
 
-## 9. Deployment Strategy & Disaster Recovery
+## 9. Velopack Packaging, GitHub Releases & Auto-Update Engine
 
-### 9.1 Backend Deployment via SSH & `dotnet publish`
-PowerShell script `scripts/deploy-backend.ps1`:
-```powershell
-param(
-    [string]$ServerHost = "192.168.1.120",
-    [string]$ServerUser = "pi",
-    [string]$RemoteDir = "/opt/mediastorage",
-    [string]$Runtime = "linux-arm64"
-)
+### 9.1 Velopack Packaging & GitHub Releases Distribution
+The backend API is packaged using **[Velopack](https://velopack.io/)**, an open-source, modern installation and auto-update framework for .NET.
+- **Packaging Tool**: `vpk` CLI tool (`dotnet tool install -g vpk`).
+- **Release Channel**: GitHub Releases (`https://github.com/eragonwien/media-storage`).
+- **Artifacts Produced**:
+  - Full installers and self-contained packages per target runtime (`linux-arm64`, `linux-x64`, `win-x64`).
+  - Small, efficient binary delta packages (`.nupkg`) computed automatically against prior releases.
+  - `releases.linux.json` / `releases.win.json` release manifests.
 
-Write-Host "Publishing MediaStorage.Api for $Runtime..."
-dotnet publish src/backend/MediaStorage.Api/MediaStorage.Api.csproj -c Release -r $Runtime --self-contained false -o ./publish/api
+#### GitHub Actions Release Pipeline (`.github/workflows/release-backend.yml`)
+```yaml
+name: Release Backend API (Velopack)
 
-Write-Host "Publishing MediaStorage.Web for $Runtime..."
-dotnet publish src/backend/MediaStorage.Web/MediaStorage.Web.csproj -c Release -r $Runtime --self-contained false -o ./publish/web
+on:
+  push:
+    tags:
+      - 'v*.*.*'
 
-Write-Host "Stopping remote services..."
-ssh "$ServerUser@$ServerHost" "sudo systemctl stop mediastorage-api mediastorage-web"
+jobs:
+  release:
+    name: Build & Package Velopack Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
-Write-Host "Transferring published binaries..."
-scp -r ./publish/api/* "$ServerUser@$ServerHost:$RemoteDir/api/"
-scp -r ./publish/web/* "$ServerUser@$ServerHost:$RemoteDir/web/"
+    strategy:
+      matrix:
+        include:
+          - rid: linux-arm64
+            os: linux
+          - rid: linux-x64
+            os: linux
+          - rid: win-x64
+            os: win
 
-Write-Host "Restarting remote services..."
-ssh "$ServerUser@$ServerHost" "sudo systemctl start mediastorage-api mediastorage-web"
-Write-Host "Deployment completed!"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Velopack CLI (vpk)
+        run: dotnet tool install -g vpk
+
+      - name: Publish MediaStorage.Api
+        run: |
+          dotnet publish src/backend/MediaStorage.Api/MediaStorage.Api.csproj \
+            -c Release \
+            -r ${{ matrix.rid }} \
+            --self-contained true \
+            -o ./publish/api/${{ matrix.rid }}
+
+      - name: Pack with Velopack
+        run: |
+          vpk pack \
+            -u MediaStorage.Api \
+            -v ${{ github.ref_name }} \
+            -p ./publish/api/${{ matrix.rid }} \
+            -e MediaStorage.Api \
+            -o ./releases/${{ matrix.rid }}
+
+      - name: Upload to GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk upload github \
+            --repoUrl https://github.com/${{ github.repository }} \
+            --token $GITHUB_TOKEN \
+            --publish \
+            --dir ./releases/${{ matrix.rid }}
 ```
 
-### 9.2 Disaster Recovery Script (`scripts/rebuild-db-from-storage.sh`)
+### 9.2 In-App Auto-Update Engine
+The backend integrates `Velopack` directly into its lifecycle, enabling it to pull updates seamlessly from GitHub Releases:
+
+1. **Early Lifecycle Hook in `Program.cs`**:
+   Must execute before any DI or ASP.NET Core host initialization:
+   ```csharp
+   // Velopack startup hook handles --velo-install, --velo-update, --velo-restart, etc.
+   VelopackApp.Build().Run();
+   ```
+
+2. **Update Service & Background Checker**:
+   `VelopackUpdateService` queries the configured GitHub repository via `UpdateManager(new GithubUpdateSource(...))`:
+   ```csharp
+   public class VelopackUpdateService : IUpdateService
+   {
+       private readonly ILogger<VelopackUpdateService> _logger;
+       private readonly IConfiguration _config;
+
+       public VelopackUpdateService(ILogger<VelopackUpdateService> logger, IConfiguration config)
+       {
+           _logger = logger;
+           _config = config;
+       }
+
+       public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken ct = default)
+       {
+           var repoUrl = _config["Velopack:GitHubRepoUrl"] ?? "https://github.com/eragonwien/media-storage";
+           var source = new GithubUpdateSource(repoUrl, accessToken: null, prerelease: false);
+           var mgr = new UpdateManager(source);
+
+           if (!mgr.IsInstalled)
+           {
+               _logger.LogInformation("Velopack is not installed in portable/packaged mode. Skipping update check.");
+               return new UpdateCheckResult(IsAvailable: false, CurrentVersion: "dev", NewVersion: null);
+           }
+
+           var newVersion = await mgr.CheckForUpdatesAsync();
+           if (newVersion == null)
+           {
+               return new UpdateCheckResult(IsAvailable: false, CurrentVersion: mgr.CurrentVersion?.ToFullString() ?? "unknown", NewVersion: null);
+           }
+
+           return new UpdateCheckResult(
+               IsAvailable: true,
+               CurrentVersion: mgr.CurrentVersion?.ToFullString() ?? "unknown",
+               NewVersion: newVersion.TargetFullRelease.Version.ToFullString()
+           );
+       }
+
+       public async Task<bool> DownloadAndApplyUpdateAsync(CancellationToken ct = default)
+       {
+           var repoUrl = _config["Velopack:GitHubRepoUrl"] ?? "https://github.com/eragonwien/media-storage";
+           var source = new GithubUpdateSource(repoUrl, accessToken: null, prerelease: false);
+           var mgr = new UpdateManager(source);
+
+           if (!mgr.IsInstalled) return false;
+
+           var newVersion = await mgr.CheckForUpdatesAsync();
+           if (newVersion == null) return false;
+
+           _logger.LogInformation("Downloading Velopack delta update {Version} from GitHub...", newVersion.TargetFullRelease.Version);
+           await mgr.DownloadUpdatesAsync(newVersion);
+
+           _logger.LogInformation("Applying update and restarting service...");
+           mgr.ApplyUpdatesAndRestart(newVersion);
+           return true;
+       }
+   }
+   ```
+
+3. **Minimal API Endpoints**:
+   - `GET /api/system/update/check` -> returns current version, latest GitHub version, and whether update is available.
+   - `POST /api/system/update/apply` -> downloads and triggers `ApplyUpdatesAndRestart`.
+   - Optional recurring background worker (`VelopackUpdateBackgroundWorker`) periodically checking for new releases.
+
+### 9.3 Linux Systemd Service Configuration
+When deployed as a Linux systemd service (e.g. Raspberry Pi / Home Server), `Restart=always` ensures that when Velopack replaces binaries and terminates the process, systemd cleanly and immediately restarts the updated backend:
+```ini
+[Unit]
+Description=Media Storage Backend API
+After=network.target
+
+[Service]
+Type=simple
+User=mediastorage
+WorkingDirectory=/opt/mediastorage/current
+ExecStart=/opt/mediastorage/current/MediaStorage.Api
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=mediastorage-api
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### 9.4 Disaster Recovery Script (`scripts/rebuild-db-from-storage.sh`)
 ```bash
 #!/bin/bash
 # Rebuilds the SQLite database from disk in case of database loss or corruption
@@ -681,7 +826,7 @@ STORAGE_ROOT="/var/data/mediastorage/users"
 DB_PATH="/var/data/mediastorage/db/mediastorage.db"
 
 echo "Scanning $STORAGE_ROOT to rebuild SQLite database at $DB_PATH..."
-/opt/mediastorage/api/MediaStorage.Api --rebuild-index --storage "$STORAGE_ROOT" --db "$DB_PATH"
+/opt/mediastorage/current/MediaStorage.Api --rebuild-index --storage "$STORAGE_ROOT" --db "$DB_PATH"
 echo "Database successfully reconstructed from filesystem hierarchy!"
 ```
 
@@ -696,7 +841,7 @@ flowchart LR
     P3 --> P4["Phase 4:\nAndroid Sync Engine"]
     P4 --> P5["Phase 5:\nAndroid Compose UI"]
     P5 --> P6["Phase 6:\nBlazor Web Management"]
-    P6 --> P7["Phase 7:\nDeployment & Verification"]
+    P6 --> P7["Phase 7:\nVelopack Packaging & Auto-Update"]
 ```
 
 ### Phase 1: Shared Core & gRPC Contracts
@@ -759,8 +904,12 @@ flowchart LR
 * [ ] User Media Explorer: Browse media by user with creation date sorting.
 * [ ] Disaster Recovery Status: Verify files on disk against database records.
 
-### Phase 7: Deployment & End-to-End Verification
-* [ ] Implement `scripts/deploy-backend.ps1` and `scripts/setup-systemd-service.sh`.
+### Phase 7: Velopack Packaging, GitHub Releases & End-to-End Verification
+* [ ] Add `Velopack` NuGet package to `MediaStorage.Api.csproj`.
+* [ ] Integrate `VelopackApp.Build().Run()` early hook at top of `Program.cs`.
+* [ ] Implement `IVelopackUpdateService` with GitHub Releases source (`GithubUpdateSource`) and update check/apply endpoints.
+* [ ] Create `.github/workflows/release-backend.yml` GitHub Actions matrix workflow (`linux-arm64`, `linux-x64`, `win-x64`) with `vpk pack` and `vpk upload github`.
+* [ ] Create `scripts/setup-systemd-service.sh` configured with `Restart=always` for zero-downtime Velopack updates.
 * [ ] Implement `scripts/rebuild-db-from-storage.sh`.
 * [ ] Execute Verification Checklist (see below).
 
@@ -772,6 +921,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Google Authentication** | Send gRPC request without token or with expired token | Backend returns `StatusCode.Unauthenticated`; Android automatically prompts token refresh or sign-in. |
 | **User Segregation on Disk** | Upload media for `alice@gmail.com` and `bob@gmail.com` | Backend creates `/users/alice@gmail.com/media/...` and `/users/bob@gmail.com/media/...`. Files are physically segregated. |
+| **Velopack Auto-Update** | Trigger update check against GitHub Releases; download delta and apply | Process gracefully applies delta update, restarts via systemd, and boots with new release version without data loss. |
 | **Disaster Recovery (DB Loss)** | Delete `mediastorage.db` and run rebuild script | Script scans `/users/*`, identifies user from directory name, extracts EXIF creation date, and restores DB with 100% integrity. |
 | **Phone Switch Continuity** | Log in on a second Android device with the same Google account | Gallery immediately displays all previously uploaded media sorted by creation date without transferring files between devices. |
 | **Deduplication** | Run sync on folder with 1,000 photos; immediately press sync again | First sync uploads 1,000 files; second sync verifies hashes and uploads 0 files within seconds. |
