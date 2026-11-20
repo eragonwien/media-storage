@@ -1,4 +1,4 @@
-# Media Storage - Agent Guidelines & Workspace Instructions
+﻿# Media Storage - Agent Guidelines & Workspace Instructions
 
 ## Project Overview
 **Media Storage** is a self-hosted, lightweight, resilient media storage and synchronization platform consisting of:
@@ -11,22 +11,24 @@
 
 ## Agent Operational Rules & Constraints
 
-### 1. Git & Version Control
-- **Git Commit**: Allowed. Always write clear, conventional commit messages (e.g., `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`).
-- **Git Push**: **FORBIDDEN**. Never execute `git push` or push changes to any remote repository under any circumstances.
+### 1. Build, Test & Run Restrictions
+- **DO NOT build, test, or run the project or solution**: Never execute build commands (`dotnet build`, `dotnet run`, `gradle_build`, `assembleDebug`, `./gradlew build`, etc.), test runners, or start services/applications automatically across backend or mobile. The user handles all building, running, and testing manually.
 
-### 2. Sub-Agent Restrictions
+### 2. Git & Version Control
+- **Git Commit**: Allowed. Always write clear, conventional commit messages (e.g., `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`).
+- **Git Push**: **STRICTLY FORBIDDEN**. Never execute `git push` or push changes or commits to any remote repository under any circumstances.
+
+### 3. Sub-Agent Restrictions
 - **NO SPAWNING OF SUB-AGENTS**: Do not delegate tasks or invoke sub-agents.
 - All tasks, investigations, and edits must be handled directly by the primary agent sequentially.
 
-### 3. Build and Test Restrictions
-- **Android / Gradle**: DO NOT run Gradle build tasks (`gradle_build`, `assembleDebug`, `./gradlew build`, etc.) or Android test runners automatically. The user handles mobile building and testing manually.
-- **Backend (.NET)**: `dotnet build` is permitted to verify compilation and syntax changes.
-
-### 4. Command Execution & Token Conservation
-- When executing terminal or shell commands, prioritize compact and non-verbose output flags to conserve context tokens.
-- Avoid verbose flags (e.g., avoid `-v`, `--verbose`, `--debug`, `--info`, `-X`).
+### 4. Output Reading & Token Conservation
+- When reading output (logs, command output, terminal responses, files), always read non-verbose, targeted output to reduce token usage.
+- When executing terminal or shell commands, prioritize compact and non-verbose flags; avoid verbose flags (e.g., avoid `-v`, `--verbose`, `--debug`, `--info`, `-X`).
 - Prefer summarizing command results concisely rather than dumping large raw outputs into chat.
+
+### 5. Code Generation & File Formatting
+- **Line Endings & Encoding**: Always generate code, configuration, and text files with **CRLF** (`\r\n`) line endings and **UTF-8** encoding.
 
 ---
 
@@ -35,7 +37,7 @@
 ### Backend (.NET 10 / ASP.NET Core)
 - **Vertical Slice Architecture**: Organize endpoints and features under `Features/<FeatureName>/` (e.g., `Discovery`, `Media`, `Sync`).
 - **Data & Storage**: EF Core with SQLite stored in OS-specific `Environment.SpecialFolder.LocalApplicationData`. Media files organized systematically per user (`/users/{email}/media/{YYYY}/{MM}/{hash_prefix_2}/{file_hash}.{ext}`).
-- **Authentication**: Google JWT Bearer validation validating against `https://accounts.google.com` with configured Web and Android client IDs.
+- **Authentication**: Google JWT Bearer validation against `https://accounts.google.com` with configured Web and Android client IDs.
 - **Protobuf / gRPC**: Protobuf contracts reside in `MediaStorage.Shared/Protos/`.
 
 ### Mobile (Android / Kotlin)
