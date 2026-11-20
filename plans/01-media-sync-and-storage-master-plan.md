@@ -720,16 +720,16 @@ flowchart LR
 * [x] Implement `--rebuild-index` CLI mode for disaster recovery from filesystem.
 
 ### Phase 3: Android Google Auth & Data Layer
-* [ ] Update `src/mobileapp/gradle/libs.versions.toml` with:
+* [x] Update `src/mobileapp/gradle/libs.versions.toml` with:
   * Google Credential Manager (`androidx.credentials`, `googleid`).
   * Room, WorkManager, gRPC-OkHttp, Protobuf, Coil.
-* [ ] Implement `GoogleAuthManager` handling Google Sign-In and Token retrieval.
-* [ ] Implement Room Database:
+* [x] Implement `GoogleAuthManager` handling Google Sign-In and Token retrieval.
+* [x] Implement Room Database:
   * `SyncedFolderEntity`: stores picked SAF tree URIs.
   * `LocalMediaFingerprintEntity`: stores URI, LastModified, FileSize, xxHash64, UserEmail.
-* [ ] Configure Bearer authentication using standard gRPC `CallCredentials` / default `Authorization` header (`Authorization: Bearer <id_token>`) compatible with .NET backend.
-* [ ] Implement `FastHashUtil` (xxHash64 pure Kotlin / BLAKE3).
-* [ ] Implement `NetworkDiscoveryManager` using Android `NsdManager` and fallback manual host config.
+* [x] Configure Bearer authentication using standard gRPC `CallCredentials` / default `Authorization` header (`Authorization: Bearer <id_token>`) compatible with .NET backend.
+* [x] Implement `FastHashUtil` (xxHash64 pure Kotlin / BLAKE3).
+* [x] Implement `NetworkDiscoveryManager` using Android `NsdManager` and fallback manual host config.
 
 ### Phase 4: Android Background Sync Engine
 * [ ] Implement `MediaScannerHelper` reading metadata (Capture Date via EXIF / MediaStore).
