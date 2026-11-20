@@ -1,4 +1,4 @@
-﻿# Media Storage - Agent Guidelines & Workspace Instructions
+# Media Storage - Agent Guidelines & Workspace Instructions
 
 ## Project Overview
 **Media Storage** is a self-hosted, lightweight, resilient media storage and synchronization platform consisting of:
@@ -41,11 +41,14 @@
 - **Protobuf / gRPC**: Protobuf contracts reside in `MediaStorage.Shared/Protos/`.
 
 ### Mobile (Android / Kotlin)
-- **Package**: `dev.eragonwien.mediastorage`
-- **SDK Targets**: `minSdk: 26`, `compileSdk/targetSdk: 37`
+- **Application**: Media Storage
+- **Package / Namespace**: `dev.eragonwien.mediastorage`
+- **Platform & SDK Targets**: Android (`minSdk: 26`, `compileSdk/targetSdk: 37`)
+- **Tech Stack**: Kotlin 2.2+, Jetpack Compose, Material 3, Android Gradle Plugin 9.5+, WorkManager
 - Follow modern Android architecture guidelines:
   - Unidirectional Data Flow (UDF) with Jetpack Compose and `ViewModel`.
   - State hoisting for composables to maintain previewability and testability.
-  - Kotlin Coroutines & `StateFlow` for reactive UI state.
+  - Kotlin Coroutines & `StateFlow` for asynchronous work and reactive UI state.
   - Material 3 theming defined in `ui/theme/`.
   - Edge-to-edge support (`enableEdgeToEdge()`, proper inset handling).
+  - Use idiomatic Kotlin conventions and standard Android naming conventions for all new files and symbols.
