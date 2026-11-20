@@ -15,7 +15,7 @@ flowchart TD
     subgraph Android["Android Client (Kotlin + Jetpack)"]
         LoginScreen["Login UI\n(Android Credential Manager)"]
         UI["Compose UI\n(Gallery, Folder Picker, Settings)"]
-        AuthInterceptor["gRPC Auth Interceptor\n(Bearer Token Injection)"]
+        BearerAuth["Bearer Auth Provider\n(gRPC CallCredentials)"]
         SyncMgr["Sync Engine\n(WorkManager Foreground Service)"]
         Hasher["On-Device Hasher\n(xxHash64 / BLAKE3)"]
         LocalDB[("Local Room DB\n(User Cache, Hash Cache, Sync State)")]
@@ -25,7 +25,7 @@ flowchart TD
         UI --> SyncMgr
         SyncMgr --> Hasher
         SyncMgr --> LocalDB
-        SyncMgr --> AuthInterceptor
+        SyncMgr --> BearerAuth
         SyncMgr --> NsdClient
     end
 
@@ -48,7 +48,7 @@ flowchart TD
 
     LoginScreen -- "1. Authenticate" --> GAuth
     GAuth -- "2. ID Token (JWT)" --> LoginScreen
-    AuthInterceptor -- "gRPC with Bearer Token" --> AuthFilter
+    BearerAuth -- "Authorization: Bearer <ID_TOKEN>" --> AuthFilter
     AuthFilter -- "3. Validate Token Signature" --> GAuth
     UI -- "gRPC / HTTP (Thumbnails & Gallery)" --> AuthFilter
     UI -- "mDNS / Ping" --> MinimalApi
@@ -561,34 +561,41 @@ public class SyncServiceImpl : SyncService.SyncServiceBase
   5. Setup automatic token refresh when expired.
   6. Navigates user directly to `GalleryScreen` / `SyncScreen`.
 
-### 7.2 gRPC Client Authentication Interceptor
-All gRPC stubs are decorated with a `ClientInterceptor` that injects the user's active Google ID Token into the request metadata headers:
+### 7.2 gRPC Client Bearer Authentication (Standard CallCredentials)
+Instead of a low-level client interceptor, client authentication is configured using standard gRPC `CallCredentials`. This attaches the default HTTP `Authorization: Bearer <token>` header expected and natively handled by .NET's `Microsoft.AspNetCore.Authentication.JwtBearer` middleware:
 ```kotlin
-class AuthInterceptor(
+class BearerTokenCallCredentials(
     private val tokenProvider: suspend () -> String?
-) : ClientInterceptor {
-    override fun <ReqT, RespT> interceptCall(
-        method: MethodDescriptor<ReqT, RespT>,
-        callOptions: CallOptions,
-        next: Channel
-    ): ClientCall<ReqT, RespT> {
-        return object : ForwardingClientCall.SimpleForwardingClientCall<ReqT, RespT>(
-            next.newCall(method, callOptions)
-        ) {
-            override fun start(responseListener: Listener<RespT>, headers: Metadata) {
+) : CallCredentials() {
+    override fun applyRequestMetadata(
+        requestInfo: RequestInfo,
+        executor: Executor,
+        applier: MetadataApplier
+    ) {
+        executor.execute {
+            try {
                 runBlocking {
                     val token = tokenProvider()
+                    val headers = Metadata()
                     if (!token.isNullOrBlank()) {
-                        val authHeader = Metadata.Key.of("Authorization", Metadata.ASCII_STRING_MARSHALLER)
+                        val authHeader = Metadata.Key.of(
+                            "Authorization",
+                            Metadata.ASCII_STRING_MARSHALLER
+                        )
                         headers.put(authHeader, "Bearer $token")
                     }
+                    applier.apply(headers)
                 }
-                super.start(responseListener, headers)
+            } catch (e: Throwable) {
+                applier.fail(Status.UNAUTHENTICATED.withCause(e))
             }
         }
     }
+
+    override fun thisUsesUnstableApi() {}
 }
 ```
+Stubs are attached cleanly via `stub.withCallCredentials(bearerCredentials)` without needing custom channel interceptor wrapping.
 
 ### 7.3 Multi-Device Continuity (Phone Switch Scenario)
 * When a user changes phones and installs the app on Device B:
@@ -720,7 +727,7 @@ flowchart LR
 * [ ] Implement Room Database:
   * `SyncedFolderEntity`: stores picked SAF tree URIs.
   * `LocalMediaFingerprintEntity`: stores URI, LastModified, FileSize, xxHash64, UserEmail.
-* [ ] Implement `AuthInterceptor` injecting `Authorization: Bearer <id_token>` into gRPC calls.
+* [ ] Configure Bearer authentication using standard gRPC `CallCredentials` / default `Authorization` header (`Authorization: Bearer <id_token>`) compatible with .NET backend.
 * [ ] Implement `FastHashUtil` (xxHash64 pure Kotlin / BLAKE3).
 * [ ] Implement `NetworkDiscoveryManager` using Android `NsdManager` and fallback manual host config.
 
