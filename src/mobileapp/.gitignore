@@ -1,15 +1,52 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Built application & library files
+*.apk
+*.aar
+*.aab
+
+# Java / JVM bytecode & compiled classes
+*.class
+*.dex
+
+# Gradle build cache & generated outputs
+.gradle/
+build/
+**/build/
+.gradletasknamecache
+gradle-app.setting
+
+# Local configuration & environment
 local.properties
+
+# Android Studio & IntelliJ IDEA project files
+*.iml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/shelf/
+.idea/.gitignore
+.idea/replstate.xml
+
+# Kotlin & Jetpack Compose compiler metrics / reports
+.kotlin/
+compose_compiler/
+*-metrics.txt
+*-classes.txt
+
+# C / C++ / NDK external build outputs
+.externalNativeBuild/
+.cxx/
+
+# Profiling, memory dumps & captures
+captures/
+*.hprof
+
+# Signing & Keystores (never commit release keys)
+*.jks
+*.keystore
+
+# Operating System files
+.DS_Store
+Thumbs.db
