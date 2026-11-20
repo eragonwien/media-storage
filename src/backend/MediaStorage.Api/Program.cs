@@ -20,7 +20,7 @@ builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(Stor
 builder.Services.AddDbContext<MediaStorageDbContext>((sp, options) =>
 {
     var storageOptions = sp.GetRequiredService<IOptions<StorageOptions>>().Value;
-    var dbPath = Path.GetFullPath(storageOptions.DatabasePath);
+    var dbPath = storageOptions.GetResolvedDatabasePath();
     var dbDir = Path.GetDirectoryName(dbPath);
     if (!string.IsNullOrEmpty(dbDir) && !Directory.Exists(dbDir))
     {
@@ -79,6 +79,11 @@ using (var scope = app.Services.CreateScope())
     // Enable WAL mode on SQLite connection
     await dbContext.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = WAL;");
     await dbContext.Database.ExecuteSqlRawAsync("PRAGMA synchronous = NORMAL;");
+
+    var storageOptions = scope.ServiceProvider.GetRequiredService<IOptions<StorageOptions>>().Value;
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("Database Path: {DatabasePath}", storageOptions.GetResolvedDatabasePath());
+    logger.LogInformation("Media Storage Path: {StoragePath}", storageOptions.GetResolvedBasePath());
 }
 
 app.UseRouting();
