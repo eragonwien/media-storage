@@ -1,3 +1,4 @@
+using Velopack;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -10,8 +11,19 @@ using MediaStorage.Api.Common.Storage;
 using MediaStorage.Api.Features.Discovery;
 using MediaStorage.Api.Features.Media;
 using MediaStorage.Api.Features.Sync;
+using MediaStorage.Api.Features.Updates;
+
+// Velopack startup hook handles --velo-install, --velo-update, --velo-restart, etc.
+VelopackApp.Build().Run();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Parse custom command-line overrides for storage and database paths if provided
+for (int i = 0; i < args.Length - 1; i++)
+{
+    if (args[i] == "--storage") builder.Configuration["Storage:BasePath"] = args[i + 1];
+    if (args[i] == "--db") builder.Configuration["Storage:DatabasePath"] = args[i + 1];
+}
 
 // Configuration options
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
@@ -34,6 +46,7 @@ builder.Services.AddSingleton<IStorageManager, StorageManager>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 builder.Services.AddSingleton<IUserContext, UserContext>();
 builder.Services.AddScoped<IStorageRebuilder, StorageRebuilder>();
+builder.Services.AddSingleton<IVelopackUpdateService, VelopackUpdateService>();
 
 // Feature Slices Repositories & Services
 builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
@@ -112,6 +125,9 @@ app.UseAuthorization();
 app.MapGrpcService<DiscoveryGrpcService>();
 app.MapGrpcService<SyncGrpcService>();
 app.MapGrpcService<MediaGrpcService>();
+
+// System & Update Endpoints
+app.MapUpdateEndpoints();
 
 app.MapGet("/", () => "MediaStorage Backend API is running.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestampUtc = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }));

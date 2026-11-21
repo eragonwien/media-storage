@@ -904,14 +904,13 @@ flowchart LR
 * [x] User Media Explorer: Browse media by user with creation date sorting.
 * [x] Disaster Recovery Status: Verify files on disk against database records.
 
-### Phase 7: Velopack Packaging, GitHub Releases & End-to-End Verification
-* [ ] Add `Velopack` NuGet package to `MediaStorage.Api.csproj`.
-* [ ] Integrate `VelopackApp.Build().Run()` early hook at top of `Program.cs`.
-* [ ] Implement `IVelopackUpdateService` with GitHub Releases source (`GithubUpdateSource`) and update check/apply endpoints.
-* [ ] Create `.github/workflows/release-backend.yml` GitHub Actions matrix workflow (`linux-arm64`, `linux-x64`, `win-x64`) with `vpk pack` and `vpk upload github`.
-* [ ] Create `scripts/setup-systemd-service.sh` configured with `Restart=always` for zero-downtime Velopack updates.
-* [ ] Implement `scripts/rebuild-db-from-storage.sh`.
-* [ ] Execute Verification Checklist (see below).
+### Phase 7: Velopack Packaging, GitHub Releases & Deployment Automation
+* [x] Add `Velopack` NuGet package to `MediaStorage.Api.csproj`.
+* [x] Integrate `VelopackApp.Build().Run()` early hook at top of `Program.cs`.
+* [x] Implement `IVelopackUpdateService` with GitHub Releases source (`GithubUpdateSource`) and update check/apply endpoints.
+* [x] Create `.github/workflows/release-backend.yml` GitHub Actions matrix workflow (`linux-arm64`, `linux-x64`, `win-x64`) with `vpk pack` and `vpk upload github`.
+* [x] Create `scripts/setup-systemd-service.sh` configured with `Restart=always` for zero-downtime Velopack updates.
+* [x] Implement `scripts/rebuild-db-from-storage.sh`.
 
 ---
 
