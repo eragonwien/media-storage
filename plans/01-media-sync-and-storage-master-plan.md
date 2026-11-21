@@ -1,4 +1,4 @@
-# 01 - Media Storage & Background Sync: Master Architecture & Implementation Plan
+﻿# 01 - Media Storage & Background Sync: Master Architecture & Implementation Plan
 
 > **Project Goal**: Build a lightweight, resilient, self-hosted media storage system consisting of a **Kotlin/Jetpack Compose Android app**, a **.NET 10 Minimal API + gRPC backend**, and a **.NET Blazor management web app**. The system enables Android users to log in securely with **Google Authentication**, pick folders to execute background delta syncs with real-time percentage notifications, deduplicate media on-device prior to upload, organize backend storage systematically **grouped by user at the root** and partitioned by date/hash (ensuring full data recoverability if the database is lost), and browse media ordered chronologically by original creation date with seamless cross-device continuity.
 
@@ -102,7 +102,7 @@ media-storage/
 │   │   │   │   └── Updates/          # Velopack GitHub update manager & endpoints
 │   │   │   ├── Program.cs            # VelopackApp.Build().Run() & service host
 │   │   │   └── appsettings.json
-│   │   └── MediaStorage.Web/         # Blazor Management App
+│   │   └── MediaStorage.Api/         # Unified .NET 10 gRPC + Blazor Management Service
 │   │       ├── Auth/                 # Google OAuth configuration for Web
 │   │       ├── Components/           # Blazor Pages (Dashboard, User Gallery, Devices)
 │   │       ├── Services/             # Backend service clients
@@ -899,7 +899,7 @@ flowchart LR
   * Fullscreen photo zoom viewer and ExoPlayer video player.
 
 ### Phase 6: Blazor Management Web App
-* [x] Create `MediaStorage.Web` with Google OAuth authentication.
+* [x] Integrate interactive Blazor Web UI and Google OAuth into unified `MediaStorage.Api` service.
 * [x] User Dashboard: Total space, per-user storage distribution.
 * [x] User Media Explorer: Browse media by user with creation date sorting.
 * [x] Disaster Recovery Status: Verify files on disk against database records.

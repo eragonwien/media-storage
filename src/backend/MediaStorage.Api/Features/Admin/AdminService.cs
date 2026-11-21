@@ -1,11 +1,11 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using MediaStorage.Api.Common.Database;
 using MediaStorage.Api.Common.Database.Entities;
 using MediaStorage.Api.Common.Storage;
 
-namespace MediaStorage.Web.Services;
+namespace MediaStorage.Api.Features.Admin;
 
 public class AdminService : IAdminService
 {

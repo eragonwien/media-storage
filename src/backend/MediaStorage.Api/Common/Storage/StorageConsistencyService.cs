@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -8,16 +8,15 @@ using MediaStorage.Api.Common.Configuration;
 using MediaStorage.Api.Common.Database;
 using MediaStorage.Api.Common.Database.Entities;
 using MediaStorage.Api.Common.Imaging;
-using MediaStorage.Api.Common.Storage;
 
-namespace MediaStorage.Web.Services;
+namespace MediaStorage.Api.Common.Storage;
 
-public class StorageConsistencyService : IStorageConsistencyService
+public class StorageConsistencyService : IStorageConsistencyService, IStorageRebuilder
 {
     private readonly MediaStorageDbContext _dbContext;
     private readonly IStorageManager _storage;
     private readonly IThumbnailService _thumbnailService;
-    private readonly string _basePath;
+    private readonly StorageOptions _storageOptions;
     private readonly ILogger<StorageConsistencyService> _logger;
 
     public StorageConsistencyService(
@@ -30,14 +29,15 @@ public class StorageConsistencyService : IStorageConsistencyService
         _dbContext = dbContext;
         _storage = storage;
         _thumbnailService = thumbnailService;
-        _basePath = storageOptions.Value.GetResolvedBasePath();
+        _storageOptions = storageOptions.Value;
         _logger = logger;
     }
 
     public async Task<ConsistencyScanReport> ScanConsistencyAsync(CancellationToken ct = default)
     {
         var report = new ConsistencyScanReport();
-        var usersDir = Path.Combine(_basePath, "users");
+        var basePath = _storageOptions.GetResolvedBasePath();
+        var usersDir = Path.Combine(basePath, "users");
 
         // 1. Gather all database records
         var dbMediaList = await _dbContext.MediaFiles
@@ -49,8 +49,6 @@ public class StorageConsistencyService : IStorageConsistencyService
         var dbByHashAndUser = dbMediaList
             .GroupBy(m => $"{m.UserEmail.ToLowerInvariant()}:{m.ContentHash.ToLowerInvariant()}")
             .ToDictionary(g => g.Key, g => g.First());
-
-        var dbById = dbMediaList.ToDictionary(m => m.Id);
 
         // 2. Walk filesystem under users/
         var diskFiles = new List<DiskMediaFileItem>();
@@ -152,16 +150,20 @@ public class StorageConsistencyService : IStorageConsistencyService
         return report;
     }
 
-    public async Task<int> RebuildIndexFromStorageAsync(IProgress<string>? progress = null, CancellationToken ct = default)
+    public async Task<int> RebuildIndexFromStorageAsync(string? customStorageRoot = null, IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        var usersDir = Path.Combine(_basePath, "users");
+        var basePath = !string.IsNullOrWhiteSpace(customStorageRoot)
+            ? Path.GetFullPath(customStorageRoot)
+            : _storageOptions.GetResolvedBasePath();
+
+        var usersDir = Path.Combine(basePath, "users");
         if (!Directory.Exists(usersDir))
         {
             progress?.Report($"Storage directory '{usersDir}' does not exist. Nothing to rebuild.");
             return 0;
         }
 
-        progress?.Report("Starting storage scan for database reconstruction...");
+        progress?.Report($"Starting storage scan at {usersDir} for database reconstruction...");
         var userDirs = Directory.GetDirectories(usersDir);
         var restoredCount = 0;
 
@@ -276,6 +278,11 @@ public class StorageConsistencyService : IStorageConsistencyService
 
         progress?.Report($"Reconstruction complete! Total restored records: {restoredCount}");
         return restoredCount;
+    }
+
+    public Task<int> RebuildAsync(string? customStorageRoot = null, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        return RebuildIndexFromStorageAsync(customStorageRoot, progress, ct);
     }
 
     private static long ExtractInferredDate(string filePath, FileInfo fileInfo)

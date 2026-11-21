@@ -1,31 +1,37 @@
 #!/bin/bash
-# Installs and configures systemd service for MediaStorage.Api with Restart=always for zero-downtime Velopack updates.
+# Installs and configures systemd service for MediaStorage (unified API + Web) with Restart=always for zero-downtime Velopack updates.
 set -e
 
-SERVICE_NAME="mediastorage-api"
-SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 INSTALL_DIR="/opt/mediastorage/current"
-DATA_DIR="/var/data/mediastorage"
-USER_NAME="mediastorage"
+API_BIN="${INSTALL_DIR}/MediaStorage.Api"
 
 echo "Setting up Media Storage systemd service..."
 
-# Create service user if it does not exist
-if ! id -u "$USER_NAME" >/dev/null 2>&1; then
-    echo "Creating system user $USER_NAME..."
-    useradd -r -s /bin/false -d "$INSTALL_DIR" "$USER_NAME"
-fi
+if [ -f "$API_BIN" ]; then
+    echo "Found $API_BIN, delegating to built-in CLI installer..."
+    "$API_BIN" install
+else
+    SERVICE_NAME="mediastorage"
+    SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+    DATA_DIR="/var/data/mediastorage"
+    USER_NAME="mediastorage"
 
-# Ensure directories exist with correct permissions
-mkdir -p "$INSTALL_DIR"
-mkdir -p "$DATA_DIR/users"
-mkdir -p "$DATA_DIR/db"
-chown -R "$USER_NAME":"$USER_NAME" "$INSTALL_DIR" "$DATA_DIR"
+    # Create service user if it does not exist
+    if ! id -u "$USER_NAME" >/dev/null 2>&1; then
+        echo "Creating system user $USER_NAME..."
+        useradd -r -s /bin/false -d "$INSTALL_DIR" "$USER_NAME"
+    fi
 
-# Write systemd unit file
-cat <<EOF > "$SERVICE_FILE"
+    # Ensure directories exist with correct permissions
+    mkdir -p "$INSTALL_DIR"
+    mkdir -p "$DATA_DIR/users"
+    mkdir -p "$DATA_DIR/db"
+    chown -R "$USER_NAME":"$USER_NAME" "$INSTALL_DIR" "$DATA_DIR"
+
+    # Write systemd unit file
+    cat <<EOF > "$SERVICE_FILE"
 [Unit]
-Description=Media Storage Backend API
+Description=Media Storage Service
 After=network.target
 
 [Service]
@@ -46,10 +52,11 @@ Environment=Storage__DatabasePath=${DATA_DIR}/db/mediastorage.db
 WantedBy=multi-user.target
 EOF
 
-chmod 644 "$SERVICE_FILE"
-systemctl daemon-reload
-systemctl enable "$SERVICE_NAME"
+    chmod 644 "$SERVICE_FILE"
+    systemctl daemon-reload
+    systemctl enable "$SERVICE_NAME"
+fi
 
-echo "Systemd service $SERVICE_NAME installed successfully."
-echo "Start with: sudo systemctl start $SERVICE_NAME"
-echo "Check status with: sudo systemctl status $SERVICE_NAME"
+echo "Systemd service installed successfully."
+echo "Start with: sudo systemctl start mediastorage"
+echo "Check status with: mediastorage status"
