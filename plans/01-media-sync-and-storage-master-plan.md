@@ -877,8 +877,8 @@ flowchart LR
 * [x] Implement `NetworkDiscoveryManager` using Android `NsdManager` and fallback manual host config.
 
 ### Phase 4: Android Background Sync Engine
-* [ ] Implement `MediaScannerHelper` reading metadata (Capture Date via EXIF / MediaStore).
-* [ ] Implement `SyncWorker` (`CoroutineWorker`):
+* [x] Implement `MediaScannerHelper` reading metadata (Capture Date via EXIF / MediaStore).
+* [x] Implement `SyncWorker` (`CoroutineWorker`):
   * Foreground notification with live percentage bar `[###-----] 35%`.
   * Cancel action handler via `PendingIntent`.
   * Candidate batching and difference check via `SyncService.CheckCandidates`.

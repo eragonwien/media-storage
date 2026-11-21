@@ -71,9 +71,19 @@ class GrpcClientProvider(
         return SyncServiceGrpc.newStub(channel).withCallCredentials(callCredentials)
     }
 
+    suspend fun getSyncBlockingStub(): SyncServiceGrpc.SyncServiceBlockingStub {
+        val channel = getChannel()
+        return SyncServiceGrpc.newBlockingStub(channel).withCallCredentials(callCredentials)
+    }
+
     suspend fun getMediaStub(): MediaServiceGrpc.MediaServiceStub {
         val channel = getChannel()
         return MediaServiceGrpc.newStub(channel).withCallCredentials(callCredentials)
+    }
+
+    suspend fun getMediaBlockingStub(): MediaServiceGrpc.MediaServiceBlockingStub {
+        val channel = getChannel()
+        return MediaServiceGrpc.newBlockingStub(channel).withCallCredentials(callCredentials)
     }
 
     fun shutdown() {
