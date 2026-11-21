@@ -81,6 +81,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 var app = builder.Build();
 
@@ -125,6 +126,7 @@ app.UseAuthorization();
 app.MapGrpcService<DiscoveryGrpcService>();
 app.MapGrpcService<SyncGrpcService>();
 app.MapGrpcService<MediaGrpcService>();
+app.MapGrpcReflectionService();
 
 // System & Update Endpoints
 app.MapUpdateEndpoints();
