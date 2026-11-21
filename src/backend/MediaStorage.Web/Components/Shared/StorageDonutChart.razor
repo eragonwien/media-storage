@@ -1,0 +1,76 @@
+<div class="donut-container">
+    <div style="position: relative; width: 200px; height: 200px;">
+        <svg viewBox="0 0 160 160" width="200" height="200">
+            <!-- Background circle -->
+            <circle cx="80" cy="80" r="@Radius" fill="none" stroke="#334155" stroke-width="24" />
+
+            @if (Slices != null && Slices.Count > 0 && TotalBytes > 0)
+            {
+                var offset = 0.0;
+                @foreach (var slice in Slices)
+                {
+                    var fraction = (double)slice.TotalSizeBytes / TotalBytes;
+                    var strokeLength = fraction * Circumference;
+                    var currentOffset = offset;
+                    offset += strokeLength;
+
+                    <circle cx="80" cy="80" r="@Radius" fill="none"
+                            stroke="@slice.ColorHex"
+                            stroke-width="24"
+                            stroke-dasharray="@($"{strokeLength.ToString(System.Globalization.CultureInfo.InvariantCulture)} {(Circumference - strokeLength).ToString(System.Globalization.CultureInfo.InvariantCulture)}")"
+                            stroke-dashoffset="@((-currentOffset).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                            transform="rotate(-90 80 80)" />
+                }
+            }
+        </svg>
+
+        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Media</span>
+            <span style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">@FormattedTotal</span>
+        </div>
+    </div>
+
+    <div class="donut-legend">
+        @if (Slices != null && Slices.Count > 0)
+        {
+            @foreach (var slice in Slices)
+            {
+                <div class="legend-item">
+                    <span class="legend-color" style="background-color: @slice.ColorHex;"></span>
+                    <span style="font-weight: 500; color: var(--text-primary); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        @slice.DisplayName
+                    </span>
+                    <span style="color: var(--text-secondary); margin-left: auto;">
+                        @slice.FormattedSize (@slice.PercentageOfMedia%)
+                    </span>
+                </div>
+            }
+        }
+        else
+        {
+            <div style="color: var(--text-muted); font-size: 0.85rem;">No user media uploaded yet.</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<UserStorageSlice>? Slices { get; set; }
+
+    [Parameter]
+    public long TotalBytes { get; set; }
+
+    private const double Radius = 56.0;
+    private const double Circumference = 2 * Math.PI * Radius; // ~351.858
+
+    private string FormattedTotal
+    {
+        get
+        {
+            if (TotalBytes < 1024) return $"{TotalBytes} B";
+            if (TotalBytes < 1024 * 1024) return $"{TotalBytes / 1024.0:F1} KB";
+            if (TotalBytes < 1024 * 1024 * 1024) return $"{TotalBytes / (1024.0 * 1024):F1} MB";
+            return $"{TotalBytes / (1024.0 * 1024 * 1024):F2} GB";
+        }
+    }
+}

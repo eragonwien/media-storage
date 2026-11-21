@@ -1,0 +1,80 @@
+@page "/login"
+@inject NavigationManager Navigation
+@inject HttpClient Http
+
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 440px; width: 100%; text-align: center; padding: 36px 28px;">
+        <div class="brand-icon" style="margin: 0 auto 16px; width: 48px; height: 48px; font-size: 1.5rem;">
+            MS
+        </div>
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 8px;">Sign In to Media Storage</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 28px;">
+            Manage and browse your self-hosted resilient photo & video storage.
+        </p>
+
+        <!-- Google Sign-In Action -->
+        <a href="/login-google" class="btn-primary" style="width: 100%; justify-content: center; padding: 12px 20px; font-size: 0.95rem; text-decoration: none; margin-bottom: 24px; background: #FFFFFF; color: #1F2937; border: 1px solid #E5E7EB; box-shadow: var(--shadow-sm);">
+            <svg width="18" height="18" viewBox="0 0 18 18">
+                <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z" />
+                <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+                <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.173 0 7.547 0 9s.347 2.827.957 4.039l3.007-2.332z" />
+                <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" />
+            </svg>
+            <span style="font-weight: 600;">Sign in with Google</span>
+        </a>
+
+        <!-- Dev Mode Fallback Sign-In -->
+        <div style="position: relative; margin: 20px 0; border-top: 1px solid var(--border-color);">
+            <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background-color: var(--bg-card); padding: 0 10px; font-size: 0.75rem; color: var(--text-muted);">
+                OR LOCAL DEV
+            </span>
+        </div>
+
+        <form method="post" action="/api/auth/dev-login" style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
+            <input type="email"
+                   name="email"
+                   placeholder="admin@mediastorage.local"
+                   value="@_devEmail"
+                   @onchange="@((e) => _devEmail = e.Value?.ToString() ?? "")"
+                   class="search-input"
+                   style="width: 100%; text-align: center;" />
+
+            <button type="button" class="btn-secondary" style="width: 100%; justify-content: center;" @onclick="HandleDevLoginAsync">
+                Quick Dev Sign-In
+            </button>
+        </form>
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div style="color: var(--accent-danger); font-size: 0.8rem; margin-top: 12px;">
+                @_errorMessage
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private string _devEmail = "admin@mediastorage.local";
+    private string? _errorMessage;
+
+    private async Task HandleDevLoginAsync()
+    {
+        _errorMessage = null;
+        try
+        {
+            var res = await Http.PostAsJsonAsync("/api/auth/dev-login", new DevLoginRequest(_devEmail));
+            if (res.IsSuccessStatusCode)
+            {
+                Navigation.NavigateTo("/", forceLoad: true);
+            }
+            else
+            {
+                _errorMessage = "Failed to sign in locally.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+}

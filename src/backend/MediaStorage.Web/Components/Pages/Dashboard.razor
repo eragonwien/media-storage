@@ -1,0 +1,224 @@
+@page "/"
+@attribute [Authorize]
+@inject IAdminService AdminService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+        <h1 style="font-size: 1.5rem; font-weight: 700;">Storage Dashboard</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Real-time overview of storage capacity, users, and synchronized devices.</p>
+    </div>
+    <button class="btn-secondary" @onclick="LoadStatsAsync" disabled="@_isLoading">
+        <span>🔄</span>
+        <span>@(_isLoading ? "Refreshing..." : "Refresh")</span>
+    </button>
+</div>
+
+@if (_isLoading && _stats == null)
+{
+    <div style="text-align: center; padding: 60px 0; color: var(--text-muted);">
+        <p>Loading dashboard metrics...</p>
+    </div>
+}
+else if (_stats != null)
+{
+    <!-- Metric Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-header">
+                <span>Total Disk Capacity</span>
+                <span class="metric-icon">💾</span>
+            </div>
+            <div class="metric-value">@FormatBytes(_stats.TotalDiskCapacityBytes)</div>
+            <div class="metric-sub">Host filesystem volume</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span>Free Storage</span>
+                <span class="metric-icon">🟢</span>
+            </div>
+            <div class="metric-value" style="color: var(--accent-success);">@FormatBytes(_stats.FreeDiskCapacityBytes)</div>
+            <div class="metric-sub">Available for new uploads</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span>Media Storage Used</span>
+                <span class="metric-icon">📁</span>
+            </div>
+            <div class="metric-value" style="color: var(--accent-primary);">@FormatBytes(_stats.MediaTotalSizeBytes)</div>
+            <div class="metric-sub">Across all registered users</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span>Total Media Items</span>
+                <span class="metric-icon">🖼️</span>
+            </div>
+            <div class="metric-value">@_stats.TotalMediaCount.ToString("N0")</div>
+            <div class="metric-sub">Photos & videos stored</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span>Registered Users</span>
+                <span class="metric-icon">👥</span>
+            </div>
+            <div class="metric-value">@_stats.TotalUsersCount</div>
+            <div class="metric-sub">Google authenticated accounts</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span>Active Devices</span>
+                <span class="metric-icon">📱</span>
+            </div>
+            <div class="metric-value">@_stats.TotalDevicesCount</div>
+            <div class="metric-sub">Android sync clients</div>
+        </div>
+    </div>
+
+    <!-- Storage Usage Progress -->
+    <div class="storage-progress-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span style="font-weight: 600;">Overall Host Disk Allocation</span>
+            <span style="color: var(--text-secondary);">
+                @FormatBytes(_stats.UsedDiskCapacityBytes) used of @FormatBytes(_stats.TotalDiskCapacityBytes) (@_stats.UsedPercent%)
+            </span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width: @Math.Min(100, _stats.UsedPercent)%"></div>
+        </div>
+    </div>
+
+    <!-- Two Columns: Per-User Distribution & User Table -->
+    <div class="dashboard-columns">
+        <div class="card">
+            <div class="card-title">
+                <span>📊</span>
+                <span>Per-User Storage Distribution</span>
+            </div>
+            <StorageDonutChart Slices="_stats.UserSlices" TotalBytes="_stats.MediaTotalSizeBytes" />
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span>👥</span>
+                <span>User Storage Breakdown</span>
+            </div>
+            @if (_stats.UserSlices.Count > 0)
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Files</th>
+                            <th>Total Size</th>
+                            <th>Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in _stats.UserSlices)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="width: 10px; height: 10px; border-radius: 50%; background-color: @user.ColorHex;"></span>
+                                        <div>
+                                            <div style="font-weight: 600;">@user.DisplayName</div>
+                                            <div style="font-size: 0.75rem; color: var(--text-muted);">@user.UserEmail</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@user.FileCount.ToString("N0")</td>
+                                <td style="font-weight: 600;">@user.FormattedSize</td>
+                                <td>@user.PercentageOfMedia%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p style="color: var(--text-muted); font-size: 0.9rem;">No user storage recorded yet.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Connected Devices & Sync Activity -->
+    <div class="card">
+        <div class="card-title">
+            <span>📱</span>
+            <span>Registered Devices & Sync Activity</span>
+        </div>
+
+        @if (_stats.Devices.Count > 0)
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Device Name</th>
+                        <th>Owner Account</th>
+                        <th>Device ID</th>
+                        <th>Files Synced</th>
+                        <th>Last Active</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var device in _stats.Devices)
+                    {
+                        <tr>
+                            <td style="font-weight: 600;">@device.DeviceName</td>
+                            <td>@device.UserEmail</td>
+                            <td style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">
+                                @(device.DeviceId.Length > 16 ? $"{device.DeviceId[..16]}..." : device.DeviceId)
+                            </td>
+                            <td>@device.SyncedMediaCount.ToString("N0")</td>
+                            <td>
+                                <span style="background: rgba(59, 130, 246, 0.15); color: var(--accent-primary); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 500;">
+                                    @device.FormattedLastSeen
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p style="color: var(--text-muted); font-size: 0.9rem;">No Android devices connected yet.</p>
+        }
+    </div>
+}
+
+@code {
+    private DashboardStats? _stats;
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStatsAsync();
+    }
+
+    private async Task LoadStatsAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            _stats = await AdminService.GetDashboardStatsAsync();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        if (bytes < 1024 * 1024 * 1024) return $"{bytes / (1024.0 * 1024):F1} MB";
+        return $"{bytes / (1024.0 * 1024 * 1024):F2} GB";
+    }
+}

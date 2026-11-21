@@ -1,0 +1,208 @@
+@page "/explorer"
+@attribute [Authorize]
+@inject IAdminService AdminService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <h1 style="font-size: 1.5rem; font-weight: 700;">Media Explorer</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Browse, inspect metadata, and download media sorted by authentic creation date.</p>
+    </div>
+
+    @if (_isAdmin && _users.Count > 0)
+    {
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <label style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;">User Library:</label>
+            <select class="search-input" style="min-width: 200px;" @onchange="OnUserChanged">
+                <option value="">All Users</option>
+                @foreach (var u in _users)
+                {
+                    <option value="@u.Email" selected="@(u.Email == _selectedUserEmail)">
+                        @(u.DisplayName ?? u.Email) (@u.Email)
+                    </option>
+                }
+            </select>
+        </div>
+    }
+</div>
+
+<!-- Controls & Filters -->
+<div class="gallery-controls">
+    <div class="filter-group">
+        <button class="filter-chip @(_filterType == null ? "active" : "")" @onclick="@(() => SetFilter(null))">
+            All Media (@_mediaItems.Count)
+        </button>
+        <button class="filter-chip @(_filterType == "photos" ? "active" : "")" @onclick="@(() => SetFilter("photos"))">
+            📷 Photos
+        </button>
+        <button class="filter-chip @(_filterType == "videos" ? "active" : "")" @onclick="@(() => SetFilter("videos"))">
+            🎬 Videos
+        </button>
+    </div>
+
+    <input type="text"
+           class="search-input"
+           placeholder="Search by file name or hash..."
+           @bind="_searchQuery"
+           @bind:event="oninput"
+           @bind:after="OnSearchChanged" />
+</div>
+
+@if (_isLoading)
+{
+    <div style="text-align: center; padding: 60px 0; color: var(--text-muted);">
+        <p>Loading media items...</p>
+    </div>
+}
+else if (_mediaItems.Count == 0)
+{
+    <div class="card" style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 2.5rem; margin-bottom: 12px;">📁</div>
+        <h3>No media files found</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px;">
+            @(!string.IsNullOrEmpty(_searchQuery) 
+                ? "No media matched your search query." 
+                : "Sync your photos and videos from the Android mobile app to see them here.")
+        </p>
+    </div>
+}
+else
+{
+    <!-- Partitioned by Creation Date -->
+    @foreach (var group in GroupedByDate)
+    {
+        <div class="date-section">
+            <div class="date-header">
+                <span>📅</span>
+                <span>@group.Key</span>
+                <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">
+                    (@group.Count() items)
+                </span>
+            </div>
+
+            <div class="media-grid">
+                @foreach (var media in group)
+                {
+                    var isVideo = media.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+                    <div class="media-card" @onclick="() => SelectMedia(media)">
+                        <img class="media-thumb"
+                             src="@($"/media/thumbnail/{media.Id}?size=256")"
+                             alt="@media.FileName"
+                             loading="lazy" />
+
+                        @if (isVideo)
+                        {
+                            <div class="video-overlay-badge">
+                                <span>▶</span>
+                                <span>@(media.DurationMs.HasValue ? FormatDuration(media.DurationMs.Value) : "Video")</span>
+                            </div>
+                        }
+
+                        <div class="media-card-info">
+                            <div>@media.FileName</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+<!-- Media Details Modal -->
+<MediaDetailModal Media="_selectedMedia" OnClose="() => _selectedMedia = null" />
+
+@code {
+    private List<MediaEntity> _mediaItems = new();
+    private List<UserEntity> _users = new();
+    private MediaEntity? _selectedMedia;
+    private string? _selectedUserEmail;
+    private string? _filterType;
+    private string? _searchQuery;
+    private bool _isLoading = true;
+    private bool _isAdmin;
+    private string? _currentUserEmail;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        _isAdmin = AdminService.IsAdmin(user);
+        _currentUserEmail = AdminService.GetUserEmail(user);
+
+        if (_isAdmin)
+        {
+            _users = await AdminService.GetUsersAsync();
+        }
+        else
+        {
+            _selectedUserEmail = _currentUserEmail;
+        }
+
+        await LoadMediaAsync();
+    }
+
+    private async Task LoadMediaAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            _mediaItems = await AdminService.GetMediaFeedAsync(
+                _selectedUserEmail,
+                page: 1,
+                pageSize: 200,
+                filterType: _filterType,
+                searchQuery: _searchQuery);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task OnUserChanged(ChangeEventArgs e)
+    {
+        _selectedUserEmail = e.Value?.ToString();
+        await LoadMediaAsync();
+    }
+
+    private async Task SetFilter(string? type)
+    {
+        _filterType = type;
+        await LoadMediaAsync();
+    }
+
+    private async Task OnSearchChanged()
+    {
+        await LoadMediaAsync();
+    }
+
+    private void SelectMedia(MediaEntity media)
+    {
+        _selectedMedia = media;
+    }
+
+    private IEnumerable<IGrouping<string, MediaEntity>> GroupedByDate
+    {
+        get
+        {
+            var now = DateTimeOffset.UtcNow;
+            var today = now.Date;
+            var yesterday = today.AddDays(-1);
+
+            return _mediaItems.GroupBy(m =>
+            {
+                if (m.CreationDateUtc <= 0) return "Undated Media";
+                var dt = DateTimeOffset.FromUnixTimeMilliseconds(m.CreationDateUtc).ToLocalTime().Date;
+                if (dt == today) return "Today";
+                if (dt == yesterday) return "Yesterday";
+                return dt.ToString("MMMM dd, yyyy");
+            });
+        }
+    }
+
+    private static string FormatDuration(long ms)
+    {
+        var ts = TimeSpan.FromMilliseconds(ms);
+        return ts.Hours > 0 ? ts.ToString(@"hh\:mm\:ss") : ts.ToString(@"mm\:ss");
+    }
+}

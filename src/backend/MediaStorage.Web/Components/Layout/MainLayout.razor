@@ -1,0 +1,51 @@
+@inherits LayoutComponentBase
+@inject IAdminService AdminService
+@inject NavigationManager Navigation
+
+<div class="app-layout">
+    <NavMenu />
+
+    <div class="main-content">
+        <header class="top-bar">
+            <div class="page-title">Management Console</div>
+
+            <AuthorizeView>
+                <Authorized>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="user-badge">
+                            <div class="user-avatar">
+                                @(GetInitials(context.User.Identity?.Name ?? "U"))
+                            </div>
+                            <span class="user-email">@(context.User.Identity?.Name ?? "User")</span>
+                            @if (AdminService.IsAdmin(context.User))
+                            {
+                                <span class="role-tag">Admin</span>
+                            }
+                        </div>
+                        <a href="/logout" class="btn-signout">Sign Out</a>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <a href="/login" class="btn-primary">Sign In</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </header>
+
+        <main class="content-body">
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+    private string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "U";
+        var parts = name.Split('@')[0].Split('.', '_', '-', ' ');
+        if (parts.Length >= 2)
+        {
+            return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+        }
+        return name.Substring(0, Math.Min(2, name.Length)).ToUpper();
+    }
+}

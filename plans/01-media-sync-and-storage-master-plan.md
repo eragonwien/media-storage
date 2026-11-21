@@ -899,10 +899,10 @@ flowchart LR
   * Fullscreen photo zoom viewer and ExoPlayer video player.
 
 ### Phase 6: Blazor Management Web App
-* [ ] Create `MediaStorage.Web` with Google OAuth authentication.
-* [ ] User Dashboard: Total space, per-user storage distribution.
-* [ ] User Media Explorer: Browse media by user with creation date sorting.
-* [ ] Disaster Recovery Status: Verify files on disk against database records.
+* [x] Create `MediaStorage.Web` with Google OAuth authentication.
+* [x] User Dashboard: Total space, per-user storage distribution.
+* [x] User Media Explorer: Browse media by user with creation date sorting.
+* [x] Disaster Recovery Status: Verify files on disk against database records.
 
 ### Phase 7: Velopack Packaging, GitHub Releases & End-to-End Verification
 * [ ] Add `Velopack` NuGet package to `MediaStorage.Api.csproj`.
