@@ -885,15 +885,15 @@ flowchart LR
   * 64KB chunked streaming upload via `SyncService.UploadMedia`.
 
 ### Phase 5: Android Jetpack Compose UI
-* [ ] **Login Screen**:
+* [x] **Login Screen**:
   * Clean Material 3 screen with "Sign in with Google" button.
   * Displays user profile after login with "Sign out" option.
-* [ ] **Settings Screen**:
+* [x] **Settings Screen**:
   * Dynamic host config (IP/Port), mDNS scan, "Test Connection" ping button.
-* [ ] **Folder Picker & Sync Screen**:
+* [x] **Folder Picker & Sync Screen**:
   * List of picked folders via SAF `OpenDocumentTree`.
   * "Sync Now" button per folder and "Sync All" button.
-* [ ] **Gallery Screen**:
+* [x] **Gallery Screen**:
   * Sticky date headers sorted by authentic creation date.
   * Asynchronous thumbnail grid via Coil.
   * Fullscreen photo zoom viewer and ExoPlayer video player.
