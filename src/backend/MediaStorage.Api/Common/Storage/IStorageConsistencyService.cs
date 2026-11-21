@@ -1,5 +1,3 @@
-using MediaStorage.Api.Common.Database.Entities;
-
 namespace MediaStorage.Api.Common.Storage;
 
 public class ConsistencyScanReport
@@ -51,6 +49,11 @@ public class ConsistencyDiscrepancy
     public required string ItemKey { get; set; }
     public required string Description { get; set; }
     public required string Severity { get; set; } // "Warning", "Error", "Info"
+}
+
+public interface IStorageRebuilder
+{
+    Task<int> RebuildAsync(string? customStorageRoot = null, IProgress<string>? progress = null, CancellationToken ct = default);
 }
 
 public interface IStorageConsistencyService : IStorageRebuilder

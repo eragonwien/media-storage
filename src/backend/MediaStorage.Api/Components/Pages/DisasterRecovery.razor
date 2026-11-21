@@ -1,4 +1,4 @@
-﻿@page "/disaster-recovery"
+@page "/disaster-recovery"
 @attribute [Authorize]
 @inject IStorageConsistencyService ConsistencyService
 @inject IAdminService AdminService
@@ -194,7 +194,7 @@
                 InvokeAsync(StateHasChanged);
             });
 
-            var restored = await ConsistencyService.RebuildIndexFromStorageAsync(progress);
+            var restored = await ConsistencyService.RebuildIndexFromStorageAsync(progress: progress);
             Log($"Database reconstruction finished successfully! Total restored/indexed files: {restored}");
             await RunScanAsync();
         }

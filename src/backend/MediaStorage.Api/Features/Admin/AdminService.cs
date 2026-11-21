@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using MediaStorage.Api.Common.Database;
 using MediaStorage.Api.Common.Database.Entities;
 using MediaStorage.Api.Common.Storage;

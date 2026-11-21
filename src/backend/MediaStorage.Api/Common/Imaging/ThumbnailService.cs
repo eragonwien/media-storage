@@ -60,6 +60,7 @@ public class ThumbnailService : IThumbnailService
             await image.SaveAsync(targetThumbnailPath, encoder, ct);
 
             return new ThumbnailResult(
+                ThumbnailPath: targetThumbnailPath,
                 ThumbnailRelativePath: _storage.GetRelativePath(targetThumbnailPath),
                 Width: origWidth,
                 Height: origHeight

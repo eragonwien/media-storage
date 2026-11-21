@@ -70,8 +70,8 @@ builder.Services.AddScoped<IMediaFeedRepository, MediaFeedRepository>();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<StorageConsistencyService>();
-builder.Services.AddScoped<IStorageConsistencyService>(sp => sp.GetRequiredService<StorageConsistencyService>());
-builder.Services.AddScoped<IStorageRebuilder>(sp => sp.GetRequiredService<StorageConsistencyService>());
+builder.Services.AddScoped<IStorageConsistencyService, StorageConsistencyService>();
+builder.Services.AddScoped<IStorageRebuilder, StorageConsistencyService>();
 
 // Dual Authentication Configuration:
 // - "SmartScheme" inspects the Authorization header: routes "Bearer ..." to JwtBearer, else Cookie

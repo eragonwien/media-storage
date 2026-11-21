@@ -1,7 +1,6 @@
 using System.Diagnostics;
-using System.Net.Http;
 using System.Runtime.InteropServices;
-using Microsoft.Extensions.Configuration;
+using System.Text;
 
 namespace MediaStorage.Api.Common.System;
 
@@ -207,7 +206,7 @@ public static class CliServiceManager
 
         try
         {
-            await File.WriteAllTextAsync(serviceFile, unitContent, System.Text.Encoding.UTF8);
+            await File.WriteAllTextAsync(serviceFile, unitContent, Encoding.UTF8);
             RunCommand("chmod", $"644 {serviceFile}");
             Console.WriteLine($"Wrote systemd unit to: {serviceFile}");
 

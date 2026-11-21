@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Metadata.Profiles.Exif;
@@ -8,10 +7,11 @@ using MediaStorage.Api.Common.Configuration;
 using MediaStorage.Api.Common.Database;
 using MediaStorage.Api.Common.Database.Entities;
 using MediaStorage.Api.Common.Imaging;
+using System.Globalization;
 
 namespace MediaStorage.Api.Common.Storage;
 
-public class StorageConsistencyService : IStorageConsistencyService, IStorageRebuilder
+public class StorageConsistencyService : IStorageConsistencyService
 {
     private readonly MediaStorageDbContext _dbContext;
     private readonly IStorageManager _storage;
@@ -236,7 +236,7 @@ public class StorageConsistencyService : IStorageConsistencyService, IStorageReb
                         {
                             width = thumbResult.Width;
                             height = thumbResult.Height;
-                            thumbRelPath = _storage.GetRelativePath(thumbResult.ThumbnailPath);
+                            thumbRelPath = _storage.GetRelativePath(thumbResult.ThumbnailRelativePath);
                         }
                     }
                     catch (Exception ex)
@@ -299,7 +299,7 @@ public class StorageConsistencyService : IStorageConsistencyService, IStorageReb
                     if (image.Metadata.ExifProfile.TryGetValue(ExifTag.DateTimeOriginal, out var tagVal) && tagVal.Value != null)
                     {
                         var str = tagVal.Value.ToString();
-                        if (DateTime.TryParseExact(str, "yyyy:MM:dd HH:mm:ss", null, System.Globalization.DateTimeStyles.AssumeUniversal, out var dt))
+                        if (DateTime.TryParseExact(str, "yyyy:MM:dd HH:mm:ss", null, DateTimeStyles.AssumeUniversal, out var dt))
                         {
                             return new DateTimeOffset(dt, TimeSpan.Zero).ToUnixTimeMilliseconds();
                         }

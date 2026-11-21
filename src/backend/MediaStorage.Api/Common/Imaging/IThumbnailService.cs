@@ -1,6 +1,6 @@
 namespace MediaStorage.Api.Common.Imaging;
 
-public record ThumbnailResult(string ThumbnailRelativePath, int Width, int Height);
+public record ThumbnailResult(string ThumbnailPath, string ThumbnailRelativePath, int Width, int Height);
 
 public interface IThumbnailService
 {

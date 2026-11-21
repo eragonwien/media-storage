@@ -1,7 +1,4 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Velopack;
-using Velopack.Sources;
 
 namespace MediaStorage.Api.Features.Updates;
 
