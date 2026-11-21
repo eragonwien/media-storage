@@ -1,4 +1,4 @@
-﻿# Media Storage
+# Media Storage
 
 A lightweight, resilient, self-hosted media storage and background synchronization system.
 

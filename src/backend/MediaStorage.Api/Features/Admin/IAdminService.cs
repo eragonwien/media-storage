@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using MediaStorage.Api.Common.Database.Entities;
 
 namespace MediaStorage.Api.Features.Admin;

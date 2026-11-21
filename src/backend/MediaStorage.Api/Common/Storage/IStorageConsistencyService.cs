@@ -1,4 +1,4 @@
-﻿using MediaStorage.Api.Common.Database.Entities;
+using MediaStorage.Api.Common.Database.Entities;
 
 namespace MediaStorage.Api.Common.Storage;
 

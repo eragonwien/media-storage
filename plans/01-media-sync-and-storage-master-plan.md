@@ -1,4 +1,4 @@
-﻿# 01 - Media Storage & Background Sync: Master Architecture & Implementation Plan
+# 01 - Media Storage & Background Sync: Master Architecture & Implementation Plan
 
 > **Project Goal**: Build a lightweight, resilient, self-hosted media storage system consisting of a **Kotlin/Jetpack Compose Android app**, a **.NET 10 Minimal API + gRPC backend**, and a **.NET Blazor management web app**. The system enables Android users to log in securely with **Google Authentication**, pick folders to execute background delta syncs with real-time percentage notifications, deduplicate media on-device prior to upload, organize backend storage systematically **grouped by user at the root** and partitioned by date/hash (ensuring full data recoverability if the database is lost), and browse media ordered chronologically by original creation date with seamless cross-device continuity.
 
