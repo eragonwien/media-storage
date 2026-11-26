@@ -638,8 +638,6 @@ Built as a lightweight .NET 10 Blazor app with Google Authentication:
    * Switch between user accounts (for admin) or view own library.
    * Chronological scrolling gallery partitioned by creation date.
    * Full-resolution download and metadata inspection (EXIF data, camera model, coordinates).
-4. **Disaster Recovery & Storage Integrity Tools**:
-   * "Re-scan Storage" button: scans `/var/data/mediastorage/users/` to verify filesystem consistency against SQLite records.
 
 ---
 
@@ -818,18 +816,6 @@ Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
 WantedBy=multi-user.target
 ```
 
-### 9.4 Disaster Recovery Script (`scripts/rebuild-db-from-storage.sh`)
-```bash
-#!/bin/bash
-# Rebuilds the SQLite database from disk in case of database loss or corruption
-STORAGE_ROOT="/var/data/mediastorage/users"
-DB_PATH="/var/data/mediastorage/db/mediastorage.db"
-
-echo "Scanning $STORAGE_ROOT to rebuild SQLite database at $DB_PATH..."
-/opt/mediastorage/current/MediaStorage.Api --rebuild-index --storage "$STORAGE_ROOT" --db "$DB_PATH"
-echo "Database successfully reconstructed from filesystem hierarchy!"
-```
-
 ---
 
 ## 10. Phased Step-by-Step Implementation Roadmap
@@ -862,7 +848,6 @@ flowchart LR
   * `UploadMedia` chunked streaming writer writing to user directory.
 * [x] Implement `MediaServiceImpl` with `[Authorize]`:
   * `GetMediaFeed` querying only caller's media sorted by `CreationDateUtc DESC`.
-* [x] Implement `--rebuild-index` CLI mode for disaster recovery from filesystem.
 
 ### Phase 3: Android Google Auth & Data Layer
 * [x] Update `src/mobileapp/gradle/libs.versions.toml` with:

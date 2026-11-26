@@ -66,12 +66,9 @@ builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
 builder.Services.AddScoped<ISyncRepository, SyncRepository>();
 builder.Services.AddScoped<IMediaFeedRepository, MediaFeedRepository>();
 
-// Web & Storage Integrity Services
+// Web & Management Services
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IAdminService, AdminService>();
-builder.Services.AddScoped<StorageConsistencyService>();
-builder.Services.AddScoped<IStorageConsistencyService, StorageConsistencyService>();
-builder.Services.AddScoped<IStorageRebuilder, StorageConsistencyService>();
 
 // Dual Authentication Configuration:
 // - "SmartScheme" inspects the Authorization header: routes "Bearer ..." to JwtBearer, else Cookie
@@ -162,23 +159,6 @@ using (var scope = app.Services.CreateScope())
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     logger.LogInformation("Database Path: {DatabasePath}", storageOptions.GetResolvedDatabasePath());
     logger.LogInformation("Media Storage Path: {StoragePath}", storageOptions.GetResolvedBasePath());
-
-    // Check for CLI Disaster Recovery --rebuild-index mode
-    if (args.Contains("--rebuild-index") || args.Contains("rebuild-index"))
-    {
-        string? customStorage = null;
-        for (int i = 0; i < args.Length - 1; i++)
-        {
-            if (args[i] == "--storage") customStorage = args[i + 1];
-        }
-
-        logger.LogInformation("Executing Disaster Recovery re-indexing from storage hierarchy...");
-        var rebuilder = scope.ServiceProvider.GetRequiredService<IStorageRebuilder>();
-        var progress = new Progress<string>(msg => logger.LogInformation("{RebuildProgress}", msg));
-        var restored = await rebuilder.RebuildAsync(customStorage, progress);
-        logger.LogInformation("Re-indexing completed. Restored records: {RestoredCount}", restored);
-        return 0;
-    }
 }
 
 if (!app.Environment.IsDevelopment())

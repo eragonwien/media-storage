@@ -562,8 +562,6 @@ public static class CliServiceManager
         Console.WriteLine("  status                  Show current service and health check status");
         Console.WriteLine("  autostart <on|off>      Enable or disable autostart on system boot");
         Console.WriteLine("");
-        Console.WriteLine("Database & Maintenance Commands:");
-        Console.WriteLine("  rebuild-index           Rebuild SQLite index from disk filesystem hierarchy");
         Console.WriteLine("  run                     Start server directly in foreground (default)");
         Console.WriteLine("");
         Console.WriteLine("Options:");

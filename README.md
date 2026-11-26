@@ -14,7 +14,7 @@ Media Storage enables mobile devices to securely authenticate via Google Identit
   - Structured per-user storage (`/users/{email}/media/{YYYY}/{MM}/{hash_prefix_2}/{file_hash}.{ext}`).
   - Dual-mode authentication: Google JWT Bearer validation for mobile/gRPC clients and Cookie + Google OAuth for browser management sessions.
   - ImageSharp for on-the-fly WebP thumbnail generation.
-  - Built-in Linux `systemd` (systemctl) service installer, status probe, process manager, and disaster recovery re-indexing CLI.
+  - Built-in Linux `systemd` (systemctl) service installer, status probe, and process manager.
 - **Mobile Client (`src/mobileapp`)**:
   - **Native Android App (Kotlin 2.2+, Jetpack Compose, Material 3)**
   - Android Credential Manager for Google Sign-In
@@ -35,7 +35,6 @@ media-storage/
 ├── plans/
 │   └── 01-media-sync-and-storage-master-plan.md
 ├── scripts/
-│   ├── rebuild-db-from-storage.sh    # Disaster recovery database rebuild script
 │   └── setup-systemd-service.sh      # Service registration script helper
 └── src/
     ├── backend/
@@ -170,14 +169,6 @@ dotnet run --project src/backend/MediaStorage.Api
 - Web Management Console: `http://localhost:5000/`
 - Health check probe: `http://localhost:5000/health`
 - gRPC Port: `http://localhost:5000` (supports reflection via `Grpc.AspNetCore.Server.Reflection`)
-
-### Disaster Recovery Re-Indexing
-
-If the database is lost or corrupted, reconstruct all records directly from the filesystem hierarchy:
-
-```bash
-./MediaStorage.Api rebuild-index [--storage /var/data/mediastorage/users] [--db /var/data/mediastorage/db/mediastorage.db]
-```
 
 ## License
 
