@@ -1,8 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Metadata.Profiles.Exif;
 using MediaStorage.Api.Common.Configuration;
 using MediaStorage.Api.Common.Database;
 using MediaStorage.Api.Common.Database.Entities;
@@ -226,23 +224,20 @@ public class StorageConsistencyService : IStorageConsistencyService
                 int? height = null;
                 string? thumbRelPath = null;
 
-                if (mimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                try
                 {
-                    try
+                    var thumbAbsPath = _storage.ResolveUserThumbnailPath(userEmail, 256, contentHash);
+                    var thumbResult = await _thumbnailService.GenerateThumbnailAsync(filePath, thumbAbsPath, mimeType, 256, ct);
+                    if (thumbResult != null)
                     {
-                        var thumbAbsPath = _storage.ResolveUserThumbnailPath(userEmail, 256, contentHash);
-                        var thumbResult = await _thumbnailService.GenerateThumbnailAsync(filePath, thumbAbsPath, mimeType, 256, ct);
-                        if (thumbResult != null)
-                        {
-                            width = thumbResult.Width;
-                            height = thumbResult.Height;
-                            thumbRelPath = _storage.GetRelativePath(thumbResult.ThumbnailRelativePath);
-                        }
+                        width = thumbResult.OriginalWidth;
+                        height = thumbResult.OriginalHeight;
+                        thumbRelPath = _storage.GetRelativePath(thumbResult.ThumbnailRelativePath);
                     }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Failed to generate thumbnail for {FilePath}", filePath);
-                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to generate thumbnail for {FilePath}", filePath);
                 }
 
                 var mediaEntity = new MediaEntity

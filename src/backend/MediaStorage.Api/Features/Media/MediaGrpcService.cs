@@ -123,30 +123,6 @@ public class MediaGrpcService : MediaService.MediaServiceBase
 
         if (!File.Exists(thumbPath))
         {
-            var sourcePath = _storage.GetAbsolutePath(media.RelativeStoragePath);
-            if (File.Exists(sourcePath))
-            {
-                var thumbResult = await _thumbnailService.GenerateThumbnailAsync(
-                    sourcePath,
-                    thumbPath,
-                    media.MimeType,
-                    targetSize,
-                    context.CancellationToken);
-
-                if (thumbResult != null)
-                {
-                    await _repository.UpdateThumbnailAsync(
-                        media.Id,
-                        thumbResult.ThumbnailRelativePath,
-                        thumbResult.Width,
-                        thumbResult.Height,
-                        context.CancellationToken);
-                }
-            }
-        }
-
-        if (!File.Exists(thumbPath))
-        {
             throw new RpcException(new Status(StatusCode.NotFound, "Thumbnail not available"));
         }
 

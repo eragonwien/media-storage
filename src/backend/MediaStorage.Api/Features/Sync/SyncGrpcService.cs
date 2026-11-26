@@ -197,8 +197,8 @@ public class SyncGrpcService : SyncService.SyncServiceBase
                     await _repository.UpdateThumbnailInfoAsync(
                         mediaId,
                         thumbResult.ThumbnailRelativePath,
-                        thumbResult.Width,
-                        thumbResult.Height,
+                        thumbResult.OriginalWidth,
+                        thumbResult.OriginalHeight,
                         context.CancellationToken);
                 }
             }

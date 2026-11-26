@@ -49,11 +49,51 @@ media-storage/
 
 The backend binary `MediaStorage.Api` includes built-in command-line tools to register, manage, autostart, and uninstall the program as a native Linux `systemd` service.
 
-### 1. Register as a Systemd Service
+### 0. Obtain the Binary
 
-To register the service with systemd, run the `install` command with root/sudo privileges from the target installation folder:
+You can obtain the `MediaStorage.Api` executable in either of two ways:
+
+#### Option A: Publish from Source (`dotnet publish`)
+If building from the source repository on Linux (or cross-compiling for Linux), publish a self-contained single directory or executable:
 
 ```bash
+# For x64 Linux:
+dotnet publish src/backend/MediaStorage.Api/MediaStorage.Api.csproj \
+  -c Release \
+  -r linux-x64 \
+  --self-contained true \
+  -o /opt/mediastorage/current
+
+# For ARM64 Linux (e.g. Raspberry Pi 4/5):
+dotnet publish src/backend/MediaStorage.Api/MediaStorage.Api.csproj \
+  -c Release \
+  -r linux-arm64 \
+  --self-contained true \
+  -o /opt/mediastorage/current
+```
+
+Ensure the output file has executable permissions:
+```bash
+chmod +x /opt/mediastorage/current/MediaStorage.Api
+```
+
+#### Option B: Download Pre-built Release
+Download the latest pre-compiled archive for your CPU architecture (`linux-x64` or `linux-arm64`) from GitHub Releases, extract it into `/opt/mediastorage/current`, and mark it executable:
+
+```bash
+mkdir -p /opt/mediastorage/current
+# Extract the downloaded release archive into /opt/mediastorage/current
+chmod +x /opt/mediastorage/current/MediaStorage.Api
+```
+
+---
+
+### 1. Register as a Systemd Service
+
+From your installation directory (e.g., `/opt/mediastorage/current`), run the `install` command with root/sudo privileges:
+
+```bash
+cd /opt/mediastorage/current
 sudo ./MediaStorage.Api install
 ```
 

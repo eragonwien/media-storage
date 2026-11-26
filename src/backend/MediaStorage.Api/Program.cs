@@ -273,22 +273,10 @@ app.MapGet("/media/thumbnail/{id}", async (
     var expectedThumbPath = storage.ResolveUserThumbnailPath(media.UserEmail, targetSize, media.ContentHash);
     if (File.Exists(expectedThumbPath))
     {
-        return Results.File(expectedThumbPath, "image/webp");
+        return Results.NotFound();
     }
 
-    var originalAbsPath = storage.GetAbsolutePath(media.RelativeStoragePath);
-    if (!File.Exists(originalAbsPath)) return Results.NotFound();
-
-    if (media.MimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-    {
-        var result = await thumbnailService.GenerateThumbnailAsync(originalAbsPath, expectedThumbPath, media.MimeType, targetSize);
-        if (result != null && File.Exists(result.ThumbnailPath))
-        {
-            return Results.File(result.ThumbnailPath, "image/webp");
-        }
-    }
-
-    return Results.File(originalAbsPath, media.MimeType);
+    return Results.File(expectedThumbPath, "image/webp");
 });
 
 // Map Interactive Blazor Components
