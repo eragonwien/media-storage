@@ -1,29 +1,23 @@
-﻿<div class="sidebar">
-    <div class="sidebar-header">
-        <div class="brand-icon">MS</div>
-        <div>
-            <div class="brand-title">Media Storage</div>
-            <span class="brand-badge">Management</span>
+﻿<div class="d-flex flex-column h-100">
+    <MudNavMenu Bordered="false" Class="pa-2">
+        <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard" IconColor="Color.Primary">
+            Dashboard
+        </MudNavLink>
+        <MudNavLink Href="explorer" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.PhotoLibrary" IconColor="Color.Info">
+            Media Explorer
+        </MudNavLink>
+    </MudNavMenu>
+
+    <MudSpacer />
+
+    <div class="pa-4">
+        <MudDivider Class="mb-3" />
+        <div class="d-flex align-center gap-2">
+            <MudIcon Icon="@Icons.Material.Filled.CloudDone" Size="Size.Small" Color="Color.Success" />
+            <MudText Typo="Typo.caption" Class="font-weight-medium">Media Storage v1.0</MudText>
         </div>
-    </div>
-
-    <ul class="nav-list">
-        <li class="nav-item">
-            <NavLink href="" Match="NavLinkMatch.All">
-                <span class="nav-icon">📊</span>
-                <span>Dashboard</span>
-            </NavLink>
-        </li>
-        <li class="nav-item">
-            <NavLink href="explorer">
-                <span class="nav-icon">🖼️</span>
-                <span>Media Explorer</span>
-            </NavLink>
-        </li>
-    </ul>
-
-    <div class="sidebar-footer">
-        <div>Media Storage v1.0</div>
-        <div style="font-size: 0.75rem; color: #475569; margin-top: 4px;">Self-Hosted Resilient Cloud</div>
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Style="font-size: 0.72rem;">
+            Self-Hosted Resilient Cloud
+        </MudText>
     </div>
 </div>

@@ -2,50 +2,142 @@
 @inject IAdminService AdminService
 @inject NavigationManager Navigation
 
-<div class="app-layout">
-    <NavMenu />
+<MudThemeProvider Theme="_customTheme" IsDarkMode="_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
 
-    <div class="main-content">
-        <header class="top-bar">
-            <div class="page-title">Management Console</div>
+<MudLayout>
+    <MudAppBar Elevation="1" Dense="false" Color="Color.Surface">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" aria-label="Toggle navigation" />
+        
+        <div class="d-flex align-center gap-2 ml-2">
+            <MudAvatar Color="Color.Primary" Rounded="true" Size="Size.Medium" Class="font-weight-bold">
+                MS
+            </MudAvatar>
+            <div>
+                <MudText Typo="Typo.h6" Class="font-weight-bold" Style="line-height: 1.2;">Media Storage</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Style="line-height: 1;">Management Console</MudText>
+            </div>
+        </div>
 
-            <AuthorizeView>
-                <Authorized>
-                    <div style="display: flex; align-items: center; gap: 16px;">
-                        <div class="user-badge">
-                            <div class="user-avatar">
-                                @(GetInitials(context.User.Identity?.Name ?? "U"))
-                            </div>
-                            <span class="user-email">@(context.User.Identity?.Name ?? "User")</span>
+        <MudSpacer />
+
+        <MudTooltip Text="@(_isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode")">
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Inherit"
+                           OnClick="@ToggleTheme" />
+        </MudTooltip>
+
+        <AuthorizeView>
+            <Authorized>
+                <MudMenu Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="ml-2">
+                    <ActivatorContent>
+                        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="cursor-pointer px-2">
+                            <AvatarContent>
+                                <MudAvatar Color="Color.Primary" Size="Size.Small">
+                                    @GetInitials(context.User.Identity?.Name ?? "U")
+                                </MudAvatar>
+                            </AvatarContent>
+                            <ChildContent>
+                                <MudText Typo="Typo.body2" Class="font-weight-medium">@(context.User.Identity?.Name ?? "User")</MudText>
+                            </ChildContent>
+                        </MudChip>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <div class="px-4 py-3">
+                            <MudText Typo="Typo.subtitle2" Class="font-weight-bold">@(context.User.Identity?.Name ?? "User")</MudText>
                             @if (AdminService.IsAdmin(context.User))
                             {
-                                <span class="role-tag">Admin</span>
+                                <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Filled" Class="mt-1">
+                                    Administrator
+                                </MudChip>
                             }
                         </div>
-                        <a href="/logout" class="btn-signout">Sign Out</a>
-                    </div>
-                </Authorized>
-                <NotAuthorized>
-                    <a href="/login" class="btn-primary">Sign In</a>
-                </NotAuthorized>
-            </AuthorizeView>
-        </header>
+                        <MudDivider />
+                        <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error" Href="/logout">
+                            Sign Out
+                        </MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+            </Authorized>
+            <NotAuthorized>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/login" StartIcon="@Icons.Material.Filled.Login" Class="ml-2">
+                    Sign In
+                </MudButton>
+            </NotAuthorized>
+        </AuthorizeView>
+    </MudAppBar>
 
-        <main class="content-body">
-            @Body
-        </main>
-    </div>
-</div>
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1" Variant="DrawerVariant.Responsive">
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent Class="pa-6">
+        @Body
+    </MudMainContent>
+</MudLayout>
 
 @code {
-    private string GetInitials(string name)
+    private bool _drawerOpen = true;
+    private bool _isDarkMode = true;
+
+    private readonly MudTheme _customTheme = new()
+    {
+        PaletteLight = new PaletteLight()
+        {
+            Primary = "#1A73E8",
+            Secondary = "#5F6368",
+            Background = "#F8F9FA",
+            Surface = "#FFFFFF",
+            AppbarBackground = "#FFFFFF",
+            AppbarText = "#202124",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#3C4043",
+            Success = "#1E8E3E",
+            Warning = "#F9AB00",
+            Error = "#D93025",
+            Info = "#1A73E8"
+        },
+        PaletteDark = new PaletteDark()
+        {
+            Primary = "#8AB4F8",
+            Secondary = "#9AA0A6",
+            Background = "#121212",
+            Surface = "#1E1E1E",
+            AppbarBackground = "#1E1E1E",
+            AppbarText = "#E8EAED",
+            DrawerBackground = "#1E1E1E",
+            DrawerText = "#E8EAED",
+            Success = "#81C995",
+            Warning = "#FDD663",
+            Error = "#F28B82",
+            Info = "#8AB4F8"
+        },
+        LayoutProperties = new LayoutProperties()
+        {
+            DefaultBorderRadius = "8px"
+        }
+    };
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void ToggleTheme()
+    {
+        _isDarkMode = !_isDarkMode;
+    }
+
+    private static string GetInitials(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "U";
         var parts = name.Split('@')[0].Split('.', '_', '-', ' ');
-        if (parts.Length >= 2)
+        if (parts.Length >= 2 && parts[0].Length > 0 && parts[1].Length > 0)
         {
             return $"{parts[0][0]}{parts[1][0]}".ToUpper();
         }
-        return name.Substring(0, Math.Min(2, name.Length)).ToUpper();
+        return name[..Math.Min(2, name.Length)].ToUpper();
     }
 }

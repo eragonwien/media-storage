@@ -1,14 +1,19 @@
 ﻿@page "/access-denied"
 
-<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center;">
-    <div class="card" style="max-width: 460px; padding: 40px 24px;">
-        <div style="font-size: 3rem; margin-bottom: 12px;">🚫</div>
-        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">Access Restricted</h2>
-        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
-            Your account does not have administrator privileges to view this section.
-        </p>
-        <a href="/" class="btn-primary" style="justify-content: center;">
+<div class="d-flex align-center justify-center" style="min-height: 70vh;">
+    <MudCard Elevation="3" Class="pa-8 text-center" Style="max-width: 460px; width: 100%; border-radius: 16px;">
+        <MudIcon Icon="@Icons.Material.Filled.GppBad" Size="Size.Large" Color="Color.Error" Class="mb-4" Style="font-size: 3.5rem;" />
+        <MudText Typo="Typo.h5" Class="font-weight-bold mb-2">Access Restricted</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-6">
+            Your account does not have administrator privileges to view this section of the console.
+        </MudText>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Href="/"
+                   StartIcon="@Icons.Material.Filled.Dashboard"
+                   FullWidth="true"
+                   Size="Size.Large">
             Return to Dashboard
-        </a>
-    </div>
+        </MudButton>
+    </MudCard>
 </div>

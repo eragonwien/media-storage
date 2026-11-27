@@ -1,8 +1,8 @@
-﻿<div class="donut-container">
-    <div style="position: relative; width: 200px; height: 200px;">
-        <svg viewBox="0 0 160 160" width="200" height="200">
+﻿<div class="d-flex align-center justify-center gap-6 flex-wrap pa-2">
+    <div style="position: relative; width: 180px; height: 180px;">
+        <svg viewBox="0 0 160 160" width="180" height="180">
             <!-- Background circle -->
-            <circle cx="80" cy="80" r="@Radius" fill="none" stroke="#334155" stroke-width="24" />
+            <circle cx="80" cy="80" r="@Radius" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="22" />
 
             @if (Slices != null && Slices.Count > 0 && TotalBytes > 0)
             {
@@ -16,7 +16,7 @@
 
                     <circle cx="80" cy="80" r="@Radius" fill="none"
                             stroke="@slice.ColorHex"
-                            stroke-width="24"
+                            stroke-width="22"
                             stroke-dasharray="@($"{strokeLength.ToString(System.Globalization.CultureInfo.InvariantCulture)} {(Circumference - strokeLength).ToString(System.Globalization.CultureInfo.InvariantCulture)}")"
                             stroke-dashoffset="@((-currentOffset).ToString(System.Globalization.CultureInfo.InvariantCulture))"
                             transform="rotate(-90 80 80)" />
@@ -25,30 +25,31 @@
         </svg>
 
         <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;">
-            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Media</span>
-            <span style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">@FormattedTotal</span>
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold" Style="font-size: 0.7rem;">Media</MudText>
+            <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@FormattedTotal</MudText>
         </div>
     </div>
 
-    <div class="donut-legend">
+    <div class="d-flex flex-column gap-2" style="max-height: 200px; overflow-y: auto; min-width: 200px;">
         @if (Slices != null && Slices.Count > 0)
         {
             @foreach (var slice in Slices)
             {
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: @slice.ColorHex;"></span>
-                    <span style="font-weight: 500; color: var(--text-primary); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <div class="d-flex align-center gap-2">
+                    <span style="width: 10px; height: 10px; border-radius: 50%; background-color: @slice.ColorHex; flex-shrink: 0;"></span>
+                    <MudText Typo="Typo.body2" Class="font-weight-medium" Style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         @slice.DisplayName
-                    </span>
-                    <span style="color: var(--text-secondary); margin-left: auto;">
+                    </MudText>
+                    <MudSpacer />
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
                         @slice.FormattedSize (@slice.PercentageOfMedia%)
-                    </span>
+                    </MudText>
                 </div>
             }
         }
         else
         {
-            <div style="color: var(--text-muted); font-size: 0.85rem;">No user media uploaded yet.</div>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No user media uploaded yet.</MudText>
         }
     </div>
 </div>

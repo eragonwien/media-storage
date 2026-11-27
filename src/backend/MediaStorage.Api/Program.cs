@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Velopack;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -19,6 +19,7 @@ using MediaStorage.Api.Features.Discovery;
 using MediaStorage.Api.Features.Media;
 using MediaStorage.Api.Features.Sync;
 using MediaStorage.Api.Features.Updates;
+using MudBlazor.Services;
 
 // Velopack startup hook handles --velo-install, --velo-update, --velo-restart, etc.
 VelopackApp.Build().Run();
@@ -135,9 +136,10 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 
-// Blazor Server Interactive Components
+// Blazor Server Interactive Components & MudBlazor Material Design
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddMudServices();
 
 // gRPC Services & Reflection
 builder.Services.AddGrpc();
@@ -190,24 +192,6 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestampUtc = 
 app.MapGet("/login-google", () =>
 {
     return Results.Challenge(new AuthenticationProperties { RedirectUri = "/" }, [GoogleDefaults.AuthenticationScheme]);
-});
-
-app.MapPost("/api/auth/dev-login", async (HttpContext ctx, DevLoginRequest req) =>
-{
-    var email = string.IsNullOrWhiteSpace(req.Email) ? "admin@mediastorage.local" : req.Email.Trim();
-    var claims = new List<Claim>
-    {
-        new(ClaimTypes.NameIdentifier, email),
-        new(ClaimTypes.Email, email),
-        new(ClaimTypes.Name, email.Split('@')[0]),
-        new("sub", email)
-    };
-
-    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-    var principal = new ClaimsPrincipal(identity);
-
-    await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-    return Results.Ok(new { success = true, email });
 });
 
 app.MapGet("/logout", async (HttpContext ctx) =>
@@ -265,7 +249,5 @@ app.MapRazorComponents<App>()
 
 app.Run();
 return 0;
-
-public record DevLoginRequest(string? Email);
 
 public partial class Program { }

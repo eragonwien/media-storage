@@ -1,108 +1,125 @@
 ﻿@if (Media != null)
 {
-    <div class="modal-overlay" @onclick="OnClose">
-        <div class="modal-dialog" @onclick:stopPropagation="true">
-            <div class="modal-header">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 1.2rem;">@(IsVideo ? "🎬" : "📷")</span>
-                    <h3 style="font-size: 1.1rem; font-weight: 600;">@Media.FileName</h3>
+    <div class="material-modal-backdrop" @onclick="OnClose">
+        <MudPaper Elevation="8" Class="material-modal-card" @onclick:stopPropagation="true">
+            <!-- Modal Header -->
+            <div class="d-flex justify-space-between align-center pa-4 border-b">
+                <div class="d-flex align-center gap-2">
+                    <MudIcon Icon="@(IsVideo ? Icons.Material.Filled.Videocam : Icons.Material.Filled.Photo)"
+                             Color="@(IsVideo ? Color.Secondary : Color.Primary)" />
+                    <MudText Typo="Typo.subtitle1" Class="font-weight-bold text-truncate" Style="max-width: 500px;">
+                        @Media.FileName
+                    </MudText>
                 </div>
-                <button class="btn-secondary" style="padding: 4px 10px;" @onclick="OnClose">✕</button>
+                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="OnClose" aria-label="Close" />
             </div>
 
-            <div class="modal-body">
-                <div class="modal-preview">
+            <!-- Modal Content (Preview & Metadata) -->
+            <div class="material-modal-body">
+                <div class="material-modal-preview">
                     @if (IsVideo)
                     {
-                        <video controls autoplay style="width: 100%; height: 100%;" src="@($"/media/stream/{Media.Id}")">
+                        <video controls autoplay class="material-media-player" src="@($"/media/stream/{Media.Id}")">
                             Your browser does not support HTML5 video.
                         </video>
                     }
                     else
                     {
-                        <img src="@($"/media/stream/{Media.Id}")" alt="@Media.FileName" />
+                        <img src="@($"/media/stream/{Media.Id}")" alt="@Media.FileName" class="material-media-image" />
                     }
                 </div>
 
-                <div class="modal-meta">
-                    <h4 style="font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                <div class="material-modal-meta pa-4">
+                    <MudText Typo="Typo.subtitle2" Class="font-weight-bold mb-3">
                         Metadata & EXIF
-                    </h4>
+                    </MudText>
+                    <MudDivider Class="mb-3" />
 
-                    <div class="meta-row">
-                        <span class="meta-label">File Name</span>
-                        <span class="meta-value">@Media.FileName</span>
-                    </div>
-
-                    <div class="meta-row">
-                        <span class="meta-label">SHA-256 Content Hash</span>
-                        <span class="meta-value" style="font-family: monospace; font-size: 0.75rem;">@Media.ContentHash</span>
-                    </div>
-
-                    <div class="meta-row">
-                        <span class="meta-label">MIME Type</span>
-                        <span class="meta-value">@Media.MimeType</span>
-                    </div>
-
-                    <div class="meta-row">
-                        <span class="meta-label">File Size</span>
-                        <span class="meta-value">@FormattedSize</span>
-                    </div>
-
-                    @if (Media.Width.HasValue && Media.Height.HasValue)
-                    {
-                        <div class="meta-row">
-                            <span class="meta-label">Resolution</span>
-                            <span class="meta-value">@($"{Media.Width} × {Media.Height} px")</span>
+                    <div class="d-flex flex-column gap-3">
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">File Name</MudText>
+                            <MudText Typo="Typo.body2" Class="font-weight-medium">@Media.FileName</MudText>
                         </div>
-                    }
 
-                    @if (Media.DurationMs.HasValue && Media.DurationMs.Value > 0)
-                    {
-                        <div class="meta-row">
-                            <span class="meta-label">Duration</span>
-                            <span class="meta-value">@FormatDuration(Media.DurationMs.Value)</span>
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">SHA-256 Hash</MudText>
+                            <MudText Typo="Typo.caption" Style="font-family: monospace; word-break: break-all;">@Media.ContentHash</MudText>
                         </div>
-                    }
 
-                    <div class="meta-row">
-                        <span class="meta-label">Authentic Creation Date</span>
-                        <span class="meta-value">@FormatDate(Media.CreationDateUtc)</span>
-                    </div>
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">MIME Type</MudText>
+                            <MudText Typo="Typo.body2">@Media.MimeType</MudText>
+                        </div>
 
-                    <div class="meta-row">
-                        <span class="meta-label">Uploaded Date</span>
-                        <span class="meta-value">@FormatDate(Media.UploadedDateUtc)</span>
-                    </div>
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">File Size</MudText>
+                            <MudText Typo="Typo.body2" Class="font-weight-bold">@FormattedSize</MudText>
+                        </div>
 
-                    <div class="meta-row">
-                        <span class="meta-label">User / Owner</span>
-                        <span class="meta-value">@Media.UserEmail</span>
-                    </div>
+                        @if (Media.Width.HasValue && Media.Height.HasValue)
+                        {
+                            <div>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Resolution</MudText>
+                                <MudText Typo="Typo.body2">@($"{Media.Width} × {Media.Height} px")</MudText>
+                            </div>
+                        }
 
-                    <div class="meta-row">
-                        <span class="meta-label">Source Device</span>
-                        <span class="meta-value">@(Media.Device?.DeviceName ?? Media.DeviceId)</span>
-                    </div>
+                        @if (Media.DurationMs.HasValue && Media.DurationMs.Value > 0)
+                        {
+                            <div>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Duration</MudText>
+                                <MudText Typo="Typo.body2">@FormatDuration(Media.DurationMs.Value)</MudText>
+                            </div>
+                        }
 
-                    <div class="meta-row">
-                        <span class="meta-label">Storage Path on Disk</span>
-                        <span class="meta-value" style="font-size: 0.75rem; color: var(--text-muted); word-break: break-all;">
-                            @Media.RelativeStoragePath
-                        </span>
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Authentic Creation Date</MudText>
+                            <MudText Typo="Typo.body2">@FormatDate(Media.CreationDateUtc)</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Uploaded Date</MudText>
+                            <MudText Typo="Typo.body2">@FormatDate(Media.UploadedDateUtc)</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Owner Account</MudText>
+                            <MudText Typo="Typo.body2">@Media.UserEmail</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Source Device</MudText>
+                            <MudText Typo="Typo.body2">@(Media.Device?.DeviceName ?? Media.DeviceId)</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Storage Path on Disk</MudText>
+                            <MudText Typo="Typo.caption" Style="font-family: monospace; word-break: break-all; opacity: 0.8;">
+                                @Media.RelativeStoragePath
+                            </MudText>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="modal-footer">
-                <a href="@($"/media/stream/{Media.Id}")" target="_blank" class="btn-secondary">
-                    <span>↗ Open Raw</span>
-                </a>
-                <a href="@($"/media/download/{Media.Id}")" download="@Media.FileName" class="btn-primary">
-                    <span>⬇ Download Full Resolution</span>
-                </a>
+            <!-- Modal Footer Actions -->
+            <div class="d-flex justify-end gap-2 pa-4 border-t">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Secondary"
+                           Href="@($"/media/stream/{Media.Id}")"
+                           Target="_blank"
+                           StartIcon="@Icons.Material.Filled.OpenInNew">
+                    Open Raw
+                </MudButton>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Href="@($"/media/download/{Media.Id}")"
+                           download="@Media.FileName"
+                           StartIcon="@Icons.Material.Filled.Download">
+                    Download Full Resolution
+                </MudButton>
             </div>
-        </div>
+        </MudPaper>
     </div>
 }
 
@@ -128,13 +145,13 @@
         }
     }
 
-    private string FormatDate(long unixMs)
+    private static string FormatDate(long unixMs)
     {
         if (unixMs <= 0) return "Unknown";
         return DateTimeOffset.FromUnixTimeMilliseconds(unixMs).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
     }
 
-    private string FormatDuration(long ms)
+    private static string FormatDuration(long ms)
     {
         var ts = TimeSpan.FromMilliseconds(ms);
         return ts.Hours > 0 ? ts.ToString(@"hh\:mm\:ss") : ts.ToString(@"mm\:ss");
