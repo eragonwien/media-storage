@@ -1,6 +1,6 @@
-# 01 - Media Storage & Background Sync: Master Architecture & Implementation Plan
+﻿# 01 - Media Storage & Background Sync: Master Architecture & Implementation Plan
 
-> **Project Goal**: Build a lightweight, resilient, self-hosted media storage system consisting of a **Kotlin/Jetpack Compose Android app**, a **.NET 10 Minimal API + gRPC backend**, and a **.NET Blazor management web app**. The system enables Android users to log in securely with **Google Authentication**, pick folders to execute background delta syncs with real-time percentage notifications, deduplicate media on-device prior to upload, organize backend storage systematically **grouped by user at the root** and partitioned by date/hash (ensuring full data recoverability if the database is lost), and browse media ordered chronologically by original creation date with seamless cross-device continuity.
+> **Project Goal**: Build a lightweight, resilient, self-hosted media storage system consisting of a **Kotlin/Jetpack Compose Android app**, a **.NET 10 Minimal API + gRPC backend**, and a **.NET Blazor management web app**. The system enables Android users to log in securely with **Google Authentication**, pick folders to execute background delta syncs with real-time percentage notifications, deduplicate media on-device prior to upload, organize backend storage systematically **grouped by user at the root** and partitioned by date/hash, and browse media ordered chronologically by original creation date with seamless cross-device continuity.
 
 ---
 
@@ -59,9 +59,8 @@ flowchart TD
    * Users sign in using **Google Authentication** (Android Credential Manager on mobile; Google OAuth on Blazor Web).
    * User identity is rooted in their unique verified Google email address (`email` claim) and subject ID (`sub`).
    * **Phone Replacement Guarantee**: If a user switches phones, signing into the Google account restores instant access to their entire historical media library directly from the backend.
-2. **Disaster-Proof, User-Grouped Storage Architecture**:
+2. **User-Grouped Storage Architecture**:
    * Media files are stored grouped by user at the root folder: `/var/data/mediastorage/users/{user_email}/media/{YYYY}/{MM}/{hash_prefix_2}/{file_hash}.{ext}`.
-   * **Zero DB Dependency for Disaster Recovery**: If the SQLite database is corrupted or lost, a simple re-indexing script can walk the directory structure and fully reconstruct the user ownership and media timeline purely from the folder paths and embedded EXIF/metadata.
    * **No Flat Folders**: Beneath each user root, files are partitioned by Year, Month, and Hash Prefix to prevent Linux filesystem inode and `readdir` performance degradation on 50,000+ files.
 3. **Low Backend Overhead with On-Device Hashing**:
    * Deduplication hashing is executed entirely on-device using ultra-fast **xxHash64** or **BLAKE3** (~5–10 GB/s on mobile CPU).
@@ -85,8 +84,7 @@ media-storage/
 ├── plans/
 │   └── 01-media-sync-and-storage-master-plan.md
 ├── scripts/
-│   ├── setup-systemd-service.sh      # Linux systemd unit configuration (Velopack-compatible)
-│   └── rebuild-db-from-storage.sh    # Disaster recovery: reconstruct DB from disk
+│   └── setup-systemd-service.sh      # Linux systemd unit configuration (Velopack-compatible)
 ├── src/
 │   ├── backend/
 │   │   ├── MediaStorage.sln
@@ -327,10 +325,10 @@ message MediaDetailsResponse {
 
 ---
 
-## 4. User-Grouped Backend Storage & Disaster Recovery Architecture
+## 4. User-Grouped Backend Storage Architecture
 
 ### 4.1 Storage Layout (Grouped by User at Root)
-To guarantee that user media is identifiable even if the database is wiped, the root folder explicitly partitions by the user's verified email:
+The root storage folder explicitly partitions by the user's verified email:
 
 ```text
 /var/data/mediastorage/
@@ -365,9 +363,6 @@ To guarantee that user media is identifiable even if the database is wiped, the 
 **Key Architectural Rules:**
 1. **User Segregation**: Each user's media lives in a dedicated folder named by their sanitized email (`alice.doe@gmail.com`).
 2. **Deterministic Sub-Partitioning**: Inside the user directory, files are organized as `media/{YYYY}/{MM}/{hash_prefix_2}/{file_hash}.{ext}`.
-3. **Disaster Recovery (DB Loss Scenario)**:
-   * If `mediastorage.db` is destroyed, the server administrator can run `scripts/rebuild-db-from-storage.sh`.
-   * The script scans `/var/data/mediastorage/users/*`, reads the email from the directory name, reads the original capture date from EXIF tags or the folder year/month, calculates the hash, and regenerates the SQLite database with 100% integrity.
 
 ---
 
@@ -395,7 +390,7 @@ CREATE TABLE Devices (
 CREATE TABLE MediaFiles (
     Id TEXT PRIMARY KEY,                       -- UUID
     UserId TEXT NOT NULL,                      -- Google 'sub' claim
-    UserEmail TEXT NOT NULL,                   -- Redundant for fast query and disaster recovery matching
+    UserEmail TEXT NOT NULL,                   -- Redundant for fast user-level queries
     ContentHash TEXT NOT NULL,                 -- xxHash64 / BLAKE3
     FileName TEXT NOT NULL,                    -- "IMG_20261115_120000.jpg"
     MimeType TEXT NOT NULL,                    -- "image/jpeg", "video/mp4"
@@ -887,7 +882,6 @@ flowchart LR
 * [x] Integrate interactive Blazor Web UI and Google OAuth into unified `MediaStorage.Api` service.
 * [x] User Dashboard: Total space, per-user storage distribution.
 * [x] User Media Explorer: Browse media by user with creation date sorting.
-* [x] Disaster Recovery Status: Verify files on disk against database records.
 
 ### Phase 7: Velopack Packaging, GitHub Releases & Deployment Automation
 * [x] Add `Velopack` NuGet package to `MediaStorage.Api.csproj`.
@@ -895,7 +889,6 @@ flowchart LR
 * [x] Implement `IVelopackUpdateService` with GitHub Releases source (`GithubUpdateSource`) and update check/apply endpoints.
 * [x] Create `.github/workflows/release-backend.yml` GitHub Actions matrix workflow (`linux-arm64`, `linux-x64`, `win-x64`) with `vpk pack` and `vpk upload github`.
 * [x] Create `scripts/setup-systemd-service.sh` configured with `Restart=always` for zero-downtime Velopack updates.
-* [x] Implement `scripts/rebuild-db-from-storage.sh`.
 
 ---
 
@@ -906,7 +899,6 @@ flowchart LR
 | **Google Authentication** | Send gRPC request without token or with expired token | Backend returns `StatusCode.Unauthenticated`; Android automatically prompts token refresh or sign-in. |
 | **User Segregation on Disk** | Upload media for `alice@gmail.com` and `bob@gmail.com` | Backend creates `/users/alice@gmail.com/media/...` and `/users/bob@gmail.com/media/...`. Files are physically segregated. |
 | **Velopack Auto-Update** | Trigger update check against GitHub Releases; download delta and apply | Process gracefully applies delta update, restarts via systemd, and boots with new release version without data loss. |
-| **Disaster Recovery (DB Loss)** | Delete `mediastorage.db` and run rebuild script | Script scans `/users/*`, identifies user from directory name, extracts EXIF creation date, and restores DB with 100% integrity. |
 | **Phone Switch Continuity** | Log in on a second Android device with the same Google account | Gallery immediately displays all previously uploaded media sorted by creation date without transferring files between devices. |
 | **Deduplication** | Run sync on folder with 1,000 photos; immediately press sync again | First sync uploads 1,000 files; second sync verifies hashes and uploads 0 files within seconds. |
 | **Low-Spec Server** | Upload 4GB of 4K video while monitoring server RAM and CPU | Direct stream-to-disk keeps server RAM < 100MB; no out-of-memory errors on low-spec device. |
