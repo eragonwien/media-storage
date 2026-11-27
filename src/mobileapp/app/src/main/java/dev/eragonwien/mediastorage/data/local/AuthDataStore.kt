@@ -1,4 +1,4 @@
-package dev.eragonwien.mediastorage.data.local
+﻿package dev.eragonwien.mediastorage.data.local
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -27,9 +27,9 @@ data class AuthProfile(
 }
 
 data class ServerConnectionConfig(
-    val host: String = "192.168.1.120",
-    val port: Int = 5000,
-    val useTls: Boolean = false
+    val host: String = "192.168.0.102",
+    val port: Int = 5001,
+    val useTls: Boolean = true
 )
 
 class AuthDataStore(private val context: Context) {

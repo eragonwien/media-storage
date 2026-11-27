@@ -1,4 +1,4 @@
-package dev.eragonwien.mediastorage.discovery
+﻿package dev.eragonwien.mediastorage.discovery
 
 import android.content.Context
 import android.net.nsd.NsdManager
@@ -159,7 +159,10 @@ class NetworkDiscoveryManager(
         try {
             val startTime = System.currentTimeMillis()
             val channelBuilder = if (useTls) {
-                OkHttpChannelBuilder.forAddress(host, port).useTransportSecurity()
+                val (socketFactory, _) = dev.eragonwien.mediastorage.data.remote.SslContextHelper.getSslSocketFactory(context)
+                OkHttpChannelBuilder.forAddress(host, port)
+                    .useTransportSecurity()
+                    .sslSocketFactory(socketFactory)
             } else {
                 OkHttpChannelBuilder.forAddress(host, port).usePlaintext()
             }

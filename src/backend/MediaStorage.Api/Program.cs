@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Velopack;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -31,6 +31,26 @@ for (int i = 0; i < args.Length - 1; i++)
 {
     if (args[i] == "--storage") builder.Configuration["Storage:BasePath"] = args[i + 1];
     if (args[i] == "--db") builder.Configuration["Storage:DatabasePath"] = args[i + 1];
+}
+
+// Resolve relative Kestrel certificate path across execution directories if configured
+var configuredCertPath = builder.Configuration["Kestrel:Endpoints:Https:Certificate:Path"];
+if (!string.IsNullOrEmpty(configuredCertPath) && !Path.IsPathRooted(configuredCertPath))
+{
+    var candidates = new[]
+    {
+        Path.Combine(AppContext.BaseDirectory, configuredCertPath),
+        Path.Combine(Directory.GetCurrentDirectory(), configuredCertPath),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", "..", configuredCertPath)
+    };
+    foreach (var c in candidates)
+    {
+        if (File.Exists(c))
+        {
+            builder.Configuration["Kestrel:Endpoints:Https:Certificate:Path"] = Path.GetFullPath(c);
+            break;
+        }
+    }
 }
 
 // Early check: CLI Service & Process Management (install, uninstall, start, stop, status, autostart, help)

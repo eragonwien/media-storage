@@ -1,5 +1,6 @@
-package dev.eragonwien.mediastorage.data.remote
+﻿package dev.eragonwien.mediastorage.data.remote
 
+import android.content.Context
 import dev.eragonwien.mediastorage.data.local.AuthDataStore
 import dev.eragonwien.mediastorage.data.local.ServerConnectionConfig
 import dev.eragonwien.mediastorage.proto.DiscoveryServiceGrpc
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
 class GrpcClientProvider(
+    private val context: Context,
     private val authDataStore: AuthDataStore,
     private val tokenProvider: suspend () -> String?
 ) {
@@ -32,8 +34,10 @@ class GrpcClientProvider(
         existing?.shutdown()
 
         val builder = if (config.useTls) {
+            val (socketFactory, _) = SslContextHelper.getSslSocketFactory(context)
             OkHttpChannelBuilder.forAddress(config.host, config.port)
                 .useTransportSecurity()
+                .sslSocketFactory(socketFactory)
         } else {
             OkHttpChannelBuilder.forAddress(config.host, config.port)
                 .usePlaintext()

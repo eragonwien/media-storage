@@ -1,4 +1,4 @@
-package dev.eragonwien.mediastorage
+﻿package dev.eragonwien.mediastorage
 
 import android.app.Application
 import coil.Coil
@@ -48,6 +48,7 @@ class MediaStorageApp : Application() {
         )
 
         grpcClientProvider = GrpcClientProvider(
+            context = this,
             authDataStore = authDataStore,
             tokenProvider = { authManager.getActiveToken() }
         )
