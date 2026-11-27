@@ -1,4 +1,4 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject IAdminService AdminService
 @inject NavigationManager Navigation
 
@@ -29,25 +29,25 @@
                            OnClick="@ToggleTheme" />
         </MudTooltip>
 
-        <AuthorizeView>
+        <AuthorizeView Context="authContext">
             <Authorized>
                 <MudMenu Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="ml-2">
-                    <ActivatorContent>
+                    <ActivatorContent Context="menuContext">
                         <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="cursor-pointer px-2">
                             <AvatarContent>
                                 <MudAvatar Color="Color.Primary" Size="Size.Small">
-                                    @GetInitials(context.User.Identity?.Name ?? "U")
+                                    @GetInitials(authContext.User.Identity?.Name ?? "U")
                                 </MudAvatar>
                             </AvatarContent>
                             <ChildContent>
-                                <MudText Typo="Typo.body2" Class="font-weight-medium">@(context.User.Identity?.Name ?? "User")</MudText>
+                                <MudText Typo="Typo.body2" Class="font-weight-medium">@(authContext.User.Identity?.Name ?? "User")</MudText>
                             </ChildContent>
                         </MudChip>
                     </ActivatorContent>
                     <ChildContent>
                         <div class="px-4 py-3">
-                            <MudText Typo="Typo.subtitle2" Class="font-weight-bold">@(context.User.Identity?.Name ?? "User")</MudText>
-                            @if (AdminService.IsAdmin(context.User))
+                            <MudText Typo="Typo.subtitle2" Class="font-weight-bold">@(authContext.User.Identity?.Name ?? "User")</MudText>
+                            @if (AdminService.IsAdmin(authContext.User))
                             {
                                 <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Filled" Class="mt-1">
                                     Administrator
