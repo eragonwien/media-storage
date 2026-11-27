@@ -1,4 +1,4 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject IAdminService AdminService
 @inject NavigationManager Navigation
 
@@ -73,8 +73,10 @@
         <NavMenu />
     </MudDrawer>
 
-    <MudMainContent Class="pa-6">
-        @Body
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.False" Class="pa-6">
+            @Body
+        </MudContainer>
     </MudMainContent>
 </MudLayout>
 
