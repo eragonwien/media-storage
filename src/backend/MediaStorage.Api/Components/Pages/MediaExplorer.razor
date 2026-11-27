@@ -1,4 +1,4 @@
-@page "/explorer"
+﻿@page "/explorer"
 @attribute [Authorize]
 @inject IAdminService AdminService
 @inject AuthenticationStateProvider AuthStateProvider
@@ -129,7 +129,7 @@ else
                                 }
                             </div>
                             <MudCardContent Class="pa-2">
-                                <MudText Typo="Typo.caption" Class="font-weight-medium text-truncate d-block" Title="@media.FileName">
+                                <MudText Typo="Typo.caption" Class="font-weight-medium text-truncate d-block" title="@media.FileName">
                                     @media.FileName
                                 </MudText>
                                 <MudText Typo="Typo.caption" Color="Color.Secondary" Style="font-size: 0.7rem;">
