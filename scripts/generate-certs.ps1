@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Generates local Certificate Authority (CA) and server certificate with IP SAN for 192.168.0.102.
 #>

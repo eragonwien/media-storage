@@ -1,4 +1,4 @@
-﻿package dev.eragonwien.mediastorage
+package dev.eragonwien.mediastorage
 
 import android.app.Application
 import coil.Coil

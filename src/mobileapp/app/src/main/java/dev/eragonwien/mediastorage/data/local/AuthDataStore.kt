@@ -1,4 +1,4 @@
-﻿package dev.eragonwien.mediastorage.data.local
+package dev.eragonwien.mediastorage.data.local
 
 import android.content.Context
 import androidx.datastore.core.DataStore

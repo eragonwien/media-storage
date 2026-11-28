@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Generates local Certificate Authority (CA) and server certificate with IP SAN for 192.168.0.102.
 set -e
 

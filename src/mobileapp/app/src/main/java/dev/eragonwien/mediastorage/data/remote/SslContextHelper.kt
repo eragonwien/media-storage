@@ -1,4 +1,4 @@
-﻿package dev.eragonwien.mediastorage.data.remote
+package dev.eragonwien.mediastorage.data.remote
 
 import android.content.Context
 import dev.eragonwien.mediastorage.R

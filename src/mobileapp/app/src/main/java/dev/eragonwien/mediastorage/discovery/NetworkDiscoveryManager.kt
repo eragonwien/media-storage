@@ -1,4 +1,4 @@
-﻿package dev.eragonwien.mediastorage.discovery
+package dev.eragonwien.mediastorage.discovery
 
 import android.content.Context
 import android.net.nsd.NsdManager
