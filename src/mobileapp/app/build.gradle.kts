@@ -86,7 +86,7 @@ dependencies {
 
     // Google Identity & Credential Manager
     implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play-services)
+    implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.identity.googleid)
 
     // Room Database
