@@ -20,9 +20,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="certs\**">
+    <Content Include="..\..\..\certs\ca.crt" Link="certs\ca.crt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\..\certs\server.pfx" Link="certs\server.pfx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
   <PropertyGroup>

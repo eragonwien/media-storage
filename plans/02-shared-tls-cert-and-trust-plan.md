@@ -25,9 +25,9 @@ Commit `499177a` introduced initial local CA and TLS scaffolding across the repo
 
 ### Phase 1: Single Shared Certificate Source & Backend Packaging
 **Goal**: Eliminate duplicate certificate copies and ensure the backend build/release pipeline packages the single shared certificate reliably.
-- [ ] Designate one canonical directory (e.g., `certs/` at the repository root) as the single source of truth for the shared certificate (`ca.crt` and `server.pfx`).
-- [ ] Update `src/backend/MediaStorage.Api/MediaStorage.Api.csproj` to include/copy the shared certificate files from the canonical source into the build/publish output (`certs/`), and remove redundant tracked copies in `src/backend/MediaStorage.Api/certs/` if superseded.
-- [ ] Verify `.github/workflows/release-backend.yml` (`dotnet publish` + `vpk pack`) includes the shared certificate in the Velopack release payload for `linux-arm64`, `linux-x64`, and `win-x64`.
+- [x] Designate one canonical directory (e.g., `certs/` at the repository root) as the single source of truth for the shared certificate (`ca.crt` and `server.pfx`).
+- [x] Update `src/backend/MediaStorage.Api/MediaStorage.Api.csproj` to include/copy the shared certificate files from the canonical source into the build/publish output (`certs/`), and remove redundant tracked copies in `src/backend/MediaStorage.Api/certs/` if superseded.
+- [x] Verify `.github/workflows/release-backend.yml` (`dotnet publish` + `vpk pack`) includes the shared certificate in the Velopack release payload for `linux-arm64`, `linux-x64`, and `win-x64`.
 
 ### Phase 2: Backend Deployment-Time Certificate Installation & Kestrel HTTPS
 **Goal**: Automatically install and trust the shared certificate on the backend host during deployment and ensure Kestrel serves HTTPS cleanly.
