@@ -48,7 +48,21 @@ Commit `499177a` introduced initial local CA and TLS scaffolding across the repo
 
 ### Phase 4: Verification & Cleanup
 **Goal**: Validate the end-to-end HTTPS flow and clean up any leftover artifacts.
-- [ ] Remove any redundant/legacy cert files or unused plaintext fallbacks that are no longer needed.
-- [ ] Add a concise deployment & verification checklist covering:
+- [x] Remove any redundant/legacy cert files or unused plaintext fallbacks that are no longer needed.
+- [x] Add a concise deployment & verification checklist covering:
   - Backend deployment (`install` / `setup-systemd-service.sh`) installing the cert and serving HTTPS on port `5001`.
   - Mobile app connecting over HTTPS/gRPC to the backend using the shared cert.
+
+---
+
+## 4. Deployment & Verification Checklist
+
+1. **Backend Build & Publish**:
+   - Confirm `certs/ca.crt` and `certs/server.pfx` are copied into `certs/` in the build/publish output (`MediaStorage.Api.csproj`).
+2. **Backend Deployment (Linux systemd)**:
+   - Run `sudo ./MediaStorage.Api install` (or `sudo ./scripts/setup-systemd-service.sh`).
+   - Verify `/usr/local/share/ca-certificates/mediastorage-ca.crt` (or `/etc/pki/ca-trust/source/anchors/mediastorage-ca.crt`) is installed and `certs/server.pfx` has `640` permissions owned by `mediastorage`.
+   - Start the service (`sudo systemctl start mediastorage`) and run `./MediaStorage.Api status` to confirm `https://localhost:5001/health` responds with HTTP 200.
+3. **Mobile App HTTPS / gRPC Verification**:
+   - Build the Android app; confirm Gradle `syncSharedCert` populates `generated/sharedCertRes/raw/ca.crt` from `certs/ca.crt`.
+   - Launch the app with TLS enabled (`useTls = true`, port `5001`) against the backend LAN IP and verify **Test Connection** / sync succeeds over HTTPS without installing any user/self-signed certificate on the device.
