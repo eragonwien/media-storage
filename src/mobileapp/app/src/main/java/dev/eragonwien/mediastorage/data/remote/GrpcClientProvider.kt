@@ -38,6 +38,7 @@ class GrpcClientProvider(
             OkHttpChannelBuilder.forAddress(config.host, config.port)
                 .useTransportSecurity()
                 .sslSocketFactory(socketFactory)
+                .hostnameVerifier(SslContextHelper.getHostnameVerifier(context))
         } else {
             OkHttpChannelBuilder.forAddress(config.host, config.port)
                 .usePlaintext()

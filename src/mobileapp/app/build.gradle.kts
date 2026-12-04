@@ -45,6 +45,16 @@ android {
             excludes += "META-INF/io.netty.versions.properties"
         }
     }
+    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/sharedCertRes"))
+}
+
+val syncSharedCert by tasks.registering(Copy::class) {
+    from(rootProject.layout.projectDirectory.file("../../certs/ca.crt"))
+    into(layout.buildDirectory.dir("generated/sharedCertRes/raw"))
+}
+
+tasks.named("preBuild") {
+    dependsOn(syncSharedCert)
 }
 
 protobuf {

@@ -40,11 +40,11 @@ Commit `499177a` introduced initial local CA and TLS scaffolding across the repo
 
 ### Phase 3: Mobile App Shared Certificate Trust Configuration
 **Goal**: Configure `src/mobileapp` to consume the single shared certificate and trust it for all HTTPS and gRPC-over-TLS connections.
-- [ ] Configure `src/mobileapp/app/build.gradle.kts` (or Gradle resource/copy task) to pull the shared certificate directly from the canonical `certs/` source into generated/raw resources so the mobile app never drifts from the backend cert.
-- [ ] Review and update `SslContextHelper.kt` and `GrpcClientProvider.kt` to ensure:
+- [x] Configure `src/mobileapp/app/build.gradle.kts` (or Gradle resource/copy task) to pull the shared certificate directly from the canonical `certs/` source into generated/raw resources so the mobile app never drifts from the backend cert.
+- [x] Review and update `SslContextHelper.kt` and `GrpcClientProvider.kt` to ensure:
   - TLS trusts **this specific shared certificate** (pinning / dedicated `X509TrustManager` scoped to the shared cert).
   - Connections to LAN-discovered backend IPs/hostnames succeed without requiring users to generate or install custom certificates on the device.
-- [ ] Review and update `network_security_config.xml` so HTTPS traffic (e.g., Coil/HTTP endpoints if used) trusts the shared certificate cleanly without hardcoded stale IPs.
+- [x] Review and update `network_security_config.xml` so HTTPS traffic (e.g., Coil/HTTP endpoints if used) trusts the shared certificate cleanly without hardcoded stale IPs.
 
 ### Phase 4: Verification & Cleanup
 **Goal**: Validate the end-to-end HTTPS flow and clean up any leftover artifacts.
