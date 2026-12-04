@@ -31,12 +31,12 @@ Commit `499177a` introduced initial local CA and TLS scaffolding across the repo
 
 ### Phase 2: Backend Deployment-Time Certificate Installation & Kestrel HTTPS
 **Goal**: Automatically install and trust the shared certificate on the backend host during deployment and ensure Kestrel serves HTTPS cleanly.
-- [ ] Update `CliServiceManager.cs` (`HandleInstallAsync`) to:
+- [x] Update `CliServiceManager.cs` (`HandleInstallAsync`) to:
   - Install the shared `ca.crt` into the host OS trusted root store on Linux (`/usr/local/share/ca-certificates/mediastorage-ca.crt` + `update-ca-certificates`).
   - Ensure the deployed `server.pfx` / `certs/` directory has the correct ownership (`mediastorage:mediastorage`) and restrictive file permissions (`chmod 640` / `600`).
-- [ ] Update `CliServiceManager.cs` (`HandleUninstallAsync`) to remove the installed CA certificate from `/usr/local/share/ca-certificates/` and refresh the trust store (`update-ca-certificates --fresh` or `update-ca-certificates`).
-- [ ] Update `scripts/setup-systemd-service.sh` so both the delegated CLI path (`$API_BIN install`) and the fallback shell path install the certificate and set permissions consistently.
-- [ ] Update `CliServiceManager.cs` (`HandleStatusAsync`) and `Program.cs` certificate path resolution so HTTPS (`https://localhost:5001` / configured Kestrel endpoint) is used and verified cleanly in service mode.
+- [x] Update `CliServiceManager.cs` (`HandleUninstallAsync`) to remove the installed CA certificate from `/usr/local/share/ca-certificates/` and refresh the trust store (`update-ca-certificates --fresh` or `update-ca-certificates`).
+- [x] Update `scripts/setup-systemd-service.sh` so both the delegated CLI path (`$API_BIN install`) and the fallback shell path install the certificate and set permissions consistently.
+- [x] Update `CliServiceManager.cs` (`HandleStatusAsync`) and `Program.cs` certificate path resolution so HTTPS (`https://localhost:5001` / configured Kestrel endpoint) is used and verified cleanly in service mode.
 
 ### Phase 3: Mobile App Shared Certificate Trust Configuration
 **Goal**: Configure `src/mobileapp` to consume the single shared certificate and trust it for all HTTPS and gRPC-over-TLS connections.

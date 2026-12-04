@@ -28,6 +28,24 @@ else
     mkdir -p "$DATA_DIR/db"
     chown -R "$USER_NAME":"$USER_NAME" "$INSTALL_DIR" "$DATA_DIR"
 
+    if [ -d "${INSTALL_DIR}/certs" ]; then
+        chmod 750 "${INSTALL_DIR}/certs"
+        [ -f "${INSTALL_DIR}/certs/server.pfx" ] && chmod 640 "${INSTALL_DIR}/certs/server.pfx"
+    fi
+
+    # Install shared CA certificate into host OS trust store
+    if [ -f "${INSTALL_DIR}/certs/ca.crt" ]; then
+        if [ -d "/usr/local/share/ca-certificates" ]; then
+            cp "${INSTALL_DIR}/certs/ca.crt" /usr/local/share/ca-certificates/mediastorage-ca.crt
+            chmod 644 /usr/local/share/ca-certificates/mediastorage-ca.crt
+            update-ca-certificates
+        elif [ -d "/etc/pki/ca-trust/source/anchors" ]; then
+            cp "${INSTALL_DIR}/certs/ca.crt" /etc/pki/ca-trust/source/anchors/mediastorage-ca.crt
+            chmod 644 /etc/pki/ca-trust/source/anchors/mediastorage-ca.crt
+            update-ca-trust
+        fi
+    fi
+
     # Write systemd unit file
     cat <<EOF > "$SERVICE_FILE"
 [Unit]

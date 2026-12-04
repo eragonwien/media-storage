@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Net.Security;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace MediaStorage.Api.Common.System;
@@ -170,6 +172,9 @@ public static class CliServiceManager
                 RunCommand("chown", $"-R {user}:{user} \"{storagePath}\"");
                 if (!string.IsNullOrEmpty(dbDir)) RunCommand("chown", $"-R {user}:{user} \"{dbDir}\"");
             }
+
+            SecureDeployedCertificates(workingDir);
+            InstallTrustedCaCertificate(workingDir);
         }
         catch (Exception ex)
         {
@@ -336,13 +341,18 @@ public static class CliServiceManager
 
         // Test Health Endpoint
         Console.WriteLine("\nService API & Web UI Probe:");
-        var port = configuration["ASPNETCORE_URLS"] ?? "http://localhost:5000";
-        var baseUri = port.Split(';').FirstOrDefault() ?? "http://localhost:5000";
+        var httpsUrl = configuration["Kestrel:Endpoints:Https:Url"];
+        var httpUrl = configuration["ASPNETCORE_URLS"] ?? configuration["Kestrel:Endpoints:Http:Url"] ?? "http://localhost:5000";
+        var rawUri = !string.IsNullOrWhiteSpace(httpsUrl)
+            ? httpsUrl
+            : (httpUrl.Split(';').FirstOrDefault() ?? "http://localhost:5000");
+        var baseUri = rawUri.Replace("://0.0.0.0:", "://localhost:").Replace("://*:", "://localhost:").Replace("://+:", "://localhost:");
         var healthUri = $"{baseUri.TrimEnd('/')}/health";
 
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            using var handler = CreateHealthCheckHandler();
+            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(3) };
             var response = await http.GetAsync(healthUri);
             if (response.IsSuccessStatusCode)
             {
@@ -482,6 +492,8 @@ public static class CliServiceManager
         RunCommand("systemctl", "daemon-reload");
         RunCommand("systemctl", "reset-failed");
 
+        UninstallTrustedCaCertificate();
+
         if (purgeData)
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
@@ -601,5 +613,143 @@ public static class CliServiceManager
         {
             return (-1, string.Empty, ex.Message);
         }
+    }
+
+    private static string? ResolveCertFilePath(string? workingDir, string fileName)
+    {
+        var baseCandidates = new[]
+        {
+            workingDir,
+            AppContext.BaseDirectory,
+            Directory.GetCurrentDirectory()
+        };
+
+        foreach (var dir in baseCandidates)
+        {
+            if (string.IsNullOrWhiteSpace(dir)) continue;
+            var path = Path.Combine(dir, "certs", fileName);
+            if (File.Exists(path)) return Path.GetFullPath(path);
+        }
+
+        return null;
+    }
+
+    private static void SecureDeployedCertificates(string workingDir)
+    {
+        var certsDir = Path.Combine(workingDir, "certs");
+        if (!Directory.Exists(certsDir)) return;
+
+        RunCommand("chmod", $"750 \"{certsDir}\"");
+        var pfxPath = Path.Combine(certsDir, "server.pfx");
+        if (File.Exists(pfxPath))
+        {
+            RunCommand("chmod", $"640 \"{pfxPath}\"");
+        }
+    }
+
+    private static void InstallTrustedCaCertificate(string workingDir)
+    {
+        var caSource = ResolveCertFilePath(workingDir, "ca.crt");
+        if (string.IsNullOrEmpty(caSource))
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("Warning: Shared CA certificate (certs/ca.crt) not found; skipping OS trust store installation.");
+            Console.ResetColor();
+            return;
+        }
+
+        const string debianDir = "/usr/local/share/ca-certificates";
+        const string rhelDir = "/etc/pki/ca-trust/source/anchors";
+
+        string targetPath;
+        string updateCmd;
+
+        if (Directory.Exists(debianDir))
+        {
+            targetPath = Path.Combine(debianDir, "mediastorage-ca.crt");
+            updateCmd = "update-ca-certificates";
+        }
+        else if (Directory.Exists(rhelDir))
+        {
+            targetPath = Path.Combine(rhelDir, "mediastorage-ca.crt");
+            updateCmd = "update-ca-trust";
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("Warning: Unsupported Linux CA trust directory; skipping OS trust store installation.");
+            Console.ResetColor();
+            return;
+        }
+
+        File.Copy(caSource, targetPath, overwrite: true);
+        RunCommand("chmod", $"644 \"{targetPath}\"");
+        var (code, _, err) = RunCommand(updateCmd, string.Empty);
+        if (code == 0)
+        {
+            Console.WriteLine($"Installed trusted CA certificate: {targetPath}");
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine($"Warning: Copied CA certificate to {targetPath}, but '{updateCmd}' failed: {err}");
+            Console.ResetColor();
+        }
+    }
+
+    private static void UninstallTrustedCaCertificate()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+
+        var targets = new (string Path, string UpdateCmd)[]
+        {
+            ("/usr/local/share/ca-certificates/mediastorage-ca.crt", "update-ca-certificates"),
+            ("/etc/pki/ca-trust/source/anchors/mediastorage-ca.crt", "update-ca-trust")
+        };
+
+        foreach (var (path, updateCmd) in targets)
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                File.Delete(path);
+                RunCommand(updateCmd, string.Empty);
+                Console.WriteLine($"Removed trusted CA certificate: {path}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Warning removing CA certificate {path}: {ex.Message}");
+            }
+        }
+    }
+
+    private static HttpClientHandler CreateHealthCheckHandler()
+    {
+        var handler = new HttpClientHandler();
+        var caPath = ResolveCertFilePath(null, "ca.crt");
+        if (string.IsNullOrEmpty(caPath)) return handler;
+
+        handler.ServerCertificateCustomValidationCallback = (_, cert, _, sslPolicyErrors) =>
+        {
+            if (sslPolicyErrors == SslPolicyErrors.None) return true;
+            if (cert is null) return false;
+
+            try
+            {
+                using var caCert = X509CertificateLoader.LoadCertificateFromFile(caPath);
+                using var serverCert = new X509Certificate2(cert);
+                using var chain = new X509Chain();
+                chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+                chain.ChainPolicy.CustomTrustStore.Add(caCert);
+                chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+                return chain.Build(serverCert);
+            }
+            catch
+            {
+                return false;
+            }
+        };
+
+        return handler;
     }
 }
