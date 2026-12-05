@@ -153,7 +153,20 @@ curl --cacert /path/to/ca.crt https://192.168.0.120:5001/health
 curl -k https://<SERVER_IP>:5001/health
 ```
 
-If the connection times out, ensure ports `5000` and `5001` are open in your firewall (e.g. `sudo ufw allow 5000,5001/tcp`).
+If the connection times out (while `localhost:5000` works on the server), your firewall is likely blocking incoming traffic on ports `5000` and `5001`. On the Linux server, verify the listening sockets and open both ports:
+
+```bash
+# 1. Confirm Kestrel is listening on 0.0.0.0:5000 and 0.0.0.0:5001
+ss -tlnp | grep -E '5000|5001'
+
+# 2. Check and allow ports with ufw
+sudo ufw status
+sudo ufw allow 5000,5001/tcp
+
+# Or, if ufw is not installed/active, inspect nftables or iptables:
+sudo nft list ruleset
+# sudo iptables -L -n
+```
 
 ---
 
