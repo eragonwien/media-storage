@@ -72,11 +72,11 @@ The installer will:
 
 | Command | Description |
 |---|---|
-| `sudo ./MediaStorage.Api start` | Starts the background systemd service (`systemctl start mediastorage`) |
-| `sudo ./MediaStorage.Api stop` | Gracefully stops the service (`systemctl stop mediastorage`) |
-| `./MediaStorage.Api status` | Displays systemd service state, recent logs, and probes the local HTTP/gRPC health check |
-| `sudo ./MediaStorage.Api update` | Downloads the latest GitHub release, updates binaries in-place, and restarts the service |
-| `./MediaStorage.Api check-update` | Checks for a newer release via Velopack (when running in packaged/installed mode) |
+| `sudo mediastorage start` | Starts the background systemd service (`systemctl start mediastorage`) |
+| `sudo mediastorage stop` | Gracefully stops the service (`systemctl stop mediastorage`) |
+| `mediastorage status` | Displays systemd service state, recent logs, and probes the local HTTP/gRPC health check |
+| `sudo mediastorage update` | Downloads the latest GitHub release, updates binaries in-place, and restarts the service |
+| `mediastorage check-update` | Checks for a newer release via Velopack (when running in packaged/installed mode) |
 
 ### 5. Autostart Configuration
 
@@ -84,10 +84,10 @@ Configure whether the service automatically launches when the host boots up:
 
 ```bash
 # Enable autostart on system boot
-sudo ./MediaStorage.Api autostart on
+sudo mediastorage autostart on
 
 # Disable autostart on system boot
-sudo ./MediaStorage.Api autostart off
+sudo mediastorage autostart off
 ```
 
 ### 6. Updating the Service
@@ -95,8 +95,7 @@ sudo ./MediaStorage.Api autostart off
 To update an existing Linux installation to the latest GitHub release and automatically restart the systemd service:
 
 ```bash
-cd /opt/mediastorage/current
-sudo ./MediaStorage.Api update
+sudo mediastorage update
 ```
 
 The updater checks the latest release feed for your architecture (`linux-x64` or `linux-arm64`), downloads and extracts the new AppImage, stops the service, replaces the binaries while preserving your media files, database, and systemd unit, and restarts the service.
@@ -111,10 +110,10 @@ To remove the service registration from systemd:
 
 ```bash
 # Uninstalls service, preserving media files and SQLite database
-sudo ./MediaStorage.Api uninstall
+sudo mediastorage uninstall
 
 # Uninstalls service AND purges all stored media files and the database
-sudo ./MediaStorage.Api uninstall --purge
+sudo mediastorage uninstall --purge
 ```
 
 ### 8. Verify Deployment & Ports
@@ -125,7 +124,7 @@ By default (`appsettings.json`), Kestrel listens on:
 
 ```bash
 # Check service status and health probe
-/opt/mediastorage/current/MediaStorage.Api status
+mediastorage status
 
 # Or query the HTTP health endpoint directly
 curl http://localhost:5000/health
@@ -133,6 +132,28 @@ curl http://localhost:5000/health
 # Follow live systemd logs
 sudo journalctl -u mediastorage -f
 ```
+
+### 9. Verify from Another PC / Client on the Network
+
+The bundled TLS certificate (`certs/server.pfx`) is issued for a fixed IP SAN of `192.168.0.102` (along with `127.0.0.1` and `localhost`; see [`scripts/generate-certs.sh`](scripts/generate-certs.sh)).
+
+- **If your server IP is `192.168.0.102`**, both HTTP and HTTPS match the certificate out of the box.
+- **If your server has a different LAN IP**, HTTP (`:5000`) works directly, while strict HTTPS (`:5001`) verification requires regenerating the certificate for your IP (`./scripts/generate-certs.sh <SERVER_IP>`), replacing `/opt/mediastorage/current/certs/`, and restarting the service.
+
+From another machine on the same network:
+
+```bash
+# HTTP health check
+curl http://192.168.0.102:5000/health
+
+# HTTPS health check (verifying against the shared CA certificate)
+curl --cacert /path/to/ca.crt https://192.168.0.102:5001/health
+
+# Quick HTTPS check skipping certificate/IP validation
+curl -k https://<SERVER_IP>:5001/health
+```
+
+If the connection times out, ensure ports `5000` and `5001` are open in your firewall (e.g. `sudo ufw allow 5000,5001/tcp`).
 
 ---
 
