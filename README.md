@@ -45,6 +45,12 @@ cd /opt/mediastorage/current
 sudo ./MediaStorage.Api install
 ```
 
+Optionally, create a symlink in `/usr/local/bin` so you can run `mediastorage` from any directory:
+
+```bash
+sudo ln -s /opt/mediastorage/current/MediaStorage.Api /usr/local/bin/mediastorage
+```
+
 #### Custom Storage and Options:
 
 ```bash
