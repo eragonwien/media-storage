@@ -51,7 +51,7 @@ jobs:
             -u MediaStorage.Api \
             -v ${{ github.ref_name }} \
             -r ${{ matrix.rid }} \
-            --channel ${{ matrix.os }} \
+            --channel ${{ matrix.rid }} \
             -p ./publish/api/${{ matrix.rid }} \
             -e ${{ matrix.main_exe }} \
             -o ./releases/${{ matrix.rid }}
@@ -64,7 +64,7 @@ jobs:
             --repoUrl https://github.com/${{ github.repository }} \
             --token $GITHUB_TOKEN \
             --tag ${{ github.ref_name }} \
-            --channel ${{ matrix.os }} \
+            --channel ${{ matrix.rid }} \
             --merge \
             --publish \
             --outputDir ./releases/${{ matrix.rid }}
