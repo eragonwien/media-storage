@@ -69,6 +69,8 @@ The installer will:
 | `sudo ./MediaStorage.Api start` | Starts the background systemd service (`systemctl start mediastorage`) |
 | `sudo ./MediaStorage.Api stop` | Gracefully stops the service (`systemctl stop mediastorage`) |
 | `./MediaStorage.Api status` | Displays systemd service state, recent logs, and probes the local HTTP/gRPC health check |
+| `sudo ./MediaStorage.Api update` | Downloads the latest GitHub release, updates binaries in-place, and restarts the service |
+| `./MediaStorage.Api check-update` | Checks for a newer release via Velopack (when running in packaged/installed mode) |
 
 ### 5. Autostart Configuration
 
@@ -82,7 +84,22 @@ sudo ./MediaStorage.Api autostart on
 sudo ./MediaStorage.Api autostart off
 ```
 
-### 6. Uninstalling the Service
+### 6. Updating the Service
+
+To update an existing Linux installation to the latest GitHub release and automatically restart the systemd service:
+
+```bash
+cd /opt/mediastorage/current
+sudo ./MediaStorage.Api update
+```
+
+The updater checks the latest release feed for your architecture (`linux-x64` or `linux-arm64`), downloads and extracts the new AppImage, stops the service, replaces the binaries while preserving your media files, database, and systemd unit, and restarts the service.
+
+Optional flags:
+- `--force`: Reinstalls the latest release even if the current `.version` already matches.
+- `--service-name <name>`: Targets a custom systemd service name (default: `mediastorage`).
+
+### 7. Uninstalling the Service
 
 To remove the service registration from systemd:
 
@@ -94,7 +111,7 @@ sudo ./MediaStorage.Api uninstall
 sudo ./MediaStorage.Api uninstall --purge
 ```
 
-### 7. Verify Deployment & Ports
+### 8. Verify Deployment & Ports
 
 By default (`appsettings.json`), Kestrel listens on:
 - **HTTP**: `http://0.0.0.0:5000`

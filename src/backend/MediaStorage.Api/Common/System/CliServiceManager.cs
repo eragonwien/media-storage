@@ -3,6 +3,9 @@ using System.Net.Security;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
+using MediaStorage.Api.Features.Updates;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MediaStorage.Api.Common.System;
 
@@ -40,6 +43,8 @@ public static class CliServiceManager
             "stop" => HandleStop(args),
             "status" or "info" => await HandleStatusAsync(args, configuration),
             "autostart" => HandleAutostart(args),
+            "check-update" or "check-updates" => await HandleCheckUpdateAsync(configuration),
+            "update" or "upgrade" => await HandleUpdateAsync(args, configuration),
             "help" or "h" or "?" => HandleHelp(),
             _ => null
         };
@@ -560,6 +565,272 @@ public static class CliServiceManager
         return 0;
     }
 
+    private static async Task<int> HandleCheckUpdateAsync(IConfiguration configuration)
+    {
+        Console.WriteLine("=================================================");
+        Console.WriteLine("Media Storage - Velopack Update Check");
+        Console.WriteLine("=================================================");
+
+        var repoUrl = configuration["Velopack:GitHubRepoUrl"] ?? "https://github.com/eragonwien/media-storage";
+        Console.WriteLine($"Source: {repoUrl}");
+
+        var updateService = new VelopackUpdateService(NullLogger<VelopackUpdateService>.Instance, configuration);
+        var result = await updateService.CheckForUpdatesAsync();
+
+        if (!string.IsNullOrEmpty(result.ErrorMessage))
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"[ERROR] Update check failed: {result.ErrorMessage}");
+            Console.ResetColor();
+            return 1;
+        }
+
+        Console.WriteLine($"Current Version: {result.CurrentVersion}");
+
+        if (result.CurrentVersion == "development")
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("Velopack is not running in packaged/installed mode (e.g., extracted AppImage, portable archive, or dev build).");
+            Console.WriteLine("In-place Velopack updates require running as an installed Windows Setup package or directly via the Linux AppImage.");
+            Console.ResetColor();
+            return 0;
+        }
+
+        if (result.IsAvailable)
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine($"[UPDATE AVAILABLE] New version available: {result.NewVersion}");
+            Console.ResetColor();
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("You are running the latest version.");
+            Console.ResetColor();
+        }
+
+        return 0;
+    }
+
+    private static async Task<int> HandleUpdateAsync(string[] args, IConfiguration configuration)
+    {
+        Console.WriteLine("=================================================");
+        Console.WriteLine("Media Storage - Backend Update");
+        Console.WriteLine("=================================================");
+
+        var updateService = new VelopackUpdateService(NullLogger<VelopackUpdateService>.Instance, configuration);
+        var checkResult = await updateService.CheckForUpdatesAsync();
+        if (checkResult.CurrentVersion != "development")
+        {
+            if (!string.IsNullOrEmpty(checkResult.ErrorMessage))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"[ERROR] Update check failed: {checkResult.ErrorMessage}");
+                Console.ResetColor();
+                return 1;
+            }
+
+            if (!checkResult.IsAvailable)
+            {
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.WriteLine($"Already running the latest version ({checkResult.CurrentVersion}).");
+                Console.ResetColor();
+                return 0;
+            }
+
+            Console.WriteLine($"Updating from {checkResult.CurrentVersion} to {checkResult.NewVersion} via Velopack...");
+            var applied = await updateService.DownloadAndApplyUpdateAsync();
+            if (!applied)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("[ERROR] Failed to apply Velopack update.");
+                Console.ResetColor();
+                return 1;
+            }
+
+            return 0;
+        }
+
+        if (!OperatingSystem.IsLinux())
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("In-place CLI updates outside Linux require a Velopack-installed package (MediaStorage.Api-win-x64-Setup.exe).");
+            Console.ResetColor();
+            return 1;
+        }
+
+        if (!IsRootUser())
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Error: Root/sudo privileges are required to update the Linux service.");
+            Console.WriteLine("Please execute with: sudo ./MediaStorage.Api update");
+            Console.ResetColor();
+            return 1;
+        }
+
+        var rid = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.Arm64 => "linux-arm64",
+            Architecture.X64 => "linux-x64",
+            _ => null
+        };
+
+        if (rid is null)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"Unsupported Linux architecture: {RuntimeInformation.ProcessArchitecture}");
+            Console.ResetColor();
+            return 1;
+        }
+
+        var serviceName = ResolveServiceName(args);
+        var force = args.Any(a => string.Equals(a, "--force", StringComparison.OrdinalIgnoreCase));
+        var repoUrl = (configuration["Velopack:GitHubRepoUrl"] ?? "https://github.com/eragonwien/media-storage").TrimEnd('/');
+        var installDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+        var versionFilePath = Path.Combine(installDir, ".version");
+
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("MediaStorage-Updater/1.0");
+
+        string? latestVersion = null;
+        try
+        {
+            var feedUrl = $"{repoUrl}/releases/latest/download/releases.{rid}.json";
+            Console.WriteLine($"Checking latest release for {rid}...");
+            var feedJson = await http.GetStringAsync(feedUrl);
+            using var doc = JsonDocument.Parse(feedJson);
+            if (doc.RootElement.TryGetProperty("Assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var asset in assets.EnumerateArray())
+                {
+                    if (asset.TryGetProperty("Version", out var verProp))
+                    {
+                        latestVersion = verProp.GetString();
+                        break;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"[ERROR] Failed to check latest release from GitHub: {ex.Message}");
+            Console.ResetColor();
+            return 1;
+        }
+
+        if (string.IsNullOrWhiteSpace(latestVersion))
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("[ERROR] Could not determine latest version from Velopack release feed.");
+            Console.ResetColor();
+            return 1;
+        }
+
+        var currentVersion = File.Exists(versionFilePath) ? File.ReadAllText(versionFilePath).Trim() : "unknown";
+        Console.WriteLine($"Current Version: {currentVersion}");
+        Console.WriteLine($"Latest Version:  {latestVersion}");
+
+        if (!force && string.Equals(currentVersion, latestVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("You are already running the latest version. (Pass --force to reinstall anyway.)");
+            Console.ResetColor();
+            return 0;
+        }
+
+        var tempDir = Path.Combine(Path.GetTempPath(), $"mediastorage-update-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            var appImageUrl = $"{repoUrl}/releases/latest/download/MediaStorage.Api-{rid}.AppImage";
+            var appImagePath = Path.Combine(tempDir, $"MediaStorage.Api-{rid}.AppImage");
+
+            Console.WriteLine($"Downloading {appImageUrl}...");
+            using (var response = await http.GetAsync(appImageUrl, HttpCompletionOption.ResponseHeadersRead))
+            {
+                response.EnsureSuccessStatusCode();
+                await using var fs = File.Create(appImagePath);
+                await response.Content.CopyToAsync(fs);
+            }
+
+            var (chmodCode, _, chmodErr) = RunCommand("chmod", $"+x \"{appImagePath}\"");
+            if (chmodCode != 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"[ERROR] Failed to mark AppImage executable: {chmodErr}");
+                Console.ResetColor();
+                return 1;
+            }
+
+            Console.WriteLine("Extracting AppImage...");
+            var (extractCode, _, extractErr) = RunCommand(appImagePath, "--appimage-extract", tempDir);
+            var extractedBinDir = Path.Combine(tempDir, "squashfs-root", "usr", "bin");
+            if (extractCode != 0 || !Directory.Exists(extractedBinDir))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"[ERROR] Failed to extract AppImage: {extractErr}");
+                Console.ResetColor();
+                return 1;
+            }
+
+            var (unitExistsCode, _, _) = RunCommand("systemctl", $"cat {serviceName}.service");
+            var hasSystemdUnit = unitExistsCode == 0;
+            if (hasSystemdUnit)
+            {
+                Console.WriteLine($"Stopping systemd service '{serviceName}.service'...");
+                RunCommand("systemctl", $"stop {serviceName}.service");
+            }
+
+            Console.WriteLine($"Installing updated binaries to {installDir}...");
+            var (copyCode, _, copyErr) = RunCommand("cp", $"-rf --remove-destination \"{extractedBinDir}/.\" \"{installDir}/\"");
+            if (copyCode != 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"[ERROR] Failed to copy updated files: {copyErr}");
+                Console.ResetColor();
+                if (hasSystemdUnit)
+                {
+                    RunCommand("systemctl", $"start {serviceName}.service");
+                }
+                return 1;
+            }
+
+            RunCommand("chmod", $"+x \"{Path.Combine(installDir, "MediaStorage.Api")}\"");
+            File.WriteAllText(versionFilePath, latestVersion);
+
+            if (hasSystemdUnit)
+            {
+                Console.WriteLine($"Starting systemd service '{serviceName}.service'...");
+                var (startCode, _, startErr) = RunCommand("systemctl", $"start {serviceName}.service");
+                if (startCode != 0)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine($"[ERROR] Updated binaries, but failed to start '{serviceName}.service': {startErr}");
+                    Console.ResetColor();
+                    return 1;
+                }
+            }
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine($"\n[SUCCESS] MediaStorage.Api updated to {latestVersion}" + (hasSystemdUnit ? $" and '{serviceName}.service' restarted." : "."));
+            Console.ResetColor();
+            return 0;
+        }
+        finally
+        {
+            try
+            {
+                if (Directory.Exists(tempDir))
+                {
+                    Directory.Delete(tempDir, recursive: true);
+                }
+            }
+            catch { }
+        }
+    }
+
     private static int HandleHelp()
     {
         Console.WriteLine("=================================================================");
@@ -574,6 +845,9 @@ public static class CliServiceManager
         Console.WriteLine("  status                  Show current service and health check status");
         Console.WriteLine("  autostart <on|off>      Enable or disable autostart on system boot");
         Console.WriteLine("");
+        Console.WriteLine("Update & Execution Commands:");
+        Console.WriteLine("  check-update            Check for a newer release via Velopack (GitHub Releases)");
+        Console.WriteLine("  update [--force]        Download latest release, update binaries, and restart service");
         Console.WriteLine("  run                     Start server directly in foreground (default)");
         Console.WriteLine("");
         Console.WriteLine("Options:");
@@ -581,28 +855,32 @@ public static class CliServiceManager
         Console.WriteLine("  --db <path>             Custom path for SQLite database (default: /var/data/mediastorage/db/mediastorage.db)");
         Console.WriteLine("  --user <name>           System user under which to run the service (default: mediastorage)");
         Console.WriteLine("  --service-name <name>   Custom systemd service name (default: mediastorage)");
+        Console.WriteLine("  --force                 Force reinstall during 'update' even if already on latest version");
         Console.WriteLine("  --purge, --purge-data   Delete all media files and database upon uninstall");
         Console.WriteLine("  --help, -h              Display this help menu");
         Console.WriteLine("=================================================================");
         return 0;
     }
 
-    private static (int exitCode, string stdout, string stderr) RunCommand(string command, string arguments)
+    private static (int exitCode, string stdout, string stderr) RunCommand(string command, string arguments, string? workingDirectory = null)
     {
         try
         {
-            using var process = new Process
+            var startInfo = new ProcessStartInfo
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = command,
-                    Arguments = arguments,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                }
+                FileName = command,
+                Arguments = arguments,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
             };
+            if (!string.IsNullOrWhiteSpace(workingDirectory))
+            {
+                startInfo.WorkingDirectory = workingDirectory;
+            }
+
+            using var process = new Process { StartInfo = startInfo };
             process.Start();
             var stdout = process.StandardOutput.ReadToEnd();
             var stderr = process.StandardError.ReadToEnd();

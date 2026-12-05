@@ -1,4 +1,5 @@
 using Velopack;
+using Velopack.Sources;
 
 namespace MediaStorage.Api.Features.Updates;
 
@@ -18,7 +19,7 @@ public class VelopackUpdateService : IVelopackUpdateService
         try
         {
             var repoUrl = _config["Velopack:GitHubRepoUrl"] ?? "https://github.com/eragonwien/media-storage";
-            var source = new GithubUpdateSource(repoUrl, accessToken: null, prerelease: false);
+            var source = new GithubSource(repoUrl, accessToken: null, prerelease: false);
             var mgr = new UpdateManager(source);
 
             if (!mgr.IsInstalled)
@@ -61,7 +62,7 @@ public class VelopackUpdateService : IVelopackUpdateService
         try
         {
             var repoUrl = _config["Velopack:GitHubRepoUrl"] ?? "https://github.com/eragonwien/media-storage";
-            var source = new GithubUpdateSource(repoUrl, accessToken: null, prerelease: false);
+            var source = new GithubSource(repoUrl, accessToken: null, prerelease: false);
             var mgr = new UpdateManager(source);
 
             if (!mgr.IsInstalled)
