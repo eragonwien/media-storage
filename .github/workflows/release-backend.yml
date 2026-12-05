@@ -3,7 +3,7 @@ name: Release Backend API (Velopack)
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - '*.*.*'
 
 jobs:
   release:
