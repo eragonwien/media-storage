@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Generates local Certificate Authority (CA) and server certificate with IP SAN for 192.168.0.102.
+# Generates local Certificate Authority (CA) and server certificate with IP SAN for 192.168.0.120.
 set -e
 
-TARGET_IP="${1:-192.168.0.102}"
+TARGET_IP="${1:-192.168.0.120}"
 CERTS_DIR="certs"
 mkdir -p "$CERTS_DIR"
 

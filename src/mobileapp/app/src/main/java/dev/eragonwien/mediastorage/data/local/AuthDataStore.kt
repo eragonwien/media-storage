@@ -27,7 +27,7 @@ data class AuthProfile(
 }
 
 data class ServerConnectionConfig(
-    val host: String = "192.168.0.102",
+    val host: String = "192.168.0.120",
     val port: Int = 5001,
     val useTls: Boolean = true
 )

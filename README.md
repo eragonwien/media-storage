@@ -135,19 +135,19 @@ sudo journalctl -u mediastorage -f
 
 ### 9. Verify from Another PC / Client on the Network
 
-The bundled TLS certificate (`certs/server.pfx`) is issued for a fixed IP SAN of `192.168.0.102` (along with `127.0.0.1` and `localhost`; see [`scripts/generate-certs.sh`](scripts/generate-certs.sh)).
+The bundled TLS certificate (`certs/server.pfx`) is issued for a fixed IP SAN of `192.168.0.120` (along with `127.0.0.1` and `localhost`; see [`scripts/generate-certs.sh`](scripts/generate-certs.sh)).
 
-- **If your server IP is `192.168.0.102`**, both HTTP and HTTPS match the certificate out of the box.
+- **If your server IP is `192.168.0.120`**, both HTTP and HTTPS match the certificate out of the box.
 - **If your server has a different LAN IP**, HTTP (`:5000`) works directly, while strict HTTPS (`:5001`) verification requires regenerating the certificate for your IP (`./scripts/generate-certs.sh <SERVER_IP>`), replacing `/opt/mediastorage/current/certs/`, and restarting the service.
 
 From another machine on the same network:
 
 ```bash
 # HTTP health check
-curl http://192.168.0.102:5000/health
+curl http://192.168.0.120:5000/health
 
 # HTTPS health check (verifying against the shared CA certificate)
-curl --cacert /path/to/ca.crt https://192.168.0.102:5001/health
+curl --cacert /path/to/ca.crt https://192.168.0.120:5001/health
 
 # Quick HTTPS check skipping certificate/IP validation
 curl -k https://<SERVER_IP>:5001/health
