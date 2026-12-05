@@ -15,6 +15,7 @@ import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import java.io.File
 import java.io.FileOutputStream
@@ -104,7 +105,7 @@ class ThumbnailFetcher(
         }
 
         SourceResult(
-            source = ImageSource(targetFile.toOkioPath(), options.fileSystem),
+            source = ImageSource(file = targetFile.toOkioPath(), fileSystem = FileSystem.SYSTEM),
             mimeType = "image/jpeg",
             dataSource = DataSource.DISK
         )

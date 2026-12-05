@@ -1,5 +1,6 @@
 package dev.eragonwien.mediastorage.ui.gallery
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,7 @@ import dev.eragonwien.mediastorage.data.remote.ThumbnailModel
 import dev.eragonwien.mediastorage.proto.MediaItemDto
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun GalleryScreen(
     modifier: Modifier = Modifier,

@@ -45,16 +45,35 @@ android {
             excludes += "META-INF/io.netty.versions.properties"
         }
     }
-    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/sharedCertRes"))
 }
 
-val syncSharedCert by tasks.registering(Copy::class) {
-    from(rootProject.layout.projectDirectory.file("../../certs/ca.crt"))
-    into(layout.buildDirectory.dir("generated/sharedCertRes/raw"))
+abstract class SyncSharedCertTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val certFile: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copyCert() {
+        val rawDir = outputDir.get().asFile.resolve("raw")
+        rawDir.mkdirs()
+        certFile.get().asFile.copyTo(rawDir.resolve("ca.crt"), overwrite = true)
+    }
 }
 
-tasks.named("preBuild") {
-    dependsOn(syncSharedCert)
+val syncSharedCert = tasks.register<SyncSharedCertTask>("syncSharedCert") {
+    certFile.set(rootProject.layout.projectDirectory.file("../../certs/ca.crt"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(
+            syncSharedCert,
+            SyncSharedCertTask::outputDir
+        )
+    }
 }
 
 protobuf {

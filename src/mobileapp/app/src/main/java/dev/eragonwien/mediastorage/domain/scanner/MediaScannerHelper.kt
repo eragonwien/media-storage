@@ -189,7 +189,12 @@ object MediaScannerHelper {
             MediaStore.MediaColumns.HEIGHT
         )
 
-        projection.add(MediaStore.MediaColumns.DATE_TAKEN)
+        val dateTakenColumn = if (isVideo) {
+            MediaStore.Video.VideoColumns.DATE_TAKEN
+        } else {
+            MediaStore.Images.ImageColumns.DATE_TAKEN
+        }
+        projection.add(dateTakenColumn)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             projection.add(MediaStore.MediaColumns.RELATIVE_PATH)
@@ -217,7 +222,7 @@ object MediaScannerHelper {
                 val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
                 val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
                 val dateModCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
-                val dateTakenCol = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_TAKEN)
+                val dateTakenCol = cursor.getColumnIndex(dateTakenColumn)
                 val widthCol = cursor.getColumnIndex(MediaStore.MediaColumns.WIDTH)
                 val heightCol = cursor.getColumnIndex(MediaStore.MediaColumns.HEIGHT)
                 val durationCol = if (isVideo) cursor.getColumnIndex(MediaStore.Video.VideoColumns.DURATION) else -1

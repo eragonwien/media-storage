@@ -6,6 +6,7 @@ import android.net.nsd.NsdServiceInfo
 import android.util.Log
 import dev.eragonwien.mediastorage.data.local.AuthDataStore
 import dev.eragonwien.mediastorage.data.local.ServerConnectionConfig
+import dev.eragonwien.mediastorage.data.remote.SslContextHelper
 import dev.eragonwien.mediastorage.proto.DiscoveryServiceGrpc
 import dev.eragonwien.mediastorage.proto.PingRequest
 import io.grpc.ManagedChannel
@@ -37,7 +38,7 @@ data class PingResult(
 )
 
 class NetworkDiscoveryManager(
-    context: Context,
+    private val context: Context,
     private val authDataStore: AuthDataStore
 ) {
     companion object {
@@ -159,10 +160,11 @@ class NetworkDiscoveryManager(
         try {
             val startTime = System.currentTimeMillis()
             val channelBuilder = if (useTls) {
-                val (socketFactory, _) = dev.eragonwien.mediastorage.data.remote.SslContextHelper.getSslSocketFactory(context)
+                val (socketFactory, _) = SslContextHelper.getSslSocketFactory(context)
                 OkHttpChannelBuilder.forAddress(host, port)
                     .useTransportSecurity()
                     .sslSocketFactory(socketFactory)
+                    .hostnameVerifier(SslContextHelper.getHostnameVerifier(context))
             } else {
                 OkHttpChannelBuilder.forAddress(host, port).usePlaintext()
             }
