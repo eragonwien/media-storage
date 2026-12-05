@@ -17,10 +17,13 @@ jobs:
         include:
           - rid: linux-arm64
             os: linux
+            main_exe: MediaStorage.Api
           - rid: linux-x64
             os: linux
+            main_exe: MediaStorage.Api
           - rid: win-x64
             os: win
+            main_exe: MediaStorage.Api.exe
 
     steps:
       - name: Checkout Code
@@ -44,11 +47,12 @@ jobs:
 
       - name: Pack with Velopack
         run: |
-          vpk pack \
+          vpk "[${{ matrix.os }}]" pack \
             -u MediaStorage.Api \
             -v ${{ github.ref_name }} \
+            -r ${{ matrix.rid }} \
             -p ./publish/api/${{ matrix.rid }} \
-            -e MediaStorage.Api \
+            -e ${{ matrix.main_exe }} \
             -o ./releases/${{ matrix.rid }}
 
       - name: Upload to GitHub Releases
