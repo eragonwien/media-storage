@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using MediaStorage.Api.Common.Updates;
 using MediaStorage.Api.Features.Updates;
 using Microsoft.Extensions.Logging.Abstractions;
 

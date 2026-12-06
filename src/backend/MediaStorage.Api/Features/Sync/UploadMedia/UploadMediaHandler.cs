@@ -12,7 +12,7 @@ public sealed class UploadMediaHandler(
     ISyncRepository repository,
     IStorageManager storage,
     IThumbnailService thumbnailService,
-    IValidator<MediaUploadMetadata> validator,
+    IValidator<UploadMediaMetadata> validator,
     ILogger<UploadMediaHandler> logger) : ICommandHandler<UploadMediaCommand, UploadMediaSummary>
 {
     public async Task<UploadMediaSummary> HandleAsync(UploadMediaCommand command, CancellationToken ct = default)

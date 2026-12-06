@@ -38,6 +38,7 @@ using MediaGetMediaFeedQuery = MediaStorage.Api.Features.Media.GetMediaFeed.GetM
 using MediaGetMediaFeedHandler = MediaStorage.Api.Features.Media.GetMediaFeed.GetMediaFeedHandler;
 using AdminGetMediaFeedQuery = MediaStorage.Api.Features.Admin.GetMediaFeed.GetMediaFeedQuery;
 using AdminGetMediaFeedHandler = MediaStorage.Api.Features.Admin.GetMediaFeed.GetMediaFeedHandler;
+using AdminMediaItemDto = MediaStorage.Shared.Contracts.Admin.MediaItemDto;
 
 // Velopack startup hook handles --velo-install, --velo-update, --velo-restart, etc.
 VelopackApp.Build().Run();
@@ -112,8 +113,8 @@ builder.Services.AddScoped<IDispatcher, Dispatcher>();
 // Admin Slices
 builder.Services.AddScoped<IQueryHandler<GetDashboardStatsQuery, DashboardStatsDto>, GetDashboardStatsHandler>();
 builder.Services.AddScoped<IQueryHandler<GetUsersQuery, List<UserSummaryDto>>, GetUsersHandler>();
-builder.Services.AddScoped<IQueryHandler<AdminGetMediaFeedQuery, List<MediaItemDto>>, AdminGetMediaFeedHandler>();
-builder.Services.AddScoped<IQueryHandler<GetMediaByIdQuery, MediaItemDto?>, GetMediaByIdHandler>();
+builder.Services.AddScoped<IQueryHandler<AdminGetMediaFeedQuery, List<AdminMediaItemDto>>, AdminGetMediaFeedHandler>();
+builder.Services.AddScoped<IQueryHandler<GetMediaByIdQuery, AdminMediaItemDto?>, GetMediaByIdHandler>();
 builder.Services.AddScoped<IQueryHandler<GetCurrentUserQuery, CurrentUserDto>, GetCurrentUserHandler>();
 
 // Discovery Slices
@@ -132,7 +133,7 @@ builder.Services.AddScoped<IQueryHandler<GetMediaDownloadQuery, GetMediaDownload
 // Sync Slices
 builder.Services.AddScoped<IValidator<CheckCandidatesCommand>, CheckCandidatesValidator>();
 builder.Services.AddScoped<ICommandHandler<CheckCandidatesCommand, CheckCandidatesResponse>, CheckCandidatesHandler>();
-builder.Services.AddScoped<IValidator<MediaUploadMetadata>, UploadMediaValidator>();
+builder.Services.AddScoped<IValidator<UploadMediaMetadata>, UploadMediaValidator>();
 builder.Services.AddScoped<ICommandHandler<UploadMediaCommand, UploadMediaSummary>, UploadMediaHandler>();
 
 // Updates Slices
