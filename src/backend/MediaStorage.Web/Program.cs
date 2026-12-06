@@ -10,6 +10,9 @@ using MediaStorage.Web.Components;
 using MediaStorage.Web.Features.Admin;
 using MediaStorage.Web.Infrastructure;
 using MudBlazor.Services;
+using Velopack;
+
+VelopackApp.Build().Run();
 
 var builder = WebApplication.CreateBuilder(args);
 
