@@ -33,12 +33,15 @@ builder.Services.AddHttpClient(MediaStorageApiClient.HttpClientName, client =>
         {
             if (sslPolicyErrors == SslPolicyErrors.None) return true;
             if (cert == null) return false;
+            if ((sslPolicyErrors & ~SslPolicyErrors.RemoteCertificateChainErrors) != 0) return false;
 
             using var chain = new X509Chain();
             chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             chain.ChainPolicy.CustomTrustStore.Add(resolvedCaCert);
+            chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
             chain.ChainPolicy.VerificationFlags = X509VerificationFlags.IgnoreWrongUsage;
-            return chain.Build(new X509Certificate2(cert));
+            using var cert2 = new X509Certificate2(cert);
+            return chain.Build(cert2);
         };
     }
     return handler;
