@@ -1,0 +1,64 @@
+name: Release Backend Web (Velopack)
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  release:
+    name: Build & Package Velopack Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    strategy:
+      matrix:
+        include:
+          - rid: win-x64
+            os: win
+            main_exe: MediaStorage.Web.exe
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Velopack CLI (vpk)
+        run: dotnet tool install -g vpk
+
+      - name: Publish MediaStorage.Web
+        run: |
+          dotnet publish src/backend/MediaStorage.Web/MediaStorage.Web.csproj \
+            -c Release \
+            -r ${{ matrix.rid }} \
+            --self-contained true \
+            -o ./publish/web/${{ matrix.rid }}
+
+      - name: Pack with Velopack
+        run: |
+          vpk "[${{ matrix.os }}]" pack \
+            -u MediaStorage.Web \
+            -v ${{ github.ref_name }} \
+            -r ${{ matrix.rid }} \
+            --channel ${{ matrix.rid }} \
+            -p ./publish/web/${{ matrix.rid }} \
+            -e ${{ matrix.main_exe }} \
+            -o ./releases/${{ matrix.rid }}
+
+      - name: Upload to GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk "[${{ matrix.os }}]" upload github \
+            --repoUrl https://github.com/${{ github.repository }} \
+            --token $GITHUB_TOKEN \
+            --tag ${{ github.ref_name }} \
+            --channel ${{ matrix.rid }} \
+            --merge \
+            --publish \
+            --outputDir ./releases/${{ matrix.rid }}
