@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="MediaStorage.Api/MediaStorage.Api.csproj" />
+  <Project Path="MediaStorage.AppHost/MediaStorage.AppHost.csproj" Id="e5f747a6-d0f2-4ff2-8afa-29b82c0b8a40" />
   <Project Path="MediaStorage.Shared/MediaStorage.Shared.csproj" />
   <Project Path="MediaStorage.Web/MediaStorage.Web.csproj" />
 </Solution>
