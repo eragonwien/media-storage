@@ -36,7 +36,7 @@ builder.Services.AddHttpClient(MediaStorageApiClient.HttpClientName, client =>
 
             using var chain = new X509Chain();
             chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
-            chain.ChainPolicy.CustomRootTrustStore.Add(resolvedCaCert);
+            chain.ChainPolicy.CustomTrustStore.Add(resolvedCaCert);
             chain.ChainPolicy.VerificationFlags = X509VerificationFlags.IgnoreWrongUsage;
             return chain.Build(new X509Certificate2(cert));
         };
