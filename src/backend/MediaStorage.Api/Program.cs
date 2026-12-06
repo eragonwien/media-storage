@@ -100,6 +100,7 @@ builder.Services.AddSingleton<IStorageManager, StorageManager>();
 builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
 builder.Services.AddSingleton<IUserContext, UserContext>();
 builder.Services.AddSingleton<IVelopackUpdateService, VelopackUpdateService>();
+builder.Services.AddHostedService<StartupUpdateHostedService>();
 
 // Feature Slices Repositories & Services
 builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
