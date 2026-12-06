@@ -1,0 +1,159 @@
+@if (Media != null)
+{
+    <div class="material-modal-backdrop" @onclick="OnClose">
+        <MudPaper Elevation="8" Class="material-modal-card" @onclick:stopPropagation="true">
+            <!-- Modal Header -->
+            <div class="d-flex justify-space-between align-center pa-4 border-b">
+                <div class="d-flex align-center gap-2">
+                    <MudIcon Icon="@(IsVideo ? Icons.Material.Filled.Videocam : Icons.Material.Filled.Photo)"
+                             Color="@(IsVideo ? Color.Secondary : Color.Primary)" />
+                    <MudText Typo="Typo.subtitle1" Class="font-weight-bold text-truncate" Style="max-width: 500px;">
+                        @Media.FileName
+                    </MudText>
+                </div>
+                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="OnClose" aria-label="Close" />
+            </div>
+
+            <!-- Modal Content (Preview & Metadata) -->
+            <div class="material-modal-body">
+                <div class="material-modal-preview">
+                    @if (IsVideo)
+                    {
+                        <video controls autoplay class="material-media-player" src="@($"/media/stream/{Media.Id}")">
+                            Your browser does not support HTML5 video.
+                        </video>
+                    }
+                    else
+                    {
+                        <img src="@($"/media/stream/{Media.Id}")" alt="@Media.FileName" class="material-media-image" />
+                    }
+                </div>
+
+                <div class="material-modal-meta pa-4">
+                    <MudText Typo="Typo.subtitle2" Class="font-weight-bold mb-3">
+                        Metadata & EXIF
+                    </MudText>
+                    <MudDivider Class="mb-3" />
+
+                    <div class="d-flex flex-column gap-3">
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">File Name</MudText>
+                            <MudText Typo="Typo.body2" Class="font-weight-medium">@Media.FileName</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">SHA-256 Hash</MudText>
+                            <MudText Typo="Typo.caption" Style="font-family: monospace; word-break: break-all;">@Media.ContentHash</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">MIME Type</MudText>
+                            <MudText Typo="Typo.body2">@Media.MimeType</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">File Size</MudText>
+                            <MudText Typo="Typo.body2" Class="font-weight-bold">@FormattedSize</MudText>
+                        </div>
+
+                        @if (Media.Width.HasValue && Media.Height.HasValue)
+                        {
+                            <div>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Resolution</MudText>
+                                <MudText Typo="Typo.body2">@($"{Media.Width} × {Media.Height} px")</MudText>
+                            </div>
+                        }
+
+                        @if (Media.DurationMs.HasValue && Media.DurationMs.Value > 0)
+                        {
+                            <div>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Duration</MudText>
+                                <MudText Typo="Typo.body2">@FormatDuration(Media.DurationMs.Value)</MudText>
+                            </div>
+                        }
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Authentic Creation Date</MudText>
+                            <MudText Typo="Typo.body2">@FormatDate(Media.CreationDateUtc)</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Uploaded Date</MudText>
+                            <MudText Typo="Typo.body2">@FormatDate(Media.UploadedDateUtc)</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Owner Account</MudText>
+                            <MudText Typo="Typo.body2">@Media.UserEmail</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Source Device</MudText>
+                            <MudText Typo="Typo.body2">@(Media.DeviceName ?? Media.DeviceId)</MudText>
+                        </div>
+
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold">Storage Path on Disk</MudText>
+                            <MudText Typo="Typo.caption" Style="font-family: monospace; word-break: break-all; opacity: 0.8;">
+                                @Media.RelativeStoragePath
+                            </MudText>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="d-flex justify-end gap-2 pa-4 border-t">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Secondary"
+                           Href="@($"/media/stream/{Media.Id}")"
+                           Target="_blank"
+                           StartIcon="@Icons.Material.Filled.OpenInNew">
+                    Open Raw
+                </MudButton>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Href="@($"/media/download/{Media.Id}")"
+                           download="@Media.FileName"
+                           StartIcon="@Icons.Material.Filled.Download">
+                    Download Full Resolution
+                </MudButton>
+            </div>
+        </MudPaper>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public MediaItemDto? Media { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private bool IsVideo => Media?.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase) == true;
+
+    private string FormattedSize
+    {
+        get
+        {
+            if (Media == null) return "0 B";
+            var bytes = Media.FileSize;
+            if (bytes < 1024) return $"{bytes} B";
+            if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+            if (bytes < 1024 * 1024 * 1024) return $"{bytes / (1024.0 * 1024):F1} MB";
+            return $"{bytes / (1024.0 * 1024 * 1024):F2} GB";
+        }
+    }
+
+    private static string FormatDate(long unixMs)
+    {
+        if (unixMs <= 0) return "Unknown";
+        return DateTimeOffset.FromUnixTimeMilliseconds(unixMs).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+    }
+
+    private static string FormatDuration(long ms)
+    {
+        var ts = TimeSpan.FromMilliseconds(ms);
+        return ts.Hours > 0 ? ts.ToString(@"hh\:mm\:ss") : ts.ToString(@"mm\:ss");
+    }
+}

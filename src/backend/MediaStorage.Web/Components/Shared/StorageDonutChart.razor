@@ -1,0 +1,77 @@
+<div class="d-flex align-center justify-center gap-6 flex-wrap pa-2">
+    <div style="position: relative; width: 180px; height: 180px;">
+        <svg viewBox="0 0 160 160" width="180" height="180">
+            <!-- Background circle -->
+            <circle cx="80" cy="80" r="@Radius" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="22" />
+
+            @if (Slices != null && Slices.Count > 0 && TotalBytes > 0)
+            {
+                var offset = 0.0;
+                @foreach (var slice in Slices)
+                {
+                    var fraction = (double)slice.TotalSizeBytes / TotalBytes;
+                    var strokeLength = fraction * Circumference;
+                    var currentOffset = offset;
+                    offset += strokeLength;
+
+                    <circle cx="80" cy="80" r="@Radius" fill="none"
+                            stroke="@slice.ColorHex"
+                            stroke-width="22"
+                            stroke-dasharray="@($"{strokeLength.ToString(System.Globalization.CultureInfo.InvariantCulture)} {(Circumference - strokeLength).ToString(System.Globalization.CultureInfo.InvariantCulture)}")"
+                            stroke-dashoffset="@((-currentOffset).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                            transform="rotate(-90 80 80)" />
+                }
+            }
+        </svg>
+
+        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;">
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="text-uppercase font-weight-bold" Style="font-size: 0.7rem;">Media</MudText>
+            <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@FormattedTotal</MudText>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column gap-2" style="max-height: 200px; overflow-y: auto; min-width: 200px;">
+        @if (Slices != null && Slices.Count > 0)
+        {
+            @foreach (var slice in Slices)
+            {
+                <div class="d-flex align-center gap-2">
+                    <span style="width: 10px; height: 10px; border-radius: 50%; background-color: @slice.ColorHex; flex-shrink: 0;"></span>
+                    <MudText Typo="Typo.body2" Class="font-weight-medium" Style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        @slice.DisplayName
+                    </MudText>
+                    <MudSpacer />
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @slice.FormattedSize (@slice.PercentageOfMedia%)
+                    </MudText>
+                </div>
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No user media uploaded yet.</MudText>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<UserStorageSliceDto>? Slices { get; set; }
+
+    [Parameter]
+    public long TotalBytes { get; set; }
+
+    private const double Radius = 56.0;
+    private const double Circumference = 2 * Math.PI * Radius;
+
+    private string FormattedTotal
+    {
+        get
+        {
+            if (TotalBytes < 1024) return $"{TotalBytes} B";
+            if (TotalBytes < 1024 * 1024) return $"{TotalBytes / 1024.0:F1} KB";
+            if (TotalBytes < 1024 * 1024 * 1024) return $"{TotalBytes / (1024.0 * 1024):F1} MB";
+            return $"{TotalBytes / (1024.0 * 1024 * 1024):F2} GB";
+        }
+    }
+}

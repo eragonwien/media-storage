@@ -1,0 +1,170 @@
+@inherits LayoutComponentBase
+@inject IDispatcher Dispatcher
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="_customTheme" IsDarkMode="_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Dense="false" Color="Color.Surface">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" aria-label="Toggle navigation" />
+        
+        <div class="d-flex align-center gap-2 ml-2">
+            <MudAvatar Color="Color.Primary" Rounded="true" Size="Size.Medium" Class="font-weight-bold">
+                MS
+            </MudAvatar>
+            <div>
+                <MudText Typo="Typo.h6" Class="font-weight-bold" Style="line-height: 1.2;">Media Storage</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Style="line-height: 1;">Management Console</MudText>
+            </div>
+        </div>
+
+        <MudSpacer />
+
+        <MudTooltip Text="@(_isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode")">
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Inherit"
+                           OnClick="@ToggleTheme" />
+        </MudTooltip>
+
+        <AuthorizeView Context="authContext">
+            <Authorized>
+                <MudMenu Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="ml-2">
+                    <ActivatorContent Context="menuContext">
+                        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="cursor-pointer px-2">
+                            <AvatarContent>
+                                <MudAvatar Color="Color.Primary" Size="Size.Small">
+                                    @GetInitials(authContext.User.Identity?.Name ?? "U")
+                                </MudAvatar>
+                            </AvatarContent>
+                            <ChildContent>
+                                <MudText Typo="Typo.body2" Class="font-weight-medium">@(authContext.User.Identity?.Name ?? "User")</MudText>
+                            </ChildContent>
+                        </MudChip>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <div class="px-4 py-3">
+                            <MudText Typo="Typo.subtitle2" Class="font-weight-bold">@(authContext.User.Identity?.Name ?? "User")</MudText>
+                            @if (_isAdmin)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Filled" Class="mt-1">
+                                    Administrator
+                                </MudChip>
+                            }
+                        </div>
+                        <MudDivider />
+                        <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error" Href="/logout">
+                            Sign Out
+                        </MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+            </Authorized>
+            <NotAuthorized>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/login" StartIcon="@Icons.Material.Filled.Login" Class="ml-2">
+                    Sign In
+                </MudButton>
+            </NotAuthorized>
+        </AuthorizeView>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1" Variant="DrawerVariant.Responsive">
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.False" Class="pa-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+    private bool _isDarkMode = true;
+    private bool _isAdmin;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            try
+            {
+                var currentUser = await Dispatcher.QueryAsync<GetCurrentUserQuery, CurrentUserDto>(new GetCurrentUserQuery());
+                _isAdmin = currentUser.IsAdmin;
+            }
+            catch
+            {
+                _isAdmin = false;
+            }
+        }
+    }
+
+    private readonly MudTheme _customTheme = new()
+    {
+        PaletteLight = new PaletteLight()
+        {
+            Primary = "#1A73E8",
+            Secondary = "#5F6368",
+            Background = "#F8F9FA",
+            Surface = "#FFFFFF",
+            AppbarBackground = "#FFFFFF",
+            AppbarText = "#202124",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#3C4043",
+            TextPrimary = "#202124",
+            TextSecondary = "#5F6368",
+            Success = "#1E8E3E",
+            Warning = "#F9AB00",
+            Error = "#D93025",
+            Info = "#1A73E8",
+            LinesDefault = "#E0E0E0"
+        },
+        PaletteDark = new PaletteDark()
+        {
+            Primary = "#8AB4F8",
+            Secondary = "#9AA0A6",
+            Background = "#121212",
+            Surface = "#1E1E1E",
+            AppbarBackground = "#1E1E1E",
+            AppbarText = "#E8EAED",
+            DrawerBackground = "#1E1E1E",
+            DrawerText = "#E8EAED",
+            TextPrimary = "#E8EAED",
+            TextSecondary = "#9AA0A6",
+            Success = "#81C995",
+            Warning = "#FDD663",
+            Error = "#F28B82",
+            Info = "#8AB4F8",
+            LinesDefault = "#333333"
+        },
+        LayoutProperties = new LayoutProperties()
+        {
+            DefaultBorderRadius = "8px"
+        }
+    };
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void ToggleTheme()
+    {
+        _isDarkMode = !_isDarkMode;
+    }
+
+    private static string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "U";
+        var parts = name.Split('@')[0].Split('.', '_', '-', ' ');
+        if (parts.Length >= 2 && parts[0].Length > 0 && parts[1].Length > 0)
+        {
+            return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+        }
+        return name[..Math.Min(2, name.Length)].ToUpper();
+    }
+}

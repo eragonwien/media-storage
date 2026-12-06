@@ -1,109 +1,31 @@
 using Google.Protobuf;
 using Grpc.Core;
 using MediaStorage.Api.Common.Auth;
-using MediaStorage.Api.Common.Imaging;
-using MediaStorage.Api.Common.Storage;
+using MediaStorage.Api.Features.Media.GetMediaDetails;
+using MediaStorage.Api.Features.Media.GetMediaDownload;
+using MediaStorage.Api.Features.Media.GetMediaFeed;
+using MediaStorage.Api.Features.Media.GetThumbnail;
+using MediaStorage.Shared.Cqrs;
 using MediaStorage.Shared.Protos;
 
 namespace MediaStorage.Api.Features.Media;
 
-public class MediaGrpcService : MediaService.MediaServiceBase
+public class MediaGrpcService(
+    IUserContext userContext,
+    IDispatcher dispatcher) : MediaService.MediaServiceBase
 {
-    private readonly IUserContext _userContext;
-    private readonly IMediaFeedRepository _repository;
-    private readonly IStorageManager _storage;
-    private readonly IThumbnailService _thumbnailService;
-    private readonly ILogger<MediaGrpcService> _logger;
-
-    public MediaGrpcService(
-        IUserContext userContext,
-        IMediaFeedRepository repository,
-        IStorageManager storage,
-        IThumbnailService thumbnailService,
-        ILogger<MediaGrpcService> logger)
+    public override Task<MediaFeedResponse> GetMediaFeed(MediaFeedRequest request, ServerCallContext context)
     {
-        _userContext = userContext;
-        _repository = repository;
-        _storage = storage;
-        _thumbnailService = thumbnailService;
-        _logger = logger;
+        var identity = userContext.GetUserIdentity(context);
+        return dispatcher.QueryAsync<GetMediaFeedQuery, MediaFeedResponse>(
+            new GetMediaFeedQuery(identity, request), context.CancellationToken);
     }
 
-    public override async Task<MediaFeedResponse> GetMediaFeed(MediaFeedRequest request, ServerCallContext context)
+    public override Task<MediaDetailsResponse> GetMediaDetails(MediaDetailsRequest request, ServerCallContext context)
     {
-        var identity = _userContext.GetUserIdentity(context);
-        var pageSize = request.PageSize <= 0 ? 50 : Math.Min(request.PageSize, 200);
-
-        long? cursorTimestamp = null;
-        if (!string.IsNullOrWhiteSpace(request.Cursor) && long.TryParse(request.Cursor, out var parsedCursor))
-        {
-            cursorTimestamp = parsedCursor;
-        }
-
-        var items = await _repository.GetFeedAsync(
-            identity.UserId,
-            pageSize + 1,
-            cursorTimestamp,
-            string.IsNullOrWhiteSpace(request.FilterMimePrefix) ? null : request.FilterMimePrefix,
-            context.CancellationToken);
-
-        var hasMore = items.Count > pageSize;
-        var resultItems = items.Take(pageSize).ToList();
-
-        var response = new MediaFeedResponse
-        {
-            HasMore = hasMore,
-            NextCursor = resultItems.Count > 0 ? resultItems[^1].CreationDateUtc.ToString() : string.Empty
-        };
-
-        foreach (var entity in resultItems)
-        {
-            response.Items.Add(new MediaItemDto
-            {
-                Id = entity.Id,
-                ContentHash = entity.ContentHash,
-                FileName = entity.FileName,
-                MimeType = entity.MimeType,
-                FileSize = entity.FileSize,
-                CreationDateUtc = entity.CreationDateUtc,
-                Width = entity.Width ?? 0,
-                Height = entity.Height ?? 0,
-                DurationMs = entity.DurationMs ?? 0,
-                ThumbnailUrl = entity.ThumbnailPath ?? string.Empty
-            });
-        }
-
-        return response;
-    }
-
-    public override async Task<MediaDetailsResponse> GetMediaDetails(MediaDetailsRequest request, ServerCallContext context)
-    {
-        var identity = _userContext.GetUserIdentity(context);
-        var media = await _repository.GetByIdAsync(request.MediaId, identity.UserId, context.CancellationToken);
-        if (media == null)
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, $"Media {request.MediaId} not found"));
-        }
-
-        return new MediaDetailsResponse
-        {
-            Media = new MediaItemDto
-            {
-                Id = media.Id,
-                ContentHash = media.ContentHash,
-                FileName = media.FileName,
-                MimeType = media.MimeType,
-                FileSize = media.FileSize,
-                CreationDateUtc = media.CreationDateUtc,
-                Width = media.Width ?? 0,
-                Height = media.Height ?? 0,
-                DurationMs = media.DurationMs ?? 0,
-                ThumbnailUrl = media.ThumbnailPath ?? string.Empty
-            },
-            OriginalPath = media.OriginalFolderPath ?? string.Empty,
-            UploadDateUtc = media.UploadedDateUtc,
-            DeviceName = media.DeviceId
-        };
+        var identity = userContext.GetUserIdentity(context);
+        return dispatcher.QueryAsync<GetMediaDetailsQuery, MediaDetailsResponse>(
+            new GetMediaDetailsQuery(identity, request), context.CancellationToken);
     }
 
     public override async Task GetThumbnail(
@@ -111,31 +33,15 @@ public class MediaGrpcService : MediaService.MediaServiceBase
         IServerStreamWriter<ThumbnailChunk> responseStream,
         ServerCallContext context)
     {
-        var identity = _userContext.GetUserIdentity(context);
-        var media = await _repository.GetByIdAsync(request.MediaId, identity.UserId, context.CancellationToken);
-        if (media == null)
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, $"Media {request.MediaId} not found"));
-        }
+        var identity = userContext.GetUserIdentity(context);
+        var thumb = await dispatcher.QueryAsync<GetThumbnailQuery, GetThumbnailResponse?>(
+            new GetThumbnailQuery(request.MediaId, request.TargetSize, identity), context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound, "Thumbnail not available"));
 
-        var targetSize = request.TargetSize <= 0 ? 256 : request.TargetSize;
-        var thumbPath = _storage.ResolveUserThumbnailPath(identity.Email, targetSize, media.ContentHash);
-
-        if (!File.Exists(thumbPath))
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, "Thumbnail not available"));
-        }
-
-        await using var fs = new FileStream(thumbPath, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.Asynchronous);
-        var buffer = new byte[64 * 1024];
-        int bytesRead;
-        while ((bytesRead = await fs.ReadAsync(buffer, context.CancellationToken)) > 0)
-        {
-            await responseStream.WriteAsync(new ThumbnailChunk
-            {
-                Data = ByteString.CopyFrom(buffer, 0, bytesRead)
-            });
-        }
+        await StreamFileAsync(
+            thumb.FilePath,
+            bytes => responseStream.WriteAsync(new ThumbnailChunk { Data = bytes }),
+            context.CancellationToken);
     }
 
     public override async Task GetMediaDownload(
@@ -143,28 +49,28 @@ public class MediaGrpcService : MediaService.MediaServiceBase
         IServerStreamWriter<MediaDownloadChunk> responseStream,
         ServerCallContext context)
     {
-        var identity = _userContext.GetUserIdentity(context);
-        var media = await _repository.GetByIdAsync(request.MediaId, identity.UserId, context.CancellationToken);
-        if (media == null)
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, $"Media {request.MediaId} not found"));
-        }
+        var identity = userContext.GetUserIdentity(context);
+        var download = await dispatcher.QueryAsync<GetMediaDownloadQuery, GetMediaDownloadResponse?>(
+            new GetMediaDownloadQuery(request.MediaId, identity), context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound, "Media file missing from storage"));
 
-        var fullPath = _storage.GetAbsolutePath(media.RelativeStoragePath);
-        if (!File.Exists(fullPath))
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, "Media file missing from storage"));
-        }
+        await StreamFileAsync(
+            download.FilePath,
+            bytes => responseStream.WriteAsync(new MediaDownloadChunk { Data = bytes }),
+            context.CancellationToken);
+    }
 
-        await using var fs = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.Asynchronous);
+    private static async Task StreamFileAsync(
+        string filePath,
+        Func<ByteString, Task> writeChunk,
+        CancellationToken ct)
+    {
+        await using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.Asynchronous);
         var buffer = new byte[64 * 1024];
         int bytesRead;
-        while ((bytesRead = await fs.ReadAsync(buffer, context.CancellationToken)) > 0)
+        while ((bytesRead = await fs.ReadAsync(buffer, ct)) > 0)
         {
-            await responseStream.WriteAsync(new MediaDownloadChunk
-            {
-                Data = ByteString.CopyFrom(buffer, 0, bytesRead)
-            });
+            await writeChunk(ByteString.CopyFrom(buffer, 0, bytesRead));
         }
     }
 }

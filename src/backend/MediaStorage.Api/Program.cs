@@ -1,8 +1,5 @@
 using System.Security.Claims;
 using Velopack;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -10,16 +7,37 @@ using Microsoft.IdentityModel.Tokens;
 using MediaStorage.Api.Common.Auth;
 using MediaStorage.Api.Common.Configuration;
 using MediaStorage.Api.Common.Database;
+using MediaStorage.Api.Common.Database.Repositories;
 using MediaStorage.Api.Common.Imaging;
 using MediaStorage.Api.Common.Storage;
 using MediaStorage.Api.Common.System;
-using MediaStorage.Api.Components;
+using MediaStorage.Api.Common.Updates;
 using MediaStorage.Api.Features.Admin;
+using MediaStorage.Api.Features.Admin.GetCurrentUser;
+using MediaStorage.Api.Features.Admin.GetDashboardStats;
+using MediaStorage.Api.Features.Admin.GetMediaById;
+using MediaStorage.Api.Features.Admin.GetMediaFeed;
+using MediaStorage.Api.Features.Admin.GetUsers;
 using MediaStorage.Api.Features.Discovery;
+using MediaStorage.Api.Features.Discovery.GetServerInfo;
+using MediaStorage.Api.Features.Discovery.Ping;
 using MediaStorage.Api.Features.Media;
+using MediaStorage.Api.Features.Media.GetMediaDetails;
+using MediaStorage.Api.Features.Media.GetMediaDownload;
+using MediaStorage.Api.Features.Media.GetThumbnail;
 using MediaStorage.Api.Features.Sync;
+using MediaStorage.Api.Features.Sync.CheckCandidates;
+using MediaStorage.Api.Features.Sync.UploadMedia;
 using MediaStorage.Api.Features.Updates;
-using MudBlazor.Services;
+using MediaStorage.Api.Features.Updates.ApplyUpdate;
+using MediaStorage.Api.Features.Updates.CheckForUpdates;
+using MediaStorage.Shared.Contracts.Admin;
+using MediaStorage.Shared.Cqrs;
+using MediaStorage.Shared.Protos;
+using MediaGetMediaFeedQuery = MediaStorage.Api.Features.Media.GetMediaFeed.GetMediaFeedQuery;
+using MediaGetMediaFeedHandler = MediaStorage.Api.Features.Media.GetMediaFeed.GetMediaFeedHandler;
+using AdminGetMediaFeedQuery = MediaStorage.Api.Features.Admin.GetMediaFeed.GetMediaFeedQuery;
+using AdminGetMediaFeedHandler = MediaStorage.Api.Features.Admin.GetMediaFeed.GetMediaFeedHandler;
 
 // Velopack startup hook handles --velo-install, --velo-update, --velo-restart, etc.
 VelopackApp.Build().Run();
@@ -87,37 +105,42 @@ builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
 builder.Services.AddScoped<ISyncRepository, SyncRepository>();
 builder.Services.AddScoped<IMediaFeedRepository, MediaFeedRepository>();
 
-// Web & Management Services
+// CQRS Dispatcher, Handlers & Validators
 builder.Services.AddHttpClient();
-builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IDispatcher, Dispatcher>();
 
-// Dual Authentication Configuration:
-// - "SmartScheme" inspects the Authorization header: routes "Bearer ..." to JwtBearer, else Cookie
-var authBuilder = builder.Services.AddAuthentication(options =>
-{
-    options.DefaultScheme = "SmartScheme";
-    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-})
-.AddPolicyScheme("SmartScheme", "Bearer or Cookie", options =>
-{
-    options.ForwardDefaultSelector = context =>
-    {
-        var authHeader = context.Request.Headers.Authorization.FirstOrDefault();
-        if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-        {
-            return JwtBearerDefaults.AuthenticationScheme;
-        }
-        return CookieAuthenticationDefaults.AuthenticationScheme;
-    };
-})
-.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-{
-    options.LoginPath = "/login";
-    options.LogoutPath = "/logout";
-    options.AccessDeniedPath = "/access-denied";
-    options.ExpireTimeSpan = TimeSpan.FromDays(30);
-    options.SlidingExpiration = true;
-})
+// Admin Slices
+builder.Services.AddScoped<IQueryHandler<GetDashboardStatsQuery, DashboardStatsDto>, GetDashboardStatsHandler>();
+builder.Services.AddScoped<IQueryHandler<GetUsersQuery, List<UserSummaryDto>>, GetUsersHandler>();
+builder.Services.AddScoped<IQueryHandler<AdminGetMediaFeedQuery, List<MediaItemDto>>, AdminGetMediaFeedHandler>();
+builder.Services.AddScoped<IQueryHandler<GetMediaByIdQuery, MediaItemDto?>, GetMediaByIdHandler>();
+builder.Services.AddScoped<IQueryHandler<GetCurrentUserQuery, CurrentUserDto>, GetCurrentUserHandler>();
+
+// Discovery Slices
+builder.Services.AddScoped<IQueryHandler<PingQuery, PingResponse>, PingHandler>();
+builder.Services.AddScoped<IQueryHandler<GetServerInfoQuery, ServerInfoResponse>, GetServerInfoHandler>();
+
+// Media Slices
+builder.Services.AddScoped<IQueryHandler<MediaGetMediaFeedQuery, MediaFeedResponse>, MediaGetMediaFeedHandler>();
+builder.Services.AddScoped<IValidator<GetMediaDetailsQuery>, GetMediaDetailsValidator>();
+builder.Services.AddScoped<IQueryHandler<GetMediaDetailsQuery, MediaDetailsResponse>, GetMediaDetailsHandler>();
+builder.Services.AddScoped<IValidator<GetThumbnailQuery>, GetThumbnailValidator>();
+builder.Services.AddScoped<IQueryHandler<GetThumbnailQuery, GetThumbnailResponse?>, GetThumbnailHandler>();
+builder.Services.AddScoped<IValidator<GetMediaDownloadQuery>, GetMediaDownloadValidator>();
+builder.Services.AddScoped<IQueryHandler<GetMediaDownloadQuery, GetMediaDownloadResponse?>, GetMediaDownloadHandler>();
+
+// Sync Slices
+builder.Services.AddScoped<IValidator<CheckCandidatesCommand>, CheckCandidatesValidator>();
+builder.Services.AddScoped<ICommandHandler<CheckCandidatesCommand, CheckCandidatesResponse>, CheckCandidatesHandler>();
+builder.Services.AddScoped<IValidator<MediaUploadMetadata>, UploadMediaValidator>();
+builder.Services.AddScoped<ICommandHandler<UploadMediaCommand, UploadMediaSummary>, UploadMediaHandler>();
+
+// Updates Slices
+builder.Services.AddScoped<IQueryHandler<CheckForUpdatesQuery, UpdateCheckResult>, CheckForUpdatesHandler>();
+builder.Services.AddScoped<ICommandHandler<ApplyUpdateCommand, ApplyUpdateResponse>, ApplyUpdateHandler>();
+
+// JWT Bearer Authentication (validates Google ID tokens for Web and Android client IDs)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
 {
     var webClientId = builder.Configuration["Google:Web:ClientId"];
@@ -138,28 +161,7 @@ var authBuilder = builder.Services.AddAuthentication(options =>
     };
 });
 
-// Configure Google OAuth for browser web access if client secret is provided
-var googleClientId = builder.Configuration["Google:Web:ClientId"];
-var googleClientSecret = builder.Configuration["Google:Web:ClientSecret"];
-if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
-{
-    authBuilder.AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
-    {
-        options.ClientId = googleClientId;
-        options.ClientSecret = googleClientSecret;
-        options.Scope.Add("email");
-        options.Scope.Add("profile");
-        options.SaveTokens = true;
-    });
-}
-
 builder.Services.AddAuthorization();
-builder.Services.AddCascadingAuthenticationState();
-
-// Blazor Server Interactive Components & MudBlazor Material Design
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-builder.Services.AddMudServices();
 
 // gRPC Services & Reflection
 builder.Services.AddGrpc();
@@ -185,16 +187,13 @@ using (var scope = app.Services.CreateScope())
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
 
-app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseAntiforgery();
 
 // Vertical Slice gRPC Service Endpoints
 app.MapGrpcService<DiscoveryGrpcService>();
@@ -205,67 +204,12 @@ app.MapGrpcReflectionService();
 // System & Update Endpoints
 app.MapUpdateEndpoints();
 
+// Admin & Media REST Endpoints
+app.MapAdminEndpoints();
+app.MapMediaEndpoints();
+
 // Health Check Probe Endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestampUtc = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }));
-
-// Web Auth Endpoints
-app.MapGet("/login-google", () =>
-{
-    return Results.Challenge(new AuthenticationProperties { RedirectUri = "/" }, [GoogleDefaults.AuthenticationScheme]);
-});
-
-app.MapGet("/logout", async (HttpContext ctx) =>
-{
-    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    return Results.Redirect("/");
-});
-
-// Media Stream & Download Endpoints
-app.MapGet("/media/download/{id}", async (string id, MediaStorageDbContext db, IStorageManager storage) =>
-{
-    var media = await db.MediaFiles.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
-    if (media == null) return Results.NotFound("Media not found");
-
-    var absPath = storage.GetAbsolutePath(media.RelativeStoragePath);
-    if (!File.Exists(absPath)) return Results.NotFound("File on disk not found");
-
-    return Results.File(absPath, media.MimeType, media.FileName, enableRangeProcessing: true);
-});
-
-app.MapGet("/media/stream/{id}", async (string id, MediaStorageDbContext db, IStorageManager storage) =>
-{
-    var media = await db.MediaFiles.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
-    if (media == null) return Results.NotFound("Media not found");
-
-    var absPath = storage.GetAbsolutePath(media.RelativeStoragePath);
-    if (!File.Exists(absPath)) return Results.NotFound("File on disk not found");
-
-    return Results.File(absPath, media.MimeType, enableRangeProcessing: true);
-});
-
-app.MapGet("/media/thumbnail/{id}", async (
-    string id,
-    int? size,
-    MediaStorageDbContext db,
-    IStorageManager storage,
-    IThumbnailService thumbnailService) =>
-{
-    var targetSize = Math.Clamp(size ?? 256, 64, 1024);
-    var media = await db.MediaFiles.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
-    if (media == null) return Results.NotFound();
-
-    var expectedThumbPath = storage.ResolveUserThumbnailPath(media.UserEmail, targetSize, media.ContentHash);
-    if (File.Exists(expectedThumbPath))
-    {
-        return Results.NotFound();
-    }
-
-    return Results.File(expectedThumbPath, "image/webp");
-});
-
-// Map Interactive Blazor Components
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
 
 app.Run();
 return 0;
